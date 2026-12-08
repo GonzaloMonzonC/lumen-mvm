@@ -1,0 +1,33 @@
+# Licencia
+
+Este proyecto se distribuye bajo **doble licencia**, a tu elección:
+
+- **MIT** — ver [`LICENSE-MIT`](LICENSE-MIT)
+- **Apache License 2.0** — ver [`LICENSE-APACHE`](LICENSE-APACHE)
+
+Elige la que prefieras. Si te encaja cualquiera de las dos, no tienes que hacer nada más.
+
+## Por qué doble
+
+Es el patrón habitual del ecosistema Rust (lo usan `rustc`, `serde`, `tokio`, `hyper`
+y la mayoría de crates de `crates.io`). Combina dos cosas:
+
+- **MIT** da la máxima compatibilidad y la vía más simple para integrar.
+- **Apache-2.0** añade una **concesión explícita de patentes**, que protege tanto a
+  quien usa el software como a quien lo distribuye.
+
+Puedes elegir MIT si quieres la licencia más corta y permisiva, o Apache-2.0 si tu
+organización exige cláusula de patentes. Ambas permiten uso comercial, modificación
+y redistribución.
+
+## Contribuciones
+
+Salvo que indiques lo contrario, cualquier contribución que envíes se entenderá
+licenciada bajo los mismos términos duales.
+
+## Dependencias
+
+Este proyecto depende de crates de terceros con sus propias licencias; consulta
+`Cargo.lock` y los metadatos de cada crate.
+
+Copyright (c) 2026 Gonzalo Monzón Caballero

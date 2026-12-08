@@ -1,0 +1,58 @@
+[package]
+name = "mvm-nas"
+version = "0.3.1"
+edition = "2021"
+description = "LUMEN · consola MVM (M-Light) mínima sin Python — nodo reducido para NAS/edge"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/GonzaloMonzonC/lumen-mvm"
+homepage = "https://github.com/GonzaloMonzonC/lumen-mvm"
+default-run = "mvm-nas"
+
+[dependencies]
+# F2b: minreq ACTIVADO — HTTP directo desde el nodo (TLS incluido, se mide en destino).
+# lmdb (20-sep-2026): backend LMDB directo para el motor (mode elegible con -p *.lmdb
+# o LUMEN_LMDB=1; ver load_host y tools/sqlite2lmdb.rs para migrar datos).
+#
+# 8-dic-2026 — repo PUBLICO: las dependencias del protocolo van por git, no por ruta
+# local. Asi `git clone` + `cargo build` funciona sin clonar el repo hermano a mano.
+lumen-m-light = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", default-features = false, features = ["sqlite", "minreq", "ssh", "zroutines", "spawn", "lmdb"] }
+# Replicacion de hechos por QUIC (medicion de sync en NAS/edge).
+lumen = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", features = ["quic"] }
+lumen-znet = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", features = ["quic"] }
+# 7-dic-2026 — ADR-004: el descubrimiento deja de ser propio de mvm-nas. Se usa
+# el servicio del protocolo (anuncio v2 firmado + identidad ed25519 + ^FLOTA),
+# que es lo que ya usa el nodo grande. `lan_bg` y `lumen-m-light::lan` se retiran.
+lumen-nodo = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main" }
+# Solo para el conversor src/bin/sqlite2lmdb.rs (misma versión que la del motor → sin builds extra).
+rusqlite = { version = "0.31", features = ["bundled"] }
+# Task 206 (servidor LLM --serve): JSON para peticiones/respuestas OpenAI (ya en el árbol
+# vía lumen-m-light; aquí solo se añade la dep directa).
+serde_json = "1"
+# Keys LUMEN: hash HMAC-SHA256 y generación segura de secretos.
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+getrandom = "0.2"
+# ARMv7 soft-float: rustls 0.23 llega con aws-lc-rs por defecto desde minreq;
+# aws-lc aborta en el kernel/CPU de la NAS. Forzamos el proveedor ring.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# 03-oct-2026: modo crudo de la consola (flechas + historial).
+# libc ya viene en el arbol via rusqlite -> no añade peso al binario.
+libc = "0.2"
+# 07-dic-2026: src/bin/lmdb_compact.rs usa heed DIRECTAMENTE para la copia
+# compactante (mdb_env_copy2 + MDB_CP_COMPACT). Misma versión que la del árbol,
+# así el [patch.crates-io] de lmdb-master-sys se aplica igual.
+heed = "0.22"
+
+# Vendor-patch (20-sep-2026): lmdb-master-sys 0.2.6 tiene un bug de build script
+# (#[cfg(target_os = "windows")] evalúa el HOST) que rompe cross-builds Windows→Linux.
+# El fix vive en el vendor de lumen-m-light. En el repo publico el patch se resuelve
+# por git: cargo lo aplica desde el mismo arbol de lumen-protocol.
+[patch.crates-io]
+lmdb-master-sys = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

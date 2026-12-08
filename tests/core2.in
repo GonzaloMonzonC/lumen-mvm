@@ -1,0 +1,11 @@
+S A=5
+W "A=",A,!
+S B=A*2
+W "B=",B,!
+:vars
+W ((((
+W "sigo-vivo",!
+W (((1+2)))
+S K="" F  S K=$O(^KANBAN(K)) Q:K=""  W "k=",K,!
+:vars
+:q

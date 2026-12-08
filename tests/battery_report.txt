@@ -1,0 +1,928 @@
+# Batería mvm-nas v2 en NAS02 — 2026-09-14T06:03:19
+# binario: /volume1/backup/mvm-nas/mvm-nas · pdb: mini-pdb.db · ruido 'Could not chdir' filtrado
+========================================================================
+### REG core: sesión REPL completa (M core + errores + meta)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines < tests/core.in 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+mvm-nas — LUMEN M-Light 3.0.0-rust · v0.2.0
+[pdb: mini-pdb.db]
+[globals: 163 filas · 20 namespaces · 16 rutinas]
+   EDIT                   66
+   AGENTES                26
+   CRONICA                10
+   PERSONALITY             7
+   CONFIG                  6
+   ROUTER                  6
+   LLMFREE                 5
+   SYS                     5
+   KANBAN                  4
+   POLI                    4
+   TESTF2                  4
+   CRITERIO                3
+   ...
+[:help para ayuda (:? o -?) · :q para salir · D ^%G utilidades]
+mvm> COMANDOS DEL REPL:
+  :help       esta ayuda (? o :? también)
+  :q :quit    salir
+  :mem        pico RSS del proceso (VmHWM / PeakWorkingSet)
+  :info       filas y namespaces cargados en el host
+  :routines   rutinas cargadas (dir -r)
+  :vars       variables locales actuales (persisten entre líneas)
+  :save NOM   guarda ^EDIT(NOM) en routines/NOM.m y recarga (editor %E)
+  <código M>  se compila y ejecuta contra el host persistente
+
+EJEMPLOS M:
+  D ^%G                  (menú: %SS, %GD, %GL, %GS, %E, %DS, %DM, %AG, %NA, %AV)
+  D ^%AG                 (agentes: este nodo + ecosistema · refrescar: D ^%AG("R"))
+  D ^%NA("vigia","vigila la salud del nodo")   (crear agente nativo, identidad via %MR)
+  D ^%AV("porto","hola desde el nodo")         (voz prestada: hablar con otra MVM)
+  W $G(^SYS("NODO")),!
+  D SALUDO^NAS · D HB^NAS · D RESUMEN^NAS
+mvm> [globals: 547 filas · 21 namespaces · 16 rutinas]
+   SYSINFO               384
+   EDIT                   66
+   AGENTES                26
+   CRONICA                10
+   PERSONALITY             7
+   CONFIG                  6
+   ROUTER                  6
+   LLMFREE                 5
+   SYS                     5
+   KANBAN                  4
+   POLI                    4
+   TESTF2                  4
+   ...
+mvm> [16 rutina(s): %WD, %GD, %HB, %GL, %AG, %GS, %NA, %G, %MR, %E, %SY, %AV, %DS, NAS, %DM, %SS]
+mvm> UTF8: áéíóú ñ ¿¡!
+[completed · 0.6 ms]
+mvm> hola
+[completed · 0.4 ms]
+mvm> NAS02 (DS216se)
+[completed · 0.5 ms]
+mvm> Sigo aquí. 25 megas bastan.
+[completed · 0.4 ms]
+mvm> A=1
+[completed · 0.5 ms]
+mvm> 3 b bc
+[completed · 0.6 ms]
+mvm> b
+[completed · 0.5 ms]
+mvm> AB
+[completed · 0.4 ms]
+mvm> 0
+[completed · 0.4 ms]
+mvm> 10
+[completed · 0.5 ms]
+mvm> 1
+[completed · 0.5 ms]
+mvm> 0
+[completed · 0.5 ms]
+mvm> [completed · 0.4 ms]
+mvm> C=15
+[completed · 0.4 ms]
+mvm> k=niche_nas 
+[completed · 2.5 ms]
+mvm> rev=niche_nas
+[completed · 0.8 ms]
+mvm> ag=capacidades 
+ag=foco QA de astrid+iris+elena (2026-09-10): repos, MDs, suites, MVM
+ag=routing 
+[completed · 1.2 ms]
+mvm> IF-OK
+[completed · 1.0 ms]
+mvm> [completed · 0.2 ms]
+mvm> t=1
+[completed · 1.0 ms]
+mvm> XECUTE-OK
+[completed · 1.0 ms]
+mvm> INDIRECT-OK
+[completed · 1.0 ms]
+mvm> espacios-ok
+[completed · 0.4 ms]
+mvm> 67827,14599
+[completed · 0.4 ms]
+mvm> 0
+[completed · 0.4 ms]
+mvm> Hola desde NAS02 (DS216se) · M-Light 3.0.0-rust
+[completed · 0.8 ms]
+mvm> Hola desde NAS02 (DS216se) · M-Light 3.0.0-rust
+POLI: Sigo aquí. 25 megas bastan.
+ - t1: Probar MVM en la NAS [in_progress]
+ - t2: Medir RSS real en destino [OK]
+tareas: 2
+[completed · 1.8 ms]
+mvm> ! unknown label NOEXISTE in NAS
+[error · 0.8 ms]
+mvm> ! undefined variable: UNDEFINEDVAR
+[error · 0.6 ms]
+mvm> 0[completed · 0.4 ms]
+mvm> [completed · 264.9 ms]
+mvm> lee:persist-test
+[completed · 0.2 ms]
+mvm> [completed · 58.5 ms]
+mvm> cap:vacio
+[completed · 0.3 ms]
+mvm> [completed · 0.1 ms]
+mvm> [completed · 0.1 ms]
+mvm> [completed · 0.1 ms]
+mvm> [completed · 0.6 ms]
+mvm> [completed · 0.1 ms]
+mvm> ! undefined variable: ??
+[error · 0.6 ms]
+mvm> ? comando desconocido: :badcmd (:help)
+mvm> ? comando desconocido: :m (:help)
+mvm> [pico RSS final: 2.1 MB]
+rc=0
+------------------------------------------------------------------------
+### NEW core2: locales persistentes, :vars, W ((((, ?, ANSI-vivo
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines < tests/core2.in 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+mvm-nas — LUMEN M-Light 3.0.0-rust · v0.2.0
+[pdb: mini-pdb.db]
+[globals: 163 filas · 20 namespaces · 16 rutinas]
+   EDIT                   66
+   AGENTES                26
+   CRONICA                10
+   PERSONALITY             7
+   CONFIG                  6
+   ROUTER                  6
+   LLMFREE                 5
+   SYS                     5
+   KANBAN                  4
+   POLI                    4
+   TESTF2                  4
+   CRITERIO                3
+   ...
+[:help para ayuda (:? o -?) · :q para salir · D ^%G utilidades]
+mvm> [completed · 0.4 ms]
+mvm> A=5
+[completed · 0.4 ms]
+mvm> [completed · 0.2 ms]
+mvm> B=10
+[completed · 0.4 ms]
+mvm> [2 variable(s) locales]
+   A = 5
+   B = 10
+mvm> ! paréntesis desbalanceados en la expresión: '(((('
+[error · 0.6 ms]
+mvm> sigo-vivo
+[completed · 0.4 ms]
+mvm> 3[completed · 0.4 ms]
+mvm> k=niche_nas
+[completed · 0.8 ms]
+mvm> [3 variable(s) locales]
+   A = 5
+   B = 10
+   K = ""
+mvm> [pico RSS final: 1.8 MB]
+rc=0
+------------------------------------------------------------------------
+### NEW %G: menu de utilidades estilo MSM
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%G' 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+===== UTILIDADES MVM — NAS02 (DS216se) =====
+  %SS  estado del sistema        ->  D ^%SS
+  %GD  directorio de globals     ->  D ^%GD
+  %GL  listar un global          ->  D ^%GL("NS")
+  %GS  volcar global como M      ->  D ^%GS("NS")
+  %E   editor de lineas          ->  D ^%E("NS")  +  :save NS
+  %DS  sync DDP con el hub       ->  D ^%DS  ·  D ^%DS("NS")
+  %DM  refs DDP (montar ns)      ->  D ^%DM("NS")
+  %AG  agentes (nodo+eco)        ->  D ^%AG  ·  D ^%AG("R")
+  %NA  crear agente nativo       ->  D ^%NA("slug","brief")
+  %AV  voz prestada (hub)        ->  D ^%AV("slug","mensaje")
+  %HB  latido al hub (F4)        ->  D ^%HB
+  %SY  sync salida+cronica (F4)  ->  D ^%SY
+  %WD  watchdog salud (F4)       ->  D ^%WD
+  REPL: :help · :info · :routines · :vars · :mem
+=================================
+[completed · 3.0 ms]
+rc=0
+------------------------------------------------------------------------
+### NEW %SS: estado del sistema
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%SS' 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+─────────── %SS · SYSTEM STATUS ───────────
+NODO ..... NAS02 (DS216se) · vLUMEN M-Light 3.0.0-rust · mvm-nas 0.2.0
+HORA ..... 67827,14600   arranque: 67827,14600
+-- PROCESO (top) --
+  pid ....... 8623   uptime: n/d s
+  RSS ....... 1848 KB   pico: 1848 KB (1.3 MB)
+  CPU ....... n/d % (media desde arranque)   ticks: 1
+  threads ... 1   fds: 8
+-- SISTEMA --
+  RAM ....... 15072 KB libres de 248516 KB
+  load ...... 0.28 0.32 0.26
+-- PDB --
+  base ...... mini-pdb.db   filas: 163
+  ns/rtn .... 20 ns · 16 rutinas
+-- JOBS DEL NODO (programados) --
+  salud %WD . pico 1.3 MB · filas 77
+  cronica %SY ultima @67827,4472
+  latido %HB  67827,13301 -> hub
+-- DDP --
+  peer ...... http://10.0.0.10:8081
+-- LLM / ROUTER --
+  gratis .... ok=34 fail=0   modelo: nvidia/nemotron-3-super-120b-a12b:free
+-- AGENTES --
+  en el nodo 1 · otras MVM 23 · D ^%AG para la lista
+───── /top en el chat = esta vista viva (2 s) ─────
+[completed · 57.5 ms]
+rc=0
+------------------------------------------------------------------------
+### NEW %GD: directorio de globals
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%GD' 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+GLOBAL DIRECTORY — NAS02 (DS216se)
+----------------------------------
+  * AGENTES = 26 entradas
+  * CADENA = 2 entradas
+  * CONFIG = 6 entradas
+  * CONFLICTO = 2 entradas
+  * CRITERIO = 3 entradas
+  * CRONICA = 10 entradas
+  * EDIT = 66 entradas
+  * HERENCIA = 3 entradas
+  * KANBAN = 4 entradas
+  * LLMFREE = 5 entradas
+  * MRW = 1 entradas
+  * PERSONALITY = 7 entradas
+  * POLI = 4 entradas
+  * ROUTER = 6 entradas
+  * SALUD = 3 entradas
+  * SESSION = 1 entradas
+  * SYS = 5 entradas
+  * T2 = 2 entradas
+  * TESTF2 = 4 entradas
+  * TNODO = 3 entradas
+----------------------------------
+TOTAL: 163 entradas
+RUTINAS: %AG(48) %AV(13) %DM(14) %DS(22) %E(21) %G(18) %GD(10) %GL(19) %GS(26) %HB(7) %MR(38) %NA(47) %SS(41) %SY(6) %WD(8) NAS(4) 
+[completed · 11.3 ms]
+rc=0
+------------------------------------------------------------------------
+### NEW %GL: subarbol de KANBAN (recursion + @R(k))
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%GL("KANBAN")' 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+^KANBAN — subarbol (limite 60 lineas)
+niche_nas = 
+  task = 
+    t1 = 
+      estado = in_progress
+      titulo = Probar MVM en la NAS
+    t2 = 
+      estado = OK
+      titulo = Medir RSS real en destino
+(8 lineas)
+[completed · 18.7 ms]
+rc=0
+------------------------------------------------------------------------
+### NEW %GS: dump de KANBAN como sentencias M
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%GS("KANBAN")' 2>&1; echo rc=$?
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+; dump de ^KANBAN (max 80 sentencias)
+S ^KANBAN("niche_nas","task","t1","estado")="in_progress"
+S ^KANBAN("niche_nas","task","t1","titulo")="Probar MVM en la NAS"
+S ^KANBAN("niche_nas","task","t2","estado")="OK"
+S ^KANBAN("niche_nas","task","t2","titulo")="Medir RSS real en destino"
+; fin dump (8 sentencias) — pega en otra MVM para reconstruir
+[completed · 29.4 ms]
+rc=0
+------------------------------------------------------------------------
+### NEW JIT: off por defecto — 6 llamadas sin mensajes JIT
+$ cd /volume1/backup/mvm-nas && printf '%s\n' 'D ^%GL("KANBAN")' 'D ^%GL("KANBAN")' 'D ^%GL("KANBAN")' 'D ^%GL("KANBAN")' 'D ^%GL("KANBAN")' 'D ^%GL("KANBAN")' ':q' | ./mvm-nas -p mini-pdb.db -r routines 2>&1 | grep -c 'JIT:'; echo 'lineas JIT (esperado 0)'
+0
+lineas JIT (esperado 0)
+------------------------------------------------------------------------
+### NEW %E: editor + :save + recarga (scratch nasx en routines)
+$ cd /volume1/backup/mvm-nas && cp -f routines/NAS.m routines/nasx.m && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%E("NASX")' >/dev/null 2>&1; printf '%s\n' 'S ^EDIT("NASX",9)="CNEW1 W ""hola-nas-edit"",!"' ':save NASX' ':q' | ./mvm-nas -p mini-pdb.db -r routines 2>&1 | grep '%E'; ./mvm-nas -p mini-pdb.db -r routines -e 'D CNEW1^NASX'; echo "ficheros nasx (esperado 1):"; ls routines/ | grep -ci nasx; ./mvm-nas -p mini-pdb.db -r routines -e 'K ^EDIT("NASX")' >/dev/null 2>&1; rm -f routines/nasx.m routines/NASX.m; echo 'cleanup-ok'
+[rutina %E <- routines/%E.m]
+mvm> [%E] guardada routines/nasx.m (5 líneas) · recargada en caliente ✓
+hola-nas-edit
+ficheros nasx (esperado 1):
+1
+cleanup-ok
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina NASX <- routines/nasx.m]
+[rutina %HB <- routines/%HB.m]
+[17 rutina(s) cargada(s) de routines]
+[completed · 0.7 ms]
+------------------------------------------------------------------------
+### NEW DDP: health + config (F2)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'W $DEVICE("ddp:health"),!' 2>&1 | tail -3
+[16 rutina(s) cargada(s) de routines]
+{"ok": true, "ddp": "local", "hmac": true}
+[completed · 27.0 ms]
+------------------------------------------------------------------------
+### NEW DDP: %DS estado (peer+hmac+health)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%DS' 2>&1 | tail -8
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+== DDP — hub configurado ==
+peer:  http://10.0.0.10:8081
+hmac:  (clave configurada)
+health: {"ok": true, "ddp": "local", "hmac": true}
+uso:   D ^%DS("KANBAN") pull · D ^%DS("NS","U") push
+[completed · 24.6 ms]
+------------------------------------------------------------------------
+### NEW DDP: pull TESTF2 desde el hub + verifica
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'D ^%DS("TESTF2")' 2>&1 | tail -3; ./mvm-nas -p mini-pdb.db -r routines -e 'W "marca: ",$G(^TESTF2("marca")),!' 2>&1 | tail -2
+pull ^TESTF2 <- hub...
+4 (skip 1)
+[completed · 454.7 ms]
+marca: mvm-nas-f2
+[completed · 8.5 ms]
+------------------------------------------------------------------------
+### NEW DDM: montar KANBAN + $G por referencia
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'S ^CONFIG("mount","KANBAN")="KANBAN" W $G(^KANBAN("niche","niche_4","name")),!' 2>&1 | tail -3
+[16 rutina(s) cargada(s) de routines]
+"Consola MVM"
+[completed · 235.6 ms]
+------------------------------------------------------------------------
+### NEW DDM: $O + $D remotos + cache stats
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'S k="" F  S k=$O(^KANBAN("niche",k)) Q:k=""  W "niche: ",k,! W "$D: ",$D(^KANBAN("niche","niche_1")),! W $DEVICE("ddp:cache"),!' 2>&1 | tail -8
+chunks=1 nodos=291 hits=181 misses=1 fetches=1
+niche: niche_92
+$D: 10
+chunks=1 nodos=291 hits=183 misses=1 fetches=1
+niche: niche_93
+$D: 10
+chunks=1 nodos=291 hits=185 misses=1 fetches=1
+[completed · 259.4 ms]
+------------------------------------------------------------------------
+### NEW DDM: desmontar + limpiar cache
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'K ^CONFIG("mount","KANBAN") W $DEVICE("ddp:cache","clear"),!' 2>&1 | tail -3
+[16 rutina(s) cargada(s) de routines]
+cache limpiada (0 chunks)
+[completed · 224.3 ms]
+------------------------------------------------------------------------
+### NEW HTTP directo: http:get al hub (allowlist)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W $DEVICE("http:get","http://10.0.0.10:8081/ddp/health"),!' 2>&1 | tail -3
+[16 rutina(s) cargada(s) de routines]
+{"body":"{\"ok\": true, \"ddp\": \"local\", \"hmac\": true}","ok":true,"status":200,"truncated":false}
+[completed · 20.3 ms]
+------------------------------------------------------------------------
+### NEW HTTPS directo: Jina reader (UA curl — CF desafía al UA navegador)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W $DEVICE("http:get","https://r.jina.ai/https://example.com","{""User-Agent"":""curl/8.5.0""}"),!' 2>&1 | tail -5
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+{"body":"Title: Example Domain\n\nURL Source: https://example.com/\n\nPublished Time: Fri, 11 Sep 2026 17:42:00 GMT\n\nWarning: This is a cached snapshot of the original page, consider retry with caching opt-out.\n\nMarkdown Content:\nThis domain is for use in documentation examples without needing permission. Avoid use in operations.\n\n[Learn more](https://iana.org/domains/example)\n","ok":true,"status":200,"truncated":false}
+[completed · 739.0 ms]
+------------------------------------------------------------------------
+### NEW LLM: llm:call desde la NAS (key en ^CONFIG, sin env)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -r routines -e 'W $DEVICE("llm:call","Responde solo: NAS-LLM-OK","","deepseek","deepseek-v4-flash"),!' 2>&1 | tail -4
+NAS-LLM-OK
+[completed · 1304.2 ms · 14 slices]
+------------------------------------------------------------------------
+### NEW ansi: flechas/escapes (fix: se ignoran limpiamente)
+$ cd /volume1/backup/mvm-nas && printf 'W "a",!\n\033[A\nW "b",!\n:q\n' | ./mvm-nas -p mini-pdb.db 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+mvm-nas — LUMEN M-Light 3.0.0-rust · v0.2.0
+[pdb: mini-pdb.db]
+[globals: 163 filas · 20 namespaces · 16 rutinas]
+   EDIT                   66
+   AGENTES                26
+   CRONICA                10
+   PERSONALITY             7
+   CONFIG                  6
+   ROUTER                  6
+   LLMFREE                 5
+   SYS                     5
+   KANBAN                  4
+   POLI                    4
+   TESTF2                  4
+   CRITERIO                3
+   ...
+[:help para ayuda (:? o -?) · :q para salir · D ^%G utilidades]
+mvm> a
+[completed · 0.6 ms]
+mvm> mvm> b
+[completed · 0.4 ms]
+mvm> [pico RSS final: 1.7 MB]
+rc=0
+------------------------------------------------------------------------
+### NEW read: R X con pipe (precarga stdin)
+$ cd /volume1/backup/mvm-nas && echo "HOLA-R" | ./mvm-nas -p mini-pdb.db -e 'R X W "["_X_"]",!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+[HOLA-R]
+[completed · 0.4 ms]
+rc=0
+------------------------------------------------------------------------
+### REG halt: H termina el programa
+$ cd /volume1/backup/mvm-nas && printf 'H\nW "tras-halt",!\n:q\n' | ./mvm-nas -p mini-pdb.db 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+mvm-nas — LUMEN M-Light 3.0.0-rust · v0.2.0
+[pdb: mini-pdb.db]
+[globals: 163 filas · 20 namespaces · 16 rutinas]
+   EDIT                   66
+   AGENTES                26
+   CRONICA                10
+   PERSONALITY             7
+   CONFIG                  6
+   ROUTER                  6
+   LLMFREE                 5
+   SYS                     5
+   KANBAN                  4
+   POLI                    4
+   TESTF2                  4
+   CRITERIO                3
+   ...
+[:help para ayuda (:? o -?) · :q para salir · D ^%G utilidades]
+mvm> [halted · 0.2 ms]
+mvm> tras-halt
+[completed · 0.5 ms]
+mvm> [pico RSS final: 1.7 MB]
+rc=0
+------------------------------------------------------------------------
+### NEW gas+ slices: loop 600 con --gas 300 (sufijo ›slices‹)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db --gas 300 -e 'S N=0 F  S N=N+1 Q:N>600  W N' 2>&1 | tail -1; echo rc=0
+123456789101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899100101102103104105106107108109110111112113114115116117118119120121122123124125126127128129130131132133134135136137138139140141142143144145146147148149150151152153154155156157158159160161162163164165166167168169170171172173174175176177178179180181182183184185186187188189190191192193194195196197198199200201202203204205206207208209210211212213214215216217218219220221222223224225226227228229230231232233234235236237238239240241242243244245246247248249250251252253254255256257258259260261262263264265266267268269270271272273274275276277278279280281282283284285286287288289290291292293294295296297298299300301302303304305306307308309310311312313314315316317318319320321322323324325326327328329330331332333334335336337338339340341342343344345346347348349350351352353354355356357358359360361362363364365366367368369370371372373374375376377378379380381382383384385386387388389390391392393394395396397398399400401402403404405406407408409410411412413414415416417418419420421422423424425426427428429430431432433434435436437438439440441442443444445446447448449450451452453454455456457458459460461462463464465466467468469470471472473474475476477478479480481482483484485486487488489490491492493494495496497498499500501502503504505506507508509510511512513514515516517518519520521522523524525526527528529530531532533534535536537538539540541542543544545546547548549550551552553554555556557558559560561562563564565566567568569570571572573574575576577578579580581582583584585586587588589590591592593594595596597598599600[completed · 619.3 ms · 7 slices]
+rc=0
+------------------------------------------------------------------------
+### NEW W (((( one-shot: error limpio, SIN crash
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W ((((' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+! paréntesis desbalanceados en la expresión: '(((('
+[error · 0.9 ms]
+rc=1
+------------------------------------------------------------------------
+### NEW else llaves: I 0 {A} E {B}
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'I 0 {W "LLAVE-NO",!} E {W "LLAVE-SI",!}' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+LLAVE-SI
+[completed · 1.0 ms]
+rc=0
+------------------------------------------------------------------------
+### NEW else bloques (fichero tests/else_blocks.m)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db tests/else_blocks.m 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+BLOCK-SI
+fin-bloque
+TRUE-BLOCK
+fin2
+[completed · 1.6 ms]
+rc=0
+------------------------------------------------------------------------
+### REG global raíz inexistente
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W $D(^NO_EXISTE),!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+0
+[completed · 0.5 ms]
+rc=0
+------------------------------------------------------------------------
+### REG SSRF: loopback bloqueado por defecto
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W $DEVICE("http:get","http://127.0.0.1:1/"),!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+! HTTP: SSRF bloqueado: IP privada 127.0.0.1
+[error · 1.1 ms]
+rc=1
+------------------------------------------------------------------------
+### REG persist 1/3: escribe ^SYS("XP")
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'S ^SYS("XP")="c1"' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+[completed · 165.7 ms]
+rc=0
+------------------------------------------------------------------------
+### REG persist 2/3: lee desde OTRO proceso
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W $G(^SYS("XP")),!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+c1
+[completed · 0.5 ms]
+rc=0
+------------------------------------------------------------------------
+### REG persist 3/3: limpia
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'K ^SYS("XP") W "limpio",!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+limpio
+[completed · 157.1 ms]
+rc=0
+------------------------------------------------------------------------
+### REG file mode: ejecuta tests/file_mode.m
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db tests/file_mode.m 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+FILE-MODE-OK
+escrito:file-mode-wrote
+[completed · 269.5 ms]
+rc=0
+------------------------------------------------------------------------
+### REG err: pdb inexistente
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p /no/existe.db -e 'W 1' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+error: SQLite open(/no/existe.db): unable to open database file: /no/existe.db
+rc=1
+------------------------------------------------------------------------
+### REG err: flag desconocido
+$ cd /volume1/backup/mvm-nas && ./mvm-nas --badflag 2>&1 | head -2; ./mvm-nas --badflag >/dev/null 2>&1; echo rc=$?
+error: opción desconocida: --badflag · ayuda: mvm-nas -?
+mvm-nas — LUMEN · consola MVM (M-Light) mínima sin Python (v0.2.0)
+rc=2
+------------------------------------------------------------------------
+### REG mem: --mem (forma larga)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db --mem -e 'W "ok",!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+ok
+[completed · 0.7 ms]
+[pico RSS: 1.7 MB]
+rc=0
+------------------------------------------------------------------------
+### NEW mem: -mem (alias corto, AHORA soportado)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -mem -e 'W "ok",!' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+ok
+[completed · 0.4 ms]
+[pico RSS: 1.7 MB]
+rc=0
+------------------------------------------------------------------------
+### REG help: --help rc
+$ cd /volume1/backup/mvm-nas && ./mvm-nas --help >/dev/null 2>&1; echo rc=$?
+rc=0
+------------------------------------------------------------------------
+### REG err: sintaxis M (balanceada rara)
+$ cd /volume1/backup/mvm-nas && ./mvm-nas -p mini-pdb.db -e 'W ))))' 2>&1; echo rc=$?
+· rutinas por defecto: routines (-r para otras)
+[rutina %GL <- routines/%GL.m]
+[rutina %GS <- routines/%GS.m]
+[rutina %DS <- routines/%DS.m]
+[rutina %NA <- routines/%NA.m]
+[rutina NAS <- routines/NAS.m]
+[rutina %E <- routines/%E.m]
+[rutina %AV <- routines/%AV.m]
+[rutina %G <- routines/%G.m]
+[rutina %MR <- routines/%MR.m]
+[rutina %DM <- routines/%DM.m]
+[rutina %SY <- routines/%SY.m]
+[rutina %SS <- routines/%SS.m]
+[rutina %WD <- routines/%WD.m]
+[rutina %GD <- routines/%GD.m]
+[rutina %AG <- routines/%AG.m]
+[rutina %HB <- routines/%HB.m]
+[16 rutina(s) cargada(s) de routines]
+! undefined variable: ))))
+[error · 0.4 ms]
+rc=1
+------------------------------------------------------------------------

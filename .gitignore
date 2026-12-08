@@ -1,0 +1,33 @@
+# Build
+/target/
+**/*.rs.bk
+*.pdb
+
+# Bases de datos y binarios: NUNCA al repo
+*.db
+*.db-shm
+*.db-wal
+*.lmdb/
+*.mdb
+/deploy/bin/
+
+# Corpus y datos de nodos (obra y datos, no codigo)
+corpus_rag.m
+corpus_*.m
+clave.key
+*_result.json
+
+# Entorno
+.env
+*.env
+secrets.env
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log

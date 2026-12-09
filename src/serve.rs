@@ -337,6 +337,37 @@ fn role_allows_model(role: Role, model: &str, chain: &[String], explicit: &[Stri
 
 /// Arranca el servidor (bloquea). `host` se mueve: el proceso pasa a ser EL servidor.
 pub fn run_serve(host: MemoryHost, cfg: &Config) {
+    let token = std::env::var("LUMEN_LLM_TOKEN").unwrap_or_default();
+    // ADR-002, sin excepción: un servidor SIN auth no puede escuchar fuera de
+    // loopback. Sin esta puerta, `--bind 0.0.0.0` con el token vacío deja un
+    // gateway LLM abierto a toda la LAN con una etiqueta que dice «solo dev».
+    // Medido el 9-dic-2026 en una instalación limpia: respondía 200 a /v1/models.
+    //
+    // OJO: el token puede venir de dos sitios — la env `LUMEN_LLM_TOKEN` o los
+    // tokens de `^CONFIG("llm_tokens")` (formato `usuario:token`, que es como
+    // autentican los nodos desplegados). Mirar solo la env rechazaría un nodo
+    // que SÍ tiene auth.
+    let tokens_pdb = host
+        .get("CONFIG", &[Subscript::String("llm_tokens".into())])
+        .ok()
+        .flatten()
+        .map(|v| v.as_string())
+        .unwrap_or_default();
+    let tiene_tokens = !token.trim().is_empty() || !tokens_pdb.trim().is_empty();
+    if !tiene_tokens {
+        let b = cfg.bind.trim();
+        let loopback = b == "127.0.0.1" || b == "localhost" || b == "::1" || b == "[::1]";
+        if !loopback {
+            eprintln!(
+                "[llmsrv] RECHAZADO: --bind {} sin token. Eso publicaría el gateway en la red \
+sin autenticación.\n         Define ^CONFIG(\"llm_tokens\")=\"usuario:token\" (o LUMEN_LLM_TOKEN) \
+y vuelve a arrancar, o usa --bind 127.0.0.1 para probar en local.",
+                b
+            );
+            std::process::exit(2);
+        }
+        eprintln!("[llmsrv] ⚠ sin token — auth DESACTIVADA (solo loopback)");
+    }
     let bind = format!("{}:{}", cfg.bind, cfg.port);
     let listener = match TcpListener::bind(&bind) {
         Ok(l) => l,
@@ -345,10 +376,6 @@ pub fn run_serve(host: MemoryHost, cfg: &Config) {
             std::process::exit(1);
         }
     };
-    let token = std::env::var("LUMEN_LLM_TOKEN").unwrap_or_default();
-    if token.is_empty() {
-        eprintln!("[llmsrv] ⚠ LUMEN_LLM_TOKEN sin definir — auth DESACTIVADA (solo dev)");
-    }
     // Tokens del CÍRCULO: uno por persona, para poder cortar a alguien sin cortar a todos.
     // Formato "nombre:token,nombre2:token2" en ^CONFIG("llm_tokens") (lo copia a
     // LUMEN_LLM_TOKENS sync_prov_env de main.rs, patrón del repo). Alta/baja = un SET/KILL

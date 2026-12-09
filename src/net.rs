@@ -85,7 +85,14 @@ fn capacidades_reales(host: &MemoryHost, puerto: u16) -> u32 {
 /// nodo sigue funcionando sin descubrimiento (mejor eso que no arrancar por un
 /// problema de red, que es lo que hacía el latido viejo).
 pub fn arrancar(host: &MemoryHost, puerto: u16) -> bool {
-    let id = cfg_str(host, "nodo_id").unwrap_or_else(nombre_maquina);
+    // Identidad para el anuncio: `nodo_id` manda; si no está, `nombre_nodo` —el
+    // que el usuario escribe y el que /health reporta—; el hostname solo es el
+    // último recurso. Antes se saltaba `nombre_nodo` y una instalación limpia
+    // salía con /health «nuevo» y descubrimiento «l13»: dos nombres para el
+    // mismo nodo (medido el 9-dic-2026).
+    let id = cfg_str(host, "nodo_id")
+        .or_else(|| cfg_str(host, "nombre_nodo"))
+        .unwrap_or_else(nombre_maquina);
     // Capacidades: `^CONFIG("net_cap")` manda (lista con nombres). Si no está,
     // se DERIVAN del estado real del nodo, no de una lista fija.
     let cap = match cfg_str(host, "net_cap") {

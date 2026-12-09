@@ -67,7 +67,20 @@ docker run --rm -v "$PWD:/src" -w /src \
 # consola M
 ./lumen-mvm -p pdb.db -r routines
 
-# servidor LLM + MCP
+# servidor LLM + MCP · SOLO en local (sin token, no sale de loopback)
+./lumen-mvm -p pdb.db -r routines --serve --port 8140 --bind 127.0.0.1
+```
+
+Para que el nodo sirva a la red local hace falta **un token**: el binario **se niega
+a arrancar** en `0.0.0.0` sin autenticación (ADR-002 — un modo «dev» que acepta la
+red no es un modo dev, es una puerta abierta).
+
+```m
+S ^CONFIG("llm_tokens")="hermes:<token>"     ; usuario:token, coma para varios
+```
+
+```bash
+# ahora sí, alcanzable desde la LAN y autenticado
 ./lumen-mvm -p pdb.db -r routines --serve --port 8140 --bind 0.0.0.0
 ```
 
@@ -81,7 +94,9 @@ S ^LLMFREE(1)="modelo-gratis-1"      ; cadena de modelos libres
 
 | Clave | Para qué |
 |---|---|
-| `^CONFIG("nombre_nodo")` | identidad del nodo en la red |
+| `^CONFIG("nombre_nodo")` | identidad del nodo: `/health` **y** el anuncio de descubrimiento |
+| `^CONFIG("nodo_id")` | opcional, solo si quieres que el nombre de red difiera |
+| `^CONFIG("llm_tokens")` | tokens de acceso al gateway (`usuario:token`) |
 | `^CONFIG("llm_key_deepseek")` | clave DeepSeek (patrón `llm_key_<provider>`) |
 | `^CONFIG("tom_worker_url")` | fuente secundaria (Workers AI) |
 | `^CONFIG("rag_scope")` | alcance del corpus RAG (`*` = todo, `-` = desactivado) |

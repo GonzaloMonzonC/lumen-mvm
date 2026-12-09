@@ -61,9 +61,18 @@ def main() -> None:
     ap.add_argument("--salida", default="manual.m")
     ap.add_argument("--max-chars", type=int, default=520)
     ap.add_argument("--md", default="", help="escribe tambien el manual en Markdown")
+    ap.add_argument("--semantica", default="docs/manual/semantica.md",
+                    help="tabla curada de QUE HACE cada simbolo")
     ap.add_argument("--min-usos", type=int, default=2)
     a = ap.parse_args()
 
+    semantica = {}
+    sp = pathlib.Path(a.semantica)
+    if sp.exists():
+        for linea in sp.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"\|\s*`([^`]+)`\s*\|\s*([^|]+)\|\s*([^|]*)\|", linea)
+            if m:
+                semantica[m.group(1).strip()] = (m.group(2).strip(), m.group(3).strip())
     rutinas = sorted(pathlib.Path(a.rutinas).glob("*.m"))
     if not rutinas:
         raise SystemExit("no hay rutinas en %s" % a.rutinas)
@@ -165,6 +174,15 @@ def main() -> None:
         for k, c, ejemplos, txt, tipo in datos:
             md += ["## `%s`" % k, "", "**%s del nodo** · %d usos en las rutinas del repo."
                    % (tipo.capitalize(), c), ""]
+            if k in semantica:
+                que, nota = semantica[k]
+                md += ["**Qué hace.** " + que, ""]
+                if nota:
+                    md += ["*" + nota + "*", ""]
+            else:
+                md += ["⚠ **Sin descripción en el repositorio.** Solo se conocen "
+                       "sus usos y ejemplos. Para documentarlo, añade una fila a "
+                       "`docs/manual/semantica.md`.", ""]
             if ejemplos:
                 md += ["```m"]
                 for f, n, t in ejemplos:

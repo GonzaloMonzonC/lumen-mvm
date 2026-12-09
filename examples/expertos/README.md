@@ -139,3 +139,32 @@ ya está limitada por lista blanca**; la generada debe estarlo igual.
 
 Y la puerta 4 no es burocracia: es lo que convierte «el nodo propone» en «el nodo
 mejora». Sin medir contra los bancos, la auto-mejora es deriva con buena prensa.
+
+### Medido el 9-dic-2026 (esto no es teoría)
+
+Se pidió a Maat: *«rutina NODECNT que cuente cuántos documentos hay en `^RAG`»*.
+`EVOLUCIONA` devolvió en 1 segundo:
+
+```m
+MCPG_GEN ; Genera rutina NODECNT que cuenta docs en ^RAG y escribe en ^EVO
+ N COUNT,SET
+ S COUNT=0,SET=""
+ F  S SET=$O(^RAG(SET)) Q:SET=""  S COUNT=COUNT+1
+ S ^EVO("res")=COUNT
+ Q
+```
+
+Compila, se ejecuta, y **devuelve 1 cuando hay 1.760 documentos**: recorre el
+primer subíndice (solo existe `doc`) en vez de `^RAG("doc",id)`. Es código
+plausible, ejecutable y **falso**.
+
+Ese es el argumento entero de las cuatro puertas. Sin la puerta 3 (ejecutar en un
+espacio propio con un resultado esperado) y la 4 (comparar contra la verdad), esa
+rutina se promueve y el nodo empieza a producir cifras inventadas con la misma
+autoridad que las buenas.
+
+**Y el manual que genera `tools/manual_mvm.py` es la otra mitad de la solución**:
+si el prompt de `EVOLUCIONA` incluye `MANUAL/$O` y las limitaciones medidas del
+intérprete, el mismo LLM deja de proponer `N` (no soportado) y tiene delante la
+forma correcta de recorrer una global. Generar el manual y generar el código son
+el mismo círculo.

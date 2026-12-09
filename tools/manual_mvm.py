@@ -60,6 +60,7 @@ def main() -> None:
     ap.add_argument("--extra-docs", default="", help="segundo dir de docs (opcional)")
     ap.add_argument("--salida", default="manual.m")
     ap.add_argument("--max-chars", type=int, default=520)
+    ap.add_argument("--md", default="", help="escribe tambien el manual en Markdown")
     ap.add_argument("--min-usos", type=int, default=2)
     a = ap.parse_args()
 
@@ -119,12 +120,14 @@ def main() -> None:
         return " · ".join(partes)[:a.max_chars]
 
     lineas = ["; manual del MVM — generado por tools/manual_mvm.py"]
+    datos = []          # (nombre, usos, ejemplos, texto, tipo) para la salida MD
     entradas = 0
     for k, c in usos_i.most_common(60):
         if k in RUIDO or c < a.min_usos:
             continue
         did = "MANUAL/%s" % k
         txt = doc(k, c, donde_i.get(k, []), "intrinseca del M-Light")
+        datos.append((k, c, donde_i.get(k, []), txt, "intrinseca"))
         lineas.append('S ^RAG("doc","%s","texto")="%s"' % (id_limpio(did), limpia(txt)))
         lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % id_limpio(did))
         lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
@@ -133,10 +136,46 @@ def main() -> None:
     for k, c in usos_d.most_common(30):
         did = "MANUAL/%s" % k
         txt = doc(k, c, donde_d.get(k, []), "device del nodo")
+        datos.append((k, c, donde_d.get(k, []), txt, "device"))
         lineas.append('S ^RAG("doc","%s","texto")="%s"' % (id_limpio(did), limpia(txt)))
         lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % id_limpio(did))
         lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
         entradas += 1
+
+    if a.md:
+        md = [
+            "# Manual del MVM",
+            "",
+            "Generado desde el código por `tools/manual_mvm.py`. **No editar a mano.**",
+            "",
+            "Cada entrada lleva el número de usos medido en las rutinas del repo, "
+            "ejemplos literales del fuente con `fichero:línea`, y las frases de la "
+            "documentación que la mencionan. Nada está redactado por un modelo: "
+            "lo que no aparece en el repo, no está aquí.",
+            "",
+            "## Índice",
+            "",
+        ]
+        md += ["- [`%s`](#%s) — %s, %d usos"
+               % (k, k.lower().replace("$", "").replace("(", "").replace(")", "")
+                  .replace('"', "").replace(":", "").replace("_", "-"),
+                  t, c)
+               for k, c, _e, _x, t in datos]
+        md += ["", "---", ""]
+        for k, c, ejemplos, txt, tipo in datos:
+            md += ["## `%s`" % k, "", "**%s del nodo** · %d usos en las rutinas del repo."
+                   % (tipo.capitalize(), c), ""]
+            if ejemplos:
+                md += ["```m"]
+                for f, n, t in ejemplos:
+                    md.append("%s:%d  %s" % (f, n, t))
+                md += ["```", ""]
+            fr = [p for p in txt.split(" · ") if p.startswith("Segun la documentacion")]
+            if fr:
+                md += ["> " + fr[0].replace("Segun la documentacion del repo: ", ""), ""]
+        pathlib.Path(a.md).parent.mkdir(parents=True, exist_ok=True)
+        pathlib.Path(a.md).write_text("\n".join(md) + "\n", encoding="utf-8")
+        print("manual MD: %d entradas -> %s" % (len(datos), a.md))
 
     pathlib.Path(a.salida).write_text("\n".join(lineas) + "\n", encoding="utf-8")
     print("manual: %d entradas (intrinsecas %d + devices %d) -> %s"

@@ -184,6 +184,23 @@ El testigo **nunca lo escribe quien propone el código**: si el mismo LLM declar
 la rutina y el resultado esperado, puede escribir algo que devuelve 1 y un testigo
 que espera 1.
 
+## Documentación
+
+| Documento | Qué cuenta |
+|---|---|
+| [`docs/manual-mvm.md`](docs/manual-mvm.md) | **manual del MVM**: cada intrínseca y cada device con sus usos medidos, ejemplos literales y citas. Generado del código |
+| [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | mapa de las 151 globales: usos, ficheros y forma de sus subíndices. Generado del código |
+| [`docs/como-funciona-todo.md`](docs/como-funciona-todo.md) | el sistema completo de punta a punta |
+| [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** hace |
+| [`docs/cron-interno.md`](docs/cron-interno.md) | el ciclo de trabajos dentro del nodo |
+| [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
+| [`docs/operacion/incidentes-medidos.md`](docs/operacion/incidentes-medidos.md) | diez fallos reales con su medición: la lista de comprobación cuando algo va lento |
+| [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway compatible con OpenAI: diseño, alias, claves, flota y MCP |
+| [`examples/expertos/`](examples/expertos/) | los cuatro expertos: corpus disjuntos, los tres actos y las puertas del código generado |
+
+Los dos primeros **no se editan a mano**: se regeneran con `tools/manual_mvm.py`
+y `tools/espacios_pdb.py`.
+
 ## Estado
 
 - Probado en producción sobre Synology DS216se (ARMv7) y x86-64.

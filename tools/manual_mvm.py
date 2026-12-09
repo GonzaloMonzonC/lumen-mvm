@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Genera el MANUAL del MVM a partir del propio repo — sin inventar nada.
+
+Para cada intrínseca ($O, $D, $G…) y cada device ($DEVICE("llm:call")…):
+
+  · recuento MEDIDO de usos en las rutinas
+  · hasta 3 líneas literales del fuente, con fichero y número de línea
+  · frases de la documentación del repo que la mencionan (citadas)
+
+No afirma nada que no esté escrito. Lo que no aparece, no se pone.
+
+Uso:
+    python tools/manual_mvm.py --rutinas routines --docs docs \
+        --salida manual.m
+
+El fichero de salida son sentencias M (`S ^RAG("doc",...)`) listas para cargar
+con `lumen-mvm -p <pdb> manual.m`. Cada documento queda con fuente
+"gen:determinista", de modo que se puede medir —o retirar— sin tocar el resto
+del corpus.
+
+Dos defectos que costaron una tarde y quedan resueltos aquí:
+  1. En M una cadena NO puede contener saltos de línea: el texto se une con "·".
+  2. Escapar comillas ("") dentro de ("") falla en la práctica: se sustituyen
+     por comillas simples. Con el escapado, MANUAL/$O se escribía en el fichero
+     y el motor no lo cargaba (parecía un fallo del RAG).
+"""
+import argparse
+import pathlib
+import re
+from collections import Counter
+
+RUIDO = {"$HOME", "$PATH", "$USER", "$PWD", "$SHELL", "$TMP", "$LANG", "$APPDATA",
+         "$LOCALAPPDATA", "$PROGRAMFILES", "$RANDOM"}
+
+RE_INTR = re.compile(r"\$([A-Z]{1,3})\b")
+RE_DEV = re.compile(r'\$DEVICE\("([a-z0-9:_]+)"')
+
+
+def limpia(s: str) -> str:
+    """Texto seguro para una cadena M: sin saltos y sin comillas dobles."""
+    return s.replace('"', "'").replace("\n", " ").replace("\r", " ")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rutinas", default="routines")
+    ap.add_argument("--docs", default="docs")
+    ap.add_argument("--extra-docs", default="", help="segundo dir de docs (opcional)")
+    ap.add_argument("--salida", default="manual.m")
+    ap.add_argument("--max-chars", type=int, default=1200)
+    ap.add_argument("--min-usos", type=int, default=2)
+    a = ap.parse_args()
+
+    rutinas = sorted(pathlib.Path(a.rutinas).glob("*.m"))
+    if not rutinas:
+        raise SystemExit("no hay rutinas en %s" % a.rutinas)
+
+    usos_i, donde_i = Counter(), {}
+    usos_d, donde_d = Counter(), {}
+    for p in rutinas:
+        for n, linea in enumerate(p.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+            for m in RE_INTR.finditer(linea):
+                k = "$" + m.group(1)
+                usos_i[k] += 1
+                donde_i.setdefault(k, [])
+                if len(donde_i[k]) < 3:
+                    donde_i[k].append((p.name, n, linea.strip()[:150]))
+            for m in RE_DEV.finditer(linea):
+                k = '$DEVICE("%s")' % m.group(1)
+                usos_d[k] += 1
+                donde_d.setdefault(k, [])
+                if len(donde_d[k]) < 3:
+                    donde_d[k].append((p.name, n, linea.strip()[:150]))
+
+    docs = sorted(pathlib.Path(a.docs).glob("**/*.md"))
+    if a.extra_docs:
+        docs += sorted(pathlib.Path(a.extra_docs).glob("**/*.md"))
+
+    def frases(nombre: str):
+        pat = re.compile(r"(?<![\w$])" + re.escape(nombre) + r"(?![\w])")
+        out = []
+        for d in docs:
+            try:
+                texto = d.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for linea in texto.split("\n"):
+                l = linea.strip()
+                if len(l) < 25 or l.startswith(("|", "#")):
+                    continue
+                if pat.search(l):
+                    out.append(l[:220])
+                    if len(out) >= 2:
+                        return out
+        return out
+
+    def doc(nombre, usos, ejemplos, que):
+        partes = ["%s — %s." % (nombre, que),
+                  "Usos medidos en las rutinas del repo: %d." % usos]
+        if ejemplos:
+            partes.append("Ejemplos literales del fuente:")
+            for f, n, t in ejemplos:
+                partes.append("  %s:%d  %s" % (f, n, t))
+        fr = frases(nombre.replace('$DEVICE("', "").replace('")', ""))
+        if fr:
+            partes.append("Segun la documentacion del repo: " + " / ".join(fr))
+        return " · ".join(partes)[:a.max_chars]
+
+    lineas = ["; manual del MVM — generado por tools/manual_mvm.py"]
+    entradas = 0
+    for k, c in usos_i.most_common(60):
+        if k in RUIDO or c < a.min_usos:
+            continue
+        did = "MANUAL/%s" % k
+        txt = doc(k, c, donde_i.get(k, []), "intrinseca del M-Light")
+        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (limpia(did), limpia(txt)))
+        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % limpia(did))
+        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % limpia(did))
+        entradas += 1
+
+    for k, c in usos_d.most_common(30):
+        did = "MANUAL/%s" % k
+        txt = doc(k, c, donde_d.get(k, []), "device del nodo")
+        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (limpia(did), limpia(txt)))
+        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % limpia(did))
+        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % limpia(did))
+        entradas += 1
+
+    pathlib.Path(a.salida).write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    print("manual: %d entradas (intrinsecas %d + devices %d) -> %s"
+          % (entradas, len(usos_i), len(usos_d), a.salida))
+
+
+if __name__ == "__main__":
+    main()

@@ -155,26 +155,30 @@ Y los nodos colaboran con **ejecución remota firmada** (ed25519 + `^FLOTA` +
 | `tools/espacios_pdb.py` | mapa de los 151 globales: usos, ficheros y forma de sus subíndices |
 | `tools/banco_ids.py` | 22 preguntas que nombran un símbolo (`%AG`, `$O`, `llm:call`) con su documento esperado |
 | `tools/casos.py` | ejecuta una rutina en PDB limpia, con tope de tiempo, y compara contra la verdad |
+| `tools/audita_pdb.py` | audita la **forma** del código propuesto contra el censo real (`pdb:censo`), sin ejecutarlo |
 
 ### Código generado: cuatro puertas antes de promoverlo
 
 `EVOLUCIONA` ya **propone** rutinas con el LLM del nodo y no las ejecuta. Para
-llegar a promoverlas hacen falta cuatro puertas, y dos ya están:
+llegar a promoverlas hacen falta cuatro puertas, y tres ya están:
 
 1. **Propuesta** — el nodo escribe y declara qué globales toca.
-2. **Ejecución aislada** — `tools/casos.py`: PDB nueva (la única frontera real:
+2. **Auditoría de forma** — `tools/audita_pdb.py` compara los `^GLOBAL(subs)` del
+   código con la estructura real del sistema. Caza lo que un LLM hace sin querer:
+   inventar un espacio de nombres, o recorrer el nivel equivocado. Determinista,
+   sin ejecutar nada.
+3. **Ejecución aislada** — `tools/casos.py`: PDB nueva (la única frontera real:
    no hay *namespaces* que impidan un `K ^CONFIG`), tope de tiempo fuera del
    intérprete, y comparación con casos escritos a mano.
-3. **Promoción** — solo si pasa los casos y no degrada los bancos.
-4. **Firma** — la rutina promovida queda con su autor y su fecha.
+4. **Promoción y firma** — solo si pasa los casos y no degrada los bancos.
 
 Medido con la primera propuesta real:
 
-| Rutina | Resultado |
-|---|---|
-| la que generó Maat (`NODECNT_MALO`) | devuelve **1**, esperado 3 → **falla** |
-| la correcta | 3 → **pasa** |
-| bucle infinito | **tiempo agotado (3 s)**, proceso matado |
+| Rutina | Auditoría de forma | Ejecución |
+|---|---|---|
+| la que generó Maat (`NODECNT_MALO`) | **aviso**: `^RAG(SET)` recorre el nivel 1 con una variable, pero ahí solo hay `doc` | devuelve **1**, esperado 3 → **falla** |
+| la correcta | sin hallazgos | 3 → **pasa** |
+| bucle infinito | — | **tiempo agotado (3 s)**, proceso matado |
 
 El testigo **nunca lo escribe quien propone el código**: si el mismo LLM declara
 la rutina y el resultado esperado, puede escribir algo que devuelve 1 y un testigo

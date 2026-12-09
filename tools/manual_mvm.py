@@ -80,27 +80,41 @@ def main() -> None:
     usos_i, donde_i = Counter(), {}
     usos_d, donde_d = Counter(), {}
     for p in rutinas:
+        vistos = set()      # (fichero, linea) ya usados como ejemplo
         for n, linea in enumerate(p.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
             for m in RE_INTR.finditer(linea):
                 k = "$" + m.group(1)
                 usos_i[k] += 1
+                # Contar todas las llamadas de la línea está bien; guardar el
+                # ejemplo una sola vez, también: si no, la ficha repite
+                # `%AG.m:37` tres veces cuando la línea tiene tres $C.
+                if (p.name, n) in vistos:
+                    continue
+                vistos.add((p.name, n))
                 donde_i.setdefault(k, [])
                 if len(donde_i[k]) < 3:
                     donde_i[k].append((p.name, n, linea.strip()[:150]))
             for m in RE_DEV.finditer(linea):
                 k = '$DEVICE("%s")' % m.group(1)
                 usos_d[k] += 1
+                if (p.name, n) in vistos:
+                    continue
+                vistos.add((p.name, n))
                 donde_d.setdefault(k, [])
                 if len(donde_d[k]) < 3:
                     donde_d[k].append((p.name, n, linea.strip()[:150]))
 
     docs = sorted(pathlib.Path(a.docs).glob("**/*.md"))
+    # El propio manual está dentro de docs/: si no se excluye, se cita a sí mismo
+    # (medido: la ficha de $P acabó citando la frase de su propia ficha).
+    salida_md = pathlib.Path(a.md).resolve() if a.md else None
+    docs = [d for d in docs if d.resolve() != salida_md and d.name != "semantica.md"]
     if a.extra_docs:
         docs += sorted(pathlib.Path(a.extra_docs).glob("**/*.md"))
 
     def frases(nombre: str):
         pat = re.compile(r"(?<![\w$])" + re.escape(nombre) + r"(?![\w])")
-        out = []
+        cands = []
         for d in docs:
             try:
                 texto = d.read_text(encoding="utf-8", errors="replace")
@@ -111,10 +125,13 @@ def main() -> None:
                 if len(l) < 25 or l.startswith(("|", "#")):
                     continue
                 if pat.search(l):
-                    out.append(l[:220])
-                    if len(out) >= 2:
-                        return out
-        return out
+                    cands.append(l)
+        # Preferir una frase COMPLETA: las líneas de un .md van partidas a mano,
+        # así que la primera que aparece suele acabar a media palabra.
+        for c in cands:
+            if c.rstrip().endswith((".", ":", ")")) and len(c) <= 200:
+                return [c]
+        return [cands[0][:170] + "…"] if cands else []
 
     def doc(nombre, usos, ejemplos, que):
         partes = ["%s — %s." % (nombre, que),

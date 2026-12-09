@@ -125,6 +125,61 @@ y el receptor solo acepta rutinas con prefijo `MCP` de claves registradas.
 
 Detalle completo: [`docs/servidor-llm/10-flota-descubrimiento-mcp.md`](docs/servidor-llm/10-flota-descubrimiento-mcp.md).
 
+## Expertos: cuatro nodos que saben lo suyo
+
+Un nodo es una fila: corpus, clave y criterio. Cuatro ejemplos medidos, cada uno
+con su corpus **disjunto**, en [`examples/expertos/`](examples/expertos/):
+
+| Nodo | Sabe de | Corpus | Medido |
+|---|---|---|---|
+| **Maat** | el lenguaje M: rutinas, intérprete, dónde rompe | 89 rutinas `%*` + 14 tests + guía | dato@4 **28/30** |
+| **Seshat** | almacenamiento: LMDB, compactación, semillas | 15 ficheros · 400 trozos | dato@4 **29/30** · doc@4 100 % |
+| **Thot** | red: descubrimiento, MCP, claves, exponer un nodo | 15 ficheros · 602 trozos | dato@8 **87 %** |
+| **Sorus** | la PDB: espacios de nombres, estructura, patrones | 4 documentos · 81 trozos | — |
+
+La regla que vale más que cualquier demo: **si el dato no está en el corpus, el
+nodo se calla y dice por qué** — cuántos trozos descartó y con qué puntuación:
+
+```
+RAG: sin resultados · n=0;bajo_umbral=27;max_bajo=0.33;umbral=0.50;docs=1760
+```
+
+Y los nodos colaboran con **ejecución remota firmada** (ed25519 + `^FLOTA` +
+`seq` contra replay): Thot pide a Seshat evidencia de su corpus y la cita.
+
+## Herramientas que no son de fiar sin medir
+
+| Herramienta | Qué hace |
+|---|---|
+| `tools/manual_mvm.py` | manual del MVM desde el fuente: usos contados, líneas literales, citas de los docs. Sin LLM |
+| `tools/espacios_pdb.py` | mapa de los 151 globales: usos, ficheros y forma de sus subíndices |
+| `tools/banco_ids.py` | 22 preguntas que nombran un símbolo (`%AG`, `$O`, `llm:call`) con su documento esperado |
+| `tools/casos.py` | ejecuta una rutina en PDB limpia, con tope de tiempo, y compara contra la verdad |
+
+### Código generado: cuatro puertas antes de promoverlo
+
+`EVOLUCIONA` ya **propone** rutinas con el LLM del nodo y no las ejecuta. Para
+llegar a promoverlas hacen falta cuatro puertas, y dos ya están:
+
+1. **Propuesta** — el nodo escribe y declara qué globales toca.
+2. **Ejecución aislada** — `tools/casos.py`: PDB nueva (la única frontera real:
+   no hay *namespaces* que impidan un `K ^CONFIG`), tope de tiempo fuera del
+   intérprete, y comparación con casos escritos a mano.
+3. **Promoción** — solo si pasa los casos y no degrada los bancos.
+4. **Firma** — la rutina promovida queda con su autor y su fecha.
+
+Medido con la primera propuesta real:
+
+| Rutina | Resultado |
+|---|---|
+| la que generó Maat (`NODECNT_MALO`) | devuelve **1**, esperado 3 → **falla** |
+| la correcta | 3 → **pasa** |
+| bucle infinito | **tiempo agotado (3 s)**, proceso matado |
+
+El testigo **nunca lo escribe quien propone el código**: si el mismo LLM declara
+la rutina y el resultado esperado, puede escribir algo que devuelve 1 y un testigo
+que espera 1.
+
 ## Estado
 
 - Probado en producción sobre Synology DS216se (ARMv7) y x86-64.

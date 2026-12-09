@@ -7,16 +7,12 @@ Medido en una **Synology DS216se** (ARMv7, 256 MB de RAM, kernel 3.2): pico de
 memoria real **1,3–5,1 MB** según el tamaño de la base.
 
 ```
-$ mvm-nas -p pdb.db -r rutinas --serve --port 8140 --bind 0.0.0.0
+$ lumen-mvm -p pdb.db -r rutinas --serve --port 8140 --bind 0.0.0.0
 [llmsrv] http://0.0.0.0:8140 · nodo «lumen» · free+ds · cap 4
 ```
 
 Un nodo es **un binario** que sirve LLM, guarda memoria y habla MCP con otros
 nodos. Nada más. Sin contenedores, sin Python, sin orquestador.
-
-> El binario se llama `mvm-nas` y el crate también. Es un nombre histórico que se
-> conserva porque está en los servicios ya desplegados; **el proyecto es
-> `lumen-mvm`**. Donde veas `mvm-nas`, léelo como el nodo de este repo.
 
 ---
 
@@ -69,10 +65,10 @@ docker run --rm -v "$PWD:/src" -w /src \
 
 ```bash
 # consola M
-./mvm-nas -p pdb.db -r routines
+./lumen-mvm -p pdb.db -r routines
 
 # servidor LLM + MCP
-./mvm-nas -p pdb.db -r routines --serve --port 8140 --bind 0.0.0.0
+./lumen-mvm -p pdb.db -r routines --serve --port 8140 --bind 0.0.0.0
 ```
 
 La configuración del nodo vive en su propia PDB, no en ficheros:

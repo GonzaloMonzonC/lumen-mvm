@@ -996,6 +996,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumen-mvm"
+version = "0.3.1"
+dependencies = [
+ "getrandom 0.2.17",
+ "heed",
+ "hex",
+ "hmac",
+ "libc",
+ "lumen",
+ "lumen-m-light",
+ "lumen-nodo",
+ "lumen-znet",
+ "rusqlite",
+ "rustls",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "lumen-nodo"
 version = "0.1.0"
 source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4c9685181fe3b6d3d97e63e9d6b5a278df4f606"
@@ -1090,25 +1109,6 @@ dependencies = [
  "ctutils",
  "hybrid-array 0.4.15",
  "num-traits",
-]
-
-[[package]]
-name = "mvm-nas"
-version = "0.3.1"
-dependencies = [
- "getrandom 0.2.17",
- "heed",
- "hex",
- "hmac",
- "libc",
- "lumen",
- "lumen-m-light",
- "lumen-nodo",
- "lumen-znet",
- "rusqlite",
- "rustls",
- "serde_json",
- "sha2",
 ]
 
 [[package]]

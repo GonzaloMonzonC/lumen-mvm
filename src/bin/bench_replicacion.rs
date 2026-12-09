@@ -1,6 +1,6 @@
 //! Banco de replicación para nodos LUMEN — mide LOTE y QUIC en el sitio.
 //!
-//! ## Por qué vive en `mvm-nas` y no en un test
+//! ## Por qué vive en `lumen-mvm` y no en un test
 //!
 //! Los tests de `lumen-nodo` corren en el PC. Este binario se compila para
 //! ARMv7 y se ejecuta **en la NAS**, que es donde importa: HDD rotacional y
@@ -14,8 +14,8 @@
 //!   llegar, igual que en el test E2E pero en este hardware.
 //!
 //! Uso:
-//!   mvm-nas-bench lote <n> <k> <dir>
-//!   mvm-nas-bench quic <n> <dir>
+//!   lumen-mvm-bench lote <n> <k> <dir>
+//!   lumen-mvm-bench quic <n> <dir>
 
 use lumen_mlight::{Host, MemoryHost};
 use lumen_znet::{QuicZnet, Znet};
@@ -191,7 +191,7 @@ fn bench_quic(n: u64, dir: &str) {
     let (addr, huella) = (partes[0], partes[1]);
 
     let config = lumen::quic::pinned_client_config(huella).expect("pin");
-    let mut ep = lumen::quic::QuicEndpoint::client_with_config(Some(config))
+    let mut ep = lumen::quic::QuicEndpoint::client_with_config(config)
         .expect("cliente");
     let t = ep.connect(addr).expect("conectar");
     let mut znet = Znet::new();

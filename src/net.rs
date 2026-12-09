@@ -43,6 +43,42 @@ fn nombre_maquina() -> String {
     "nodo".to_string()
 }
 
+/// Máscara de capacidades **derivada del estado**, no de una lista fija.
+///
+/// ADR-004 §3: una capacidad anunciada es una promesa que el nodo debe poder
+/// cumplir. Prometer de menos también es mentir, y además deja sin uso el
+/// enrutamiento por capacidades: si ningún nodo anuncia `rag`, preguntar
+/// «quién tiene corpus» no tiene respuesta. Por eso se encienden los bits que
+/// el nodo **ya cumple de hecho**, comprobados aquí al arrancar.
+fn capacidades_reales(host: &MemoryHost, puerto: u16) -> u32 {
+    // Suelo: todo nodo ejecuta M y consume MCP.
+    let mut cap = capm::MVM | capm::MCP_CLIENT;
+
+    // Escuchar en un puerto significa servir inferencia y exponer MCP.
+    // (ADR-004 §5: estas capacidades exigen `puerto > 0`.)
+    if puerto > 0 {
+        cap |= capm::LLM_SERVE | capm::MCP_SERVER;
+    }
+
+    // RAG: sólo si está activado Y hay corpus indexado de verdad. `^RAG` con
+    // datos es la prueba; `rag_scope` sólo dice si está permitido.
+    //
+    // Ojo con `$DATA`: devuelve 1, 10 **o** 11 según tenga valor y/o hijos.
+    // `^RAG("doc",1,"texto")` da **10** (descendientes sin valor propio), así
+    // que exigir 11 dejaba fuera justo el caso normal de un corpus indexado.
+    let alcance = cfg_str(host, "rag_scope").unwrap_or_else(|| "*".to_string());
+    if alcance.trim() != "-" && matches!(host.data("RAG", &[]), Ok(d) if d != 0) {
+        cap |= capm::RAG;
+    }
+
+    // Cron: sólo si hay trabajos programados en `^CRON`.
+    if matches!(host.data("CRON", &[]), Ok(d) if d != 0) {
+        cap |= capm::CRON;
+    }
+
+    cap
+}
+
 /// Arranca el servicio de descubrimiento. Idempotente.
 ///
 /// Devuelve `false` si no arranca o si el perfil es incoherente; en ese caso el
@@ -51,7 +87,7 @@ fn nombre_maquina() -> String {
 pub fn arrancar(host: &MemoryHost, puerto: u16) -> bool {
     let id = cfg_str(host, "nodo_id").unwrap_or_else(nombre_maquina);
     // Capacidades: `^CONFIG("net_cap")` manda (lista con nombres). Si no está,
-    // lo que este proceso hace de verdad: ejecuta M, consume MCP y sirve LLM.
+    // se DERIVAN del estado real del nodo, no de una lista fija.
     let cap = match cfg_str(host, "net_cap") {
         Some(txt) => match capm::desde_nombres(&txt) {
             Ok(m) => m,
@@ -60,7 +96,7 @@ pub fn arrancar(host: &MemoryHost, puerto: u16) -> bool {
                 return false;
             }
         },
-        None => capm::MVM | capm::MCP_CLIENT | capm::LLM_SERVE,
+        None => capacidades_reales(host, puerto),
     };
     let rol = if puerto > 0 { Rol::Hub } else { Rol::Edge };
     let perfil = PerfilRed { rol, puerto, cap };

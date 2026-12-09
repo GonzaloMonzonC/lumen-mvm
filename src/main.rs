@@ -1,12 +1,12 @@
-//! mvm-nas — runner mínimo de M-Light (MVM Rust) contra una PDB SQLite.
+//! lumen-mvm — runner mínimo de M-Light (MVM Rust) contra una PDB SQLite.
 //!
 //! Nodo reducido (NAS DS216se / edge / mini-PC): SIN Python, SIN HTTP,
 //! SIN tokio. Solo el MVM + SQLite bundled. En Linux se compila static
 //! (musl) para no depender de la libc del DSM.
 //!
 //! Uso:
-//!   mvm-nas -p mini-pdb.db -e 'W $G(^SYS("NODO")),!'    # one-shot
-//!   mvm-nas -p mini-pdb.db -r routines/                 # REPL interactivo
+//!   lumen-mvm -p mini-pdb.db -e 'W $G(^SYS("NODO")),!'    # one-shot
+//!   lumen-mvm -p mini-pdb.db -r routines/                 # REPL interactivo
 //!
 //! REPL: :q salir · :mem pico RSS · :info namespaces · :routines · :help
 //! La salida de M va a stdout; banner/prompt/diagnóstico a stderr (pipeable).
@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, IsTerminal, Write};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 const DEFAULT_GAS: u64 = 500_000;
@@ -31,7 +31,7 @@ const MAX_SLICES: usize = 10_000;
 /// y decía v0.2.0 con el binario en 0.3.x: la ayuda mentía sobre sí misma.
 const USAGE_BODY: &str = "\
 USO:
-  mvm-nas [opciones] [fichero.m]
+  lumen-mvm [opciones] [fichero.m]
 
 OPCIONES:
   -p, --pdb <fichero>     PDB SQLite. Por defecto: mini-pdb.db (cwd o junto al binario).
@@ -50,14 +50,14 @@ OPCIONES:
   -h, --help, -?, /?      Esta ayuda.
 
 EJEMPLOS:
-  mvm-nas -p mini-pdb.db -e 'W $G(^POLI(\"FRASE\")),!'
-  mvm-nas -p mini-pdb.db -r routines/ --mem
+  lumen-mvm -p mini-pdb.db -e 'W $G(^POLI(\"FRASE\")),!'
+  lumen-mvm -p mini-pdb.db -r routines/ --mem
 ";
 
 /// Ayuda completa, con la versión tomada de Cargo.toml (una sola verdad).
 fn usage() -> String {
     format!(
-        "mvm-nas — LUMEN · consola MVM (M-Light) mínima sin Python (v{})\n\n{}",
+        "lumen-mvm — LUMEN · consola MVM (M-Light) mínima sin Python (v{})\n\n{}",
         env!("CARGO_PKG_VERSION"),
         USAGE_BODY
     )
@@ -306,7 +306,7 @@ fn seed_sysinfo(host: &mut MemoryHost, cfg: &Config, arranque: &str) {
     si_put(
         host,
         &["version"],
-        format!("LUMEN M-Light {} · mvm-nas {}", VM_VERSION, env!("CARGO_PKG_VERSION")),
+        format!("LUMEN M-Light {} · lumen-mvm {}", VM_VERSION, env!("CARGO_PKG_VERSION")),
     );
     si_put(
         host,
@@ -442,7 +442,7 @@ fn parse_args() -> Result<(Config, Option<PathBuf>), String> {
                     cfg.chat = true;
                     cfg.chat_agent = Some(slug);
                 } else {
-                    return Err(format!("slug inválido en «{other}» · ayuda: mvm-nas -?"));
+                    return Err(format!("slug inválido en «{other}» · ayuda: lumen-mvm -?"));
                 }
             }
             "--jit" => {
@@ -452,7 +452,7 @@ fn parse_args() -> Result<(Config, Option<PathBuf>), String> {
                 std::env::set_var("MVM_NO_JIT", "1");
             }
             other if other.starts_with('-') && other.len() > 1 => {
-                return Err(format!("opción desconocida: {other} · ayuda: mvm-nas -?"));
+                return Err(format!("opción desconocida: {other} · ayuda: lumen-mvm -?"));
             }
             other => {
                 if file.is_some() {
@@ -841,7 +841,7 @@ fn source_reads_stdin(src: &str) -> bool {
 }
 
 /// Precarga stdin (si NO es terminal) como input de R/READ del host:
-/// `echo HOLA | mvm-nas -e 'R X W X'` → X="HOLA".
+/// `echo HOLA | lumen-mvm -e 'R X W X'` → X="HOLA".
 fn preload_stdin(host: &mut MemoryHost) {
     use std::io::{IsTerminal, Read};
     if std::io::stdin().is_terminal() {
@@ -1116,9 +1116,42 @@ CONDUCTA (obligatoria):
 /// ⭐ GUIA MAESTRA (^GUIA) para el prompt: lee el global y lo devuelve como texto.
 /// Es la MISMA fuente que ve el help: el LLM y la persona leen lo mismo.
 /// Si el global esta vacio, devuelve "" y el prompt queda como antes (sin romper).
+/// Caché con TTL para textos que se construyen recorriendo la PDB.
+///
+/// El contexto vivo del nodo se compone en CADA petición de chat y se construye
+/// con `all_keys()`, que en LMDB recorre la base entera (76 MB en neferu). La
+/// PDB no cambia tanto en 30 s: cachear convierte un barrido por petición en uno
+/// por ventana, y el turno deja de pagarlo.
+///
+/// No se cachea nada que dependa de la pregunta: solo el bloque de estado.
+fn con_cache(
+    slot: &'static OnceLock<Mutex<Option<(i64, String)>>>,
+    build: impl FnOnce() -> String,
+) -> String {
+    const TTL_S: i64 = 30;
+    let ahora = epoch_now();
+    if let Ok(g) = slot.get_or_init(|| Mutex::new(None)).lock() {
+        if let Some((ts, txt)) = g.as_ref() {
+            if ahora.saturating_sub(*ts) < TTL_S {
+                return txt.clone();
+            }
+        }
+    }
+    let txt = build();
+    if let Ok(mut g) = slot.get_or_init(|| Mutex::new(None)).lock() {
+        *g = Some((ahora, txt.clone()));
+    }
+    txt
+}
+
 /// GUIA MAESTRA (^GUIA) para el prompt: lee el global y lo devuelve como texto.
 /// MISMA fuente que ve el help. Vacia => "" (el prompt queda como antes).
 fn guia_maestra(host: &MemoryHost) -> String {
+    static C: OnceLock<Mutex<Option<(i64, String)>>> = OnceLock::new();
+    con_cache(&C, || guia_maestra_cruda(host))
+}
+
+fn guia_maestra_cruda(host: &MemoryHost) -> String {
     let keys = all_keys(host);
     let secciones = ["reglas", "rutinas", "device", "flujo", "error"];
     let mut t = String::new();
@@ -1195,6 +1228,11 @@ fn node_context(host: &MemoryHost) -> String {
 }
 
 fn node_context_base(host: &MemoryHost) -> String {
+    static C: OnceLock<Mutex<Option<(i64, String)>>> = OnceLock::new();
+    con_cache(&C, || node_context_base_crudo(host))
+}
+
+fn node_context_base_crudo(host: &MemoryHost) -> String {
     // Vista de claves vía entries(): mapa RAM o store LMDB (antes: solo mapa
     // → en modo LMDB el contexto del chat salía vacío; bug del estreno neferu).
     let keys = all_keys(host);
@@ -1332,7 +1370,7 @@ fn build_system(host: &MemoryHost) -> String {
         } else {
             format!(
                 "{}\n\nEres «{}», un agente nativo que vive DENTRO del nodo LUMEN «{}» \
-(consola mvm-nas). Hablas en español.",
+(consola lumen-mvm). Hablas en español.",
                 ident.trim(),
                 mode,
                 nodo
@@ -1718,7 +1756,7 @@ fn run_chat(host: &mut MemoryHost, cfg: &Config, arranque: &str) {
             // el resumen parecia correcto aunque no hubiera red — y encima
             // el ESTADO decia "conecta un cable" cuando el cable estaba y
             // el enlace arriba. Ahora se distingue:
-            //   "eth0 [r8169] up · 10.0.0.42"  = todo bien
+            //   "eth0 [r8169] up · 192.168.1.42"  = todo bien
             //   "eth0 [r8169] up · SIN IP"        = hay enlace, falta DHCP
             //   "eth0 [r8169] down"               = sin enlace (cable/PHY)
             if ip.is_empty() {
@@ -2631,26 +2669,21 @@ pub(crate) fn volcar_nodos(host: &mut MemoryHost) -> usize {
         .and_then(|s| s.trim().parse::<i64>().ok())
         .unwrap_or(300)
         .clamp(30, 86_400);
-    let muertos: Vec<String> = host
-        .entries()
-        .into_iter()
-        .filter(|e| e.ns == "NODOS")
-        .filter_map(|e| {
-            let id = sub_str(e.subs.first()?);
-            let visto: i64 = host
-                .get("NODOS", &[Subscript::String(id.clone()), Subscript::String("visto".into())])
-                .ok()
-                .flatten()
-                .map(|v| v.as_string())
-                .and_then(|s| s.trim().parse::<i64>().ok())
-                .unwrap_or(0);
-            if visto > 0 && ahora - visto > poda {
-                Some(id)
-            } else {
-                None
-            }
-        })
-        .collect();
+    // Poda. Por `$ORDER` y no por `entries()`: esto corre en cada tick del cron
+    // y `entries()` en LMDB recorría la base entera (ver `hijos()`).
+    let mut muertos: Vec<String> = Vec::new();
+    for id in hijos(host, "NODOS", 1024) {
+        let visto: i64 = host
+            .get("NODOS", &[Subscript::String(id.clone()), Subscript::String("visto".into())])
+            .ok()
+            .flatten()
+            .map(|v| v.as_string())
+            .and_then(|s| s.trim().parse::<i64>().ok())
+            .unwrap_or(0);
+        if visto > 0 && ahora - visto > poda {
+            muertos.push(id);
+        }
+    }
     for id in muertos {
         for campo in [
             "ip", "port", "ver", "host", "visto", "cap", "cap_txt", "clave", "confianza", "seq",
@@ -2670,6 +2703,28 @@ pub(crate) fn volcar_nodos(host: &mut MemoryHost) -> usize {
 }
 
 
+/// Hijos de primer nivel de un namespace, vía `$ORDER`.
+///
+/// NO usar `host.entries()` para esto: en LMDB hace `entries_raw()`, que
+/// **recorre la base entera** y la materializa en un Vec. El bucle de cron lo
+/// hacía dos veces por tick (aquí y en `volcar_nodos`) cada 30 s: con una PDB
+/// de 76 MB son ~5 MB/s de lectura continua. Medido en neferu el 9-dic-2026:
+/// 327 GB leídos en 5 días y la NAS con 74 % de iowait.
+fn hijos(host: &MemoryHost, ns: &str, tope: usize) -> Vec<String> {
+    let mut out = Vec::with_capacity(8);
+    let mut cur: Option<Subscript> = None;
+    for _ in 0..tope {
+        match host.order(ns, &[], cur.as_ref(), 1) {
+            Ok(Some(next)) => {
+                out.push(sub_str(&next));
+                cur = Some(next);
+            }
+            _ => break,
+        }
+    }
+    out
+}
+
 fn run_cron(host: &mut MemoryHost, cfg: &Config, bucle: bool) {
     let mut carry = VmCarry::default();
     // ^CONFIG("cron_tick") — segundos entre revisiones (5..3600, por defecto 30)
@@ -2683,9 +2738,9 @@ fn run_cron(host: &mut MemoryHost, cfg: &Config, bucle: bool) {
         .clamp(5, 3600) as u64;
 
     // Siembra automática la primera vez (nodo recién instalado → late solo).
-    // Vía entries(): en modo LMDB el mapa RAM está vacío — antes "veía" ^CRON
-    // vacío y volvía a sembrar (y el bucle no descubría jobs; estreno neferu).
-    let hay_jobs = host.entries().iter().any(|e| e.ns == "CRON");
+    // Se mira con `$ORDER` y no con `entries()`: en LMDB `entries()` recorre la
+    // base entera (76 MB en neferu) y esto corre en cada arranque del cron.
+    let hay_jobs = !hijos(host, "CRON", 1).is_empty();
     if !hay_jobs {
         eprintln!("[cron] ^CRON vacío — siembra automática (latido/salud/cronica)");
         let _ = run_command(host, &mut carry, "D ^%CRON(\"seed\")", cfg.gas);
@@ -2709,13 +2764,9 @@ fn run_cron(host: &mut MemoryHost, cfg: &Config, bucle: bool) {
         host_set(host, "CRONX", &["tick"], now.to_string());
         // Volcar avistamientos del hilo de red (punto seguro del hilo principal).
         volcar_nodos(host);
-        // ids de jobs = primer nivel de ^CRON (vía entries(): store en LMDB)
-        let mut jobs: Vec<String> = host
-            .entries()
-            .into_iter()
-            .filter(|e| e.ns == "CRON")
-            .filter_map(|e| e.subs.first().map(sub_str))
-            .collect();
+        // ids de jobs = primer nivel de ^CRON. Por `$ORDER`, no por `entries()`:
+        // ver el comentario de `hijos()` — escanear la base cada 30 s hunde la NAS.
+        let mut jobs: Vec<String> = hijos(host, "CRON", 512);
         jobs.sort();
         jobs.dedup();
 
@@ -2769,7 +2820,7 @@ fn run_cron(host: &mut MemoryHost, cfg: &Config, bucle: bool) {
 
 fn repl(host: &mut MemoryHost, cfg: &Config, arranque: &str) {
     eprintln!(
-        "mvm-nas — LUMEN M-Light {} · v{}",
+        "lumen-mvm — LUMEN M-Light {} · v{}",
         VM_VERSION,
         env!("CARGO_PKG_VERSION")
     );
@@ -2896,14 +2947,14 @@ fn main() {
                     .to_lowercase();
                 if name.ends_with(".db") || name.ends_with(".sqlite") {
                     eprintln!(
-                        "error: '{}' parece una PDB SQLite — usa: mvm-nas -p {}",
+                        "error: '{}' parece una PDB SQLite — usa: lumen-mvm -p {}",
                         p.display(),
                         p.display()
                     );
                 } else {
                     eprintln!("error leyendo {}: {e}", p.display());
                 }
-                eprintln!("(ayuda: mvm-nas -?)");
+                eprintln!("(ayuda: lumen-mvm -?)");
                 std::process::exit(1);
             }
         },
@@ -2913,7 +2964,7 @@ fn main() {
     if let Some(src) = cfg.exec.clone().or(file_src) {
         seed_sysinfo(&mut host, &cfg, &arranque);
         // R/READ: si el código lee (R) y stdin NO es terminal, precargar sus
-        // líneas en el host (p.ej. `echo HOLA | mvm-nas -e 'R X W X'`).
+        // líneas en el host (p.ej. `echo HOLA | lumen-mvm -e 'R X W X'`).
         if source_reads_stdin(&src) {
             preload_stdin(&mut host);
         }

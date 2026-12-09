@@ -15,7 +15,7 @@
 //! Exit code: 0 = OK · 1 = fallo/verificación con diferencias · 2 = uso.
 
 // 🐛 Kernel 3.2 (DS216se): clock_gettime vía vDSO devuelve EINVAL → panic en
-// Instant/SystemTime. El shim usa el syscall clásico 263 (igual que mvm-nas).
+// Instant/SystemTime. El shim usa el syscall clásico 263 (igual que lumen-mvm).
 #[path = "../time_shim.rs"]
 mod time_shim;
 
@@ -162,7 +162,7 @@ fn main() {
     println!("· verificación muestral: {ok} OK / {bad} mal (de hasta {verify_n})");
 
     if counts_ok && bad == 0 {
-        println!("✅ conversión OK — {dest} listo para el nodo (mvm-nas -p {dest})");
+        println!("✅ conversión OK — {dest} listo para el nodo (lumen-mvm -p {dest})");
         std::process::exit(0);
     } else {
         eprintln!("❌ conversión con problemas — revisa arriba");

@@ -2,7 +2,7 @@
 //!
 //! ## Que simula
 //!
-//! Cada nodo es un **proceso `mvm-nas` independiente** con su propia base LMDB,
+//! Cada nodo es un **proceso `lumen-mvm` independiente** con su propia base LMDB,
 //! escribiendo telemetria como un barco: muestras a 1 Hz durante un rato. Un
 //! hub central recibe y verifica.
 //!
@@ -39,7 +39,7 @@ fn main() {
     let out = Command::new(std::env::current_exe().unwrap())
         .args(["-p", dir, "-e", &script])
         .output()
-        .expect("lanzar mvm-nas");
+        .expect("lanzar lumen-mvm");
 
     let ms = std::time::SystemTime::now()
         .duration_since(t0)

@@ -52,11 +52,17 @@ def expr_global(global_, subs) -> str:
     return "^%s(%s)" % (global_, args)
 
 
-def corre(binario, pdb, rutinas, src, timeout):
-    """Ejecuta M en un proceso aparte con tope. Devuelve (ok, salida)."""
+def corre(binario, pdb, rutinas, src, timeout, script=None):
+    """Ejecuta M en un proceso aparte con tope. Devuelve (ok, salida).
+
+    `script` = fichero .m que se ejecuta tal cual (para sembrar el corpus real);
+    si no, se evalúa `src` con -e.
+    """
+    args = [binario, "-p", str(pdb), "-r", str(rutinas)]
+    args += [str(script)] if script else ["-e", src]
     try:
         r = subprocess.run(
-            [binario, "-p", str(pdb), "-r", str(rutinas), "-e", src],
+            args,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout,
         )
@@ -103,9 +109,24 @@ def main() -> int:
         for f in src_m.parent.glob("*.m"):
             shutil.copy(f, rdir / f.name)
 
-        # PDB del sandbox: limpia, o sembrada con el fixture si lo hay
+        # PDB del sandbox: limpia, o sembrada con el fixture si lo hay.
+        # `carga` acepta un .m de sentencias (el carga.m del corpus real): así el
+        # caso se ejecuta sobre datos REALES sin copiar la base — el mapa de LMDB
+        # ocupa cientos de MB aunque esté casi vacío, y copiarlo por cada caso no
+        # es viable.
         pdb = trabajo / "sandbox.db"
-        if spec.get("fixture"):
+        if spec.get("carga"):
+            carga = pathlib.Path(spec["carga"])
+            if not carga.exists():
+                print("FALLO  carga no existe: %s" % carga)
+                return 2
+            ok, sal = corre(a.bin, pdb, rdir, None, timeout, script=str(carga))
+            if not ok:
+                print("FALLO  cargando %s: %s" % (carga.name, sal))
+                return 1
+            if a.verboso:
+                print("  carga: %s" % " ".join(sal.split())[:120])
+        elif spec.get("fixture"):
             ok, sal = corre(a.bin, pdb, rdir, "D FIXTURE^FIXTURE", timeout)
             if a.verboso:
                 print("  fixture:", " ".join(sal.split())[:120])

@@ -1,12 +1,13 @@
-MCPRAG ; responde con el RAG LOCAL del nodo la pregunta que deje un par
- ; Protocolo (3 pasos, solo con herramientas MCP existentes):
- ;   1) el par escribe la pregunta:  pdb_set  ns=MCPIN subs=[q]
- ;   2) el par ejecuta:              mcp_run  "MCPRAG"
- ;   3) el par lee la respuesta:     pdb_get  ns=MCPOUT subs=[a]
- ; La respuesta la produce el %RAG de ESTE nodo, con SU corpus y SUS citas.
- N Q
+MCPRAG ; devuelve la EVIDENCIA del RAG local (trozos con [id]) al par que pregunte
+ ; Protocolo: el par deja la pregunta en ^MCPIN("q") y lee ^MCPOUT("a").
+ ; NO llama al LLM a proposito: %RAG cede el turno en la llamada al modelo, asi que
+ ; una rutina remota devolveria antes de tener la respuesta (medido 9-dic-2026:
+ ; mcp:run respondia [Yielded] y ^MCPOUT quedaba en «(sin respuesta)»).
+ ; Devolver los trozos es mas rapido, determinista y deja que responda el nodo que
+ ; pregunto, citando el [id] de este.
+ S Q=""
  S Q=$G(^MCPIN("q"))
  I Q="" S ^MCPOUT("a")="sin pregunta en ^MCPIN(q)" Q
- D ^%RAG(Q)
- S ^MCPOUT("a")=$G(^ROUTER("ultima","texto"),"(sin respuesta)")
+ S MS=$G(^CONFIG("rag_min_score"),0.70)
+ S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
  Q

@@ -168,3 +168,25 @@ si el prompt de `EVOLUCIONA` incluye `MANUAL/$O` y las limitaciones medidas del
 intérprete, el mismo LLM deja de proponer `N` (no soportado) y tiene delante la
 forma correcta de recorrer una global. Generar el manual y generar el código son
 el mismo círculo.
+
+### Puerta 2 y 3 ya existen: `tools/casos.py`
+
+```bash
+python tools/casos.py --bin <lumen-mvm> --rutina gen/NODECNT.m --casos casos.json
+```
+
+Ejecuta la rutina en una **PDB nueva** (la frontera real en la MVM es otra base en
+otro proceso: no hay namespaces que impidan un `K ^CONFIG`), con **tope de tiempo
+fuera del intérprete**, y compara cada caso contra la verdad escrita a mano.
+
+Medido con los casos de `examples/expertos/casos/`:
+
+| Rutina | Resultado | exit |
+|---|---|---|
+| `NODECNT_MALO` (la que generó Maat) | `^EVO("res")` = **1**, esperado 3 → **FALLA** | 1 |
+| `NODECNT` (correcta) | 3 → **ok** | 0 |
+| `INFINITO` (bucle a propósito) | **TIEMPO AGOTADO (3 s)**, proceso matado | 1 |
+
+El testigo **nunca lo escribe el que propone el código**: si el mismo LLM declara
+la rutina y el resultado esperado, puede escribir algo que devuelve 1 y un testigo
+que espera 1. La verdad va en un fichero del repo.

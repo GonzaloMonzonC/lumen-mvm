@@ -1,0 +1,8 @@
+{
+  "rutina": "NODECNT",
+  "fixture": "FIXTURE.m",
+  "timeout": 15,
+  "casos": [
+    {"global": "EVO", "subs": ["res"], "esperado": "3"}
+  ]
+}

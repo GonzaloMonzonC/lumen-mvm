@@ -1,0 +1,5 @@
+{
+  "rutina": "INFINITO",
+  "timeout": 3,
+  "casos": [ {"global": "EVO", "subs": ["res"], "esperado": "0"} ]
+}

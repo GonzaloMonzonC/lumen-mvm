@@ -1,0 +1,6 @@
+{
+  "rutina": "CUENTALMDB",
+  "carga": "C:/Users/gonzalo/Documents/GitHub/expertos-demo/maat/carga.m",
+  "timeout": 120,
+  "casos": [ {"global": "EVO", "subs": ["lm"], "esperado": "2"} ]
+}

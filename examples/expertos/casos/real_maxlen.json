@@ -1,0 +1,6 @@
+{
+  "rutina": "MAXLEN",
+  "carga": "C:/Users/gonzalo/Documents/GitHub/expertos-demo/maat/carga.m",
+  "timeout": 120,
+  "casos": [ {"global": "EVO", "subs": ["mx"], "esperado": "239"} ]
+}

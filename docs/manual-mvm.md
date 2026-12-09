@@ -6,6 +6,8 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## Índice
 
+**Cobertura: 15 de 39 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
+
 - [`$G`](#g) — intrinseca, 819 usos
 - [`$L`](#l) — intrinseca, 246 usos
 - [`$E`](#e) — intrinseca, 227 usos
@@ -110,7 +112,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:18  I $F(fase,"A")>0 S na=+$G(^ARBX("_n")) F i=1:1:na D
 ```
 
-> - [`$F`](#f) — intrinseca, 225 usos / > - **Quircs M-Light cazados** (para futuras rutinas): `$L(str,",")` devuelve / - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,
+> - [`$F`](#f) — intrinseca, 225 usos / *`I $F(T,"LMDB")>0`. 225 usos*
 
 ## `$P`
 
@@ -174,7 +176,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %CONF.m:39  D T^%CONF("$TR(abc,b,-)",$TR("abc","b","-"),"a-c")
 ```
 
-> - [`$TR`](#tr) — intrinseca, 66 usos / > - **Quircs M-Light cazados** (para futuras rutinas): `$L(str,",")` devuelve / - ~70% de la sintaxis MSM ST
+> - [`$TR`](#tr) — intrinseca, 66 usos / > - [`$F`](#f) — intrinseca, 225 usos / > - **Quircs M-Light cazados** (para futuras rutinas): `$L(str,",")`
 
 ## `$H`
 
@@ -190,7 +192,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %HB.m:3  S ^TNODO("corazon","latido")=$H
 ```
 
-> - [`$H`](#h) — intrinseca, 57 usos / %F4.m:28  S ^PERSONALITY(P,"creado")=$H
+> - [`$H`](#h) — intrinseca, 57 usos / *`$P($H,",",2)` = segundos del día*
 
 ## `$D`
 
@@ -222,7 +224,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %JEV.m:27  F  S JJY=JJY+1 Q:JJY>JNP  S JPC=$P(JSTA,JBS,JJY),JJN=$S(JJY>1:JJN_JBS_JBS_JPC,1:JPC)
 ```
 
-> - [`$S`](#s) — intrinseca, 38 usos / > - **Quircs M-Light cazados** (para futuras rutinas): `$L(str,",")` devuelve / - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,
+> - [`$S`](#s) — intrinseca, 38 usos / > - [`$F`](#f) — intrinseca, 225 usos / > - **Quircs M-Light cazados** (para futuras rutinas): `$L(str,",")` devuelve / - ~70% de la sintaxis MSM
 
 ## `$V`
 
@@ -236,7 +238,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %SS.m:10  W "  RSS ....... ",$$V^%SS("rss_kb")," KB   pico: ",$$V^%SS("hwm_kb")," KB (",$G(^SYSINFO("pico_mb")),")",!
 ```
 
-> - [`$V`](#v) — intrinseca, 17 usos
+> - [`$V`](#v) — intrinseca, 17 usos / > - [`$V`](#v) — intrinseca, 17 usos
 
 ## `$A`
 
@@ -252,7 +254,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %LAPL.m:112  . S b=$A($E(s,i,i))
 ```
 
-> - [`$A`](#a) — intrinseca, 7 usos / > 2. ✅ **Funciones $**: `$A/$ASCII` y `$C/$CHAR` (paridad exacta con la / 2. ✅ **$ functions**: `$A/$ASCII` and `$C/$CHAR` (exact parity with the
+> - [`$A`](#a) — intrinseca, 7 usos / %JEV.m:50  S JY=0 F  S JY=JY+1 Q:JY>12  Q:$A($E(JV,1,1))>45
 
 ## `$EXT`
 
@@ -265,7 +267,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %NA.m:42  W "ya existe '",SLUG,"' en el ecosistema (",$$EXT^%AG(ex),") — elige otro slug",!
 ```
 
-> - [`$EXT`](#ext) — intrinseca, 2 usos
+> - [`$EXT`](#ext) — intrinseca, 2 usos / > - [`$EXT`](#ext) — intrinseca, 2 usos
 
 ## `$DEVICE("llm:call")`
 
@@ -594,5 +596,5 @@ MCPENTRENODOS.m:35  W "tools  : ",$DEVICE("mcp:tools",par),!
 MCPHOLA.m:2  ; La llama otro nodo con $DEVICE("mcp:run", "neferu", "MCPHOLA")
 ```
 
-> - [`$DEVICE("mcp:run")`](#devicemcprun) — device, 1 usos / > - `mcp:call` **no firma**; `mcp:run` **sí** (ed25519 con `LUMEN_CLAVE`). / │  mcp:call / tools L
+> - [`$DEVICE("mcp:run")`](#devicemcprun) — device, 1 usos / *Para ejecución remota usar `mcp:run`*
 

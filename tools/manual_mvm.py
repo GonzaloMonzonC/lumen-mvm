@@ -164,6 +164,11 @@ def main() -> None:
             "",
             "## Índice",
             "",
+            "**Cobertura: %d de %d símbolos con semántica escrita.** Los demás solo "
+            "tienen usos y ejemplos: se marcan con un aviso porque la explicación "
+            "no existe en el repositorio, y inventarla sería peor que dejarla "
+            "pendiente." % (len([d for d in datos if d[0] in semantica]), len(datos)),
+            "",
         ]
         md += ["- [`%s`](#%s) — %s, %d usos"
                % (k, k.lower().replace("$", "").replace("(", "").replace(")", "")

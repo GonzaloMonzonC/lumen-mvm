@@ -42,13 +42,24 @@ def limpia(s: str) -> str:
     return s.replace('"', "'").replace("\n", " ").replace("\r", " ")
 
 
+def id_limpio(s: str) -> str:
+    """Id de documento sin comillas: MANUAL/$DEVICE(llm:call).
+
+    Las comillas dentro de un id obligaban a escaparlas y el escáner de
+    identificadores se corta en el paréntesis, así que el documento del device
+    no podía empatar con la consulta. Con el id limpio, el nombre del documento
+    y el símbolo que pregunta el usuario coinciden.
+    """
+    return s.replace('"', "").replace("'", "")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rutinas", default="routines")
     ap.add_argument("--docs", default="docs")
     ap.add_argument("--extra-docs", default="", help="segundo dir de docs (opcional)")
     ap.add_argument("--salida", default="manual.m")
-    ap.add_argument("--max-chars", type=int, default=1200)
+    ap.add_argument("--max-chars", type=int, default=520)
     ap.add_argument("--min-usos", type=int, default=2)
     a = ap.parse_args()
 
@@ -114,17 +125,17 @@ def main() -> None:
             continue
         did = "MANUAL/%s" % k
         txt = doc(k, c, donde_i.get(k, []), "intrinseca del M-Light")
-        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (limpia(did), limpia(txt)))
-        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % limpia(did))
-        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % limpia(did))
+        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (id_limpio(did), limpia(txt)))
+        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % id_limpio(did))
+        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
         entradas += 1
 
     for k, c in usos_d.most_common(30):
         did = "MANUAL/%s" % k
         txt = doc(k, c, donde_d.get(k, []), "device del nodo")
-        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (limpia(did), limpia(txt)))
-        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % limpia(did))
-        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % limpia(did))
+        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (id_limpio(did), limpia(txt)))
+        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % id_limpio(did))
+        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
         entradas += 1
 
     pathlib.Path(a.salida).write_text("\n".join(lineas) + "\n", encoding="utf-8")

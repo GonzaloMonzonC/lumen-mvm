@@ -4,8 +4,13 @@
  I $G(P)="" D USO^%RAG Q
  I P="stats" D STATS^%RAG Q
  S NSP=$G(NS,"RAG"),KK=$G(K,4),FF=$G(F,"")
- S CTX=$DEVICE("rag:query",P,NSP,KK,FF)
- I $G(CTX)="" W "RAG: sin coincidencias en ^",NSP," (¿indexado? D RAGIDX^%RAG(""CRONICA""))",! Q
+ ; Umbral por nodo: el 0,70 por defecto del device descarta respuestas CORRECTAS
+ ; (medido: «¿que hace %ARB?» trae el documento bueno, con la REGLA 1, a 0,57).
+ ; El umbral bueno depende del corpus, asi que se lee de ^CONFIG y se puede
+ ; calibrar por nodo sin recompilar.
+ S MS=$G(^CONFIG("rag_min_score"),0.70)
+ S CTX=$DEVICE("rag:query",P,NSP,KK,FF,MS)
+ I $G(CTX)="" S DG=$DEVICE("rag:query",P,NSP,KK,FF,MS,"1") W "RAG: sin resultados · ",DG," · si el dato existe, baja ^CONFIG(""rag_min_score"")",! Q
  W "· RAG: contexto de ^",NSP," (",$L(CTX)," chars)",!
  S QQ=P_". Responde breve (1-3 frases) usando SOLO este contexto recuperado del nodo; cita [id] entre corchetes, sin copiar el contexto tal cual. Si la respuesta no está en el contexto, dilo: "_CTX
  S ^QUIET("mr")=1 D ^%MR(QQ) K ^QUIET("mr")

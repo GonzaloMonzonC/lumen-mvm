@@ -207,7 +207,7 @@ def main() -> int:
         # las tablas, envueltas para que hagan scroll en móvil
         cuerpo = cuerpo.replace("<table>", '<div class="tabla"><table>').replace("</table>", "</table></div>")
         # quitar el H1 del markdown: ya lo pone la plantilla
-        cuerpo = re.sub(r"<h1>(.*?)</h1>", "", cuerpo, count=1, flags=re.S)
+        cuerpo = re.sub(r"<h1[^>]*>.*?</h1>", "", cuerpo, count=1, flags=re.S)
 
         titulo = titulos.get(ruta, ruta)
         # descripción: primera frase de prosa del documento

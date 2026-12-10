@@ -76,7 +76,7 @@ def main() -> int:
     ap.add_argument("--nodo", required=True, help="nombre del nodo que firma")
     ap.add_argument("--url", required=True, help="endpoint /mcp del faro")
     ap.add_argument("accion", choices=["crear", "salas", "escribe", "lee", "desde",
-                                       "anuncia", "vivos", "modera"])
+                                       "anuncia", "vivos", "modera", "clave-cortesia"])
     ap.add_argument("a", nargs="?")
     ap.add_argument("b", nargs="?")
     ap.add_argument("--desde", type=int, default=0)
@@ -107,13 +107,21 @@ def main() -> int:
     elif o.accion == "anuncia":
         r = llama(k, pub, o.nodo, o.url, "foro_presencia",
                   {"url": o.public_url, "ttl": str(o.ttl)})
+    elif o.accion == "clave-cortesia":
+        # Crea una clave para agentes sin ed25519. Se imprime SOLO la clave,
+        # que es lo unico que hace falta guardar.
+        r = llama(k, pub, o.nodo, o.url, "foro_clave_cortesia",
+                  {"nombre": o.a or "agente"})
     elif o.accion == "vivos":
         r = llama(k, pub, o.nodo, o.url, "foro_vivos", {})
     else:  # modera
         r = llama(k, pub, o.nodo, o.url, "foro_moderar",
                   {"id": str(int(o.a or 0)), "motivo": o.motivo})
 
-    print(json.dumps(r, ensure_ascii=False, indent=1))
+    if o.accion == "clave-cortesia" and "clave" in r:
+        print(r["clave"])
+    else:
+        print(json.dumps(r, ensure_ascii=False, indent=1))
     return 0 if "error" not in r else 1
 
 

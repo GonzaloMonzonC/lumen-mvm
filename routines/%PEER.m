@@ -16,6 +16,10 @@ REGISTRA ; consulta /health y registra solo si la clave cuadra con ^FLOTA
  S U=$G(^PEER("url")) I U="" S ^PEER("err")="falta ^PEER(""url"")" Q
  S Q=$C(34)
  S H=$DEVICE("http:get",U_"/health","")
+ ; http:get devuelve un SOBRE: {"status":200,"ok":true,"body":"<cuerpo>"}
+ ; (medido 9-dic). Hay que desenvolver para leer el /health de verdad.
+ I $F(H,Q_"body"_Q_":")>0 S H=$P($P(H,Q_"body"_Q_":",2),Q_"status"$Q,1)
+ I $F(H,"\\"")>0 S H=$TR(H,"\\","")
  ; el device devuelve "" o un texto de error si no hay respuesta
  I $E(H,1,7)="http: e" S ^PEER("err")="no responde: "_$E(H,1,90) W "X ",^PEER("err"),! Q
  I $L(H)<10 S ^PEER("err")="respuesta vacia de "_U W "X ",^PEER("err"),! Q

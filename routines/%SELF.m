@@ -18,11 +18,18 @@
  I $G(^SELF("modelo"))="" S ^SELF("modelo")="deepseek-flash"
  I $G(^SELF("objetivo"))="" W "falta ^SELF(""objetivo"")",! Q
  W "[SELF] objetivo: ",$G(^SELF("objetivo"))," · max ",max," iter",!
- F  S ^SELF("it")=+$G(^SELF("it"))+1 Q:^SELF("it")>max  D INTENTO^%SELF Q:$G(^SELF("estado"))="ok"
+ F  S ^SELF("it")=+$G(^SELF("it"))+1 Q:^SELF("it")>max  D INTENTO^%SELF Q:$G(^SELF("estado"))="ok"  Q:$G(^SELF("estado"))="sin_testigo"
  I $G(^SELF("estado"))="ok" W "OK: conseguido en la iteracion ",^SELF("it"),!
  E  W "FALLO: no conseguido (",max," iter) · ultimo: ",$G(^SELF("err")),!
  Q
 INTENTO ; un intento: prev → prompt → llm → parse → ZS → test → estado
+ ; —— TESTIGO OBLIGATORIO (9-dic-2026) ——
+ ; Si el lanzador no puso ^SELF("exp",1..n), el test compara ^TST(i) contra 0 y
+ ; CUALQUIER rutina pasa: una que no escribe ^TST deja 0 y coincide. Es
+ ; auto-engaño con firma — se instalaba código sin haberlo verificado nunca.
+ ; El testigo se pone desde un fichero de casos del repo (examples/expertos/casos),
+ ; NUNCA lo genera el modelo que escribe el código.
+ I $G(^SELF("exp",1))="" S ^SELF("estado")="sin_testigo" S ^SELF("err")="falta ^SELF(""exp"",1..n): sin testigo externo no se genera ni se instala" W "   X sin testigo externo: no se genera ni se instala",! Q
  S nom=$G(^SELF("nombre")) I nom="" S nom="%AUTO"
  S prev="",j="" F  S j=$O(^EDIT(nom,j)) Q:j=""  S prev=prev_$G(^EDIT(nom,j))_$C(10)
  S pr="Eres un programador MUMPS (dialecto M-Light, sintaxis clasica)."_$C(10)

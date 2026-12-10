@@ -196,19 +196,30 @@ nodo en **red móvil** registró a otro por su URL pública en **830 ms**. Para
 descubrirse sin pegar URLs a mano hay un **faro**: directorio de nodos, fuera del
 camino de los datos.
 
+**Lo que se ha cerrado** (10-dic-2026), con su medición:
+
+- **Firma de flota en `mcp:call`**: un nodo llama a otro demostrando su clave, sin
+  token ni secreto repartido. Fallaba porque el cliente enviaba el nombre de nodo
+  **vacío** (leía `^SYS("NODO")` en vez de `^SYSINFO("nodo")`). Medido: `pdb_censo`
+  entre nodos devuelve el censo, sin credencial.
+- **Faro completo**: alta, lectura del directorio, verificación de cada clave
+  contra `^FLOTA` y registro. Con dos entradas en el directorio: **una registrada
+  y la otra rechazada por clave**.
+- **Auditoría de flota por MCP** (`tools/audita_flota.py`): pregunta el censo a
+  cada par, firmando, **sin tocar su base**. Medido: maat 15 espacios · seshat 12.
+- **`%SELF` medido**: el bucle fallaba **siempre** porque el hijo del sandbox
+  escribía en la misma base (`database is locked`) — el test nunca llegaba a
+  ejecutarse. Con el hijo en `--ro`, tres objetivos con testigo: **dos a la
+  primera** (cuadrados, Fibonacci) y uno no determinista (primos: 1 de 2). Sin
+  testigo: se niega, **sin llamar al modelo**.
+
 **Lo que falta, dicho claro:**
 
 - **Relay de datos** para el nodo que no puede ser alcanzado por URL (solo sale y
-  nadie puede entrar). Hoy ese caso se cubre con un túnel de salida; el relay de
-  frames por el faro no está construido.
-- **Firma de flota en `mcp:call`**: `mcp:run` ya la exige; la llamada genérica aún
-  pide credencial. Es coherencia pendiente, no diseño.
-- **Auditoría de la flota**: el contraste mapa/censo ya existe
-  (`tools/audita_mapa.py`), pero se ejecuta base a base. Falta que un nodo lo
-  haga contra otro por MCP: hoy `pdb_censo` responde, la llamada necesita
-  credencial y la firma de flota está a medias.
-- Medir el bucle de `%SELF`: cuántas propuestas pasan a la primera, cuántas tras
-  corrección, cuántas se quedan sin testigo.
+  nadie puede entrar). Hoy se cubre con un túnel de salida; el reenvío de frames
+  por el faro no está construido.
+- **Un directorio con una URL muerta corta la sincronización**: el error del
+  device aborta el recorrido. El faro no debería acumular entradas caídas.
 
 ## Licencia
 

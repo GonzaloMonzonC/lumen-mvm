@@ -72,7 +72,11 @@ D VER^%FARO            ; estado local
 clave con `^FLOTA` y solo entonces lo registra. Medido (10-dic-2026): con dos
 entradas en el directorio, **una registrada y la otra rechazada** por clave.
 
-⚠️ **Dos detalles medidos que cuestan una tarde:**
+⚠️ **Tres detalles medidos que cuestan una tarde:**
+
+- Un faro detrás de Cloudflare devuelve **403 con código 1010** si la petición no
+  lleva un `User-Agent` reconocible. Un cliente propio (Python, un script) tiene
+  que enviarlo o no llega ni a la puerta.
 
 - Las cabeceras de `http:post`/`http:get` van en **JSON**, no como una cadena
   `"Bearer x"` (`^CONFIG("faro_token")` debe ser un objeto). Y el cuerpo que

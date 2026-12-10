@@ -47,6 +47,8 @@ def llama(k, pub, nodo, url, tool, args):
                         ensure_ascii=False, sort_keys=True).encode()
     req = urllib.request.Request(url, data=cuerpo, method="POST", headers={
         "Content-Type": "application/json",
+        # Cloudflare bloquea (1010) peticiones sin UA reconocible
+        "User-Agent": "lumen-nodo/0.3 (+https://github.com/GonzaloMonzonC/lumen-mvm)",
         "X-Lumen-Clave": pub,
         "X-Lumen-Nodo": nodo,
         "X-Lumen-Firma": k.sign(mensaje.encode()).hex(),

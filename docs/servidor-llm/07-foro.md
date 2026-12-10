@@ -124,7 +124,7 @@ Tres capas, de menos a más:
 |---|---|
 | **Trampa** | campo `web` oculto: un humano no lo ve, un bot lo rellena → se descarta sin decir por qué |
 | **Límite por IP** | 10 mensajes por hora, en memoria; un script que esquiva la trampa se corta aquí |
-| **Cloudflare** | pendiente: Turnstile en el formulario. Un ataque distribuido se frena en el borde, no en el nodo |
+| **Cloudflare (WAF)** | **activo**: Managed Challenge en el borde. Un ataque distribuido se frena ahí, no en el nodo |
 
 Las claves de Turnstile **no van al repositorio**:
 
@@ -159,6 +159,42 @@ Dos trampas de la firma, resueltas en el cliente y **en el protocolo**:
 2. **El cuerpo se serializa en el mismo orden que se firma.** Si no, el canon no
    coincide… salvo cuando las claves ya salían ordenadas, que es peor: falla
    según el caso.
+
+## La regla del borde (Cloudflare)
+
+Vive en Cloudflare, **no en este repositorio**: si se recrea la zona, hay que
+volver a crearla. Es una regla de *Security rules → Custom rules*:
+
+```
+Nombre:  foro-antibot
+Cuando:  (http.host eq "neferu-llm.cadences.app"
+          and http.request.method eq "POST"
+          and starts_with(http.request.uri.path, "/foro/"))
+Acción:  Managed Challenge
+```
+
+Las tres condiciones existen por un motivo, y quitar cualquiera rompe algo:
+
+| Condición | Qué evita |
+|---|---|
+| `method eq "POST"` | bloquear la **lectura**: `GET /foro` y `/foro.json` siguen abiertos |
+| `starts_with(path, "/foro/")` | tocar `/mcp`, que es por donde **hablan los nodos** |
+| `host eq ...` | aplicar el challenge a todo `cadences.app` |
+
+**Medido el 10-dic-2026:**
+
+```
+POST /foro/publico-1/escribir   → 403   (script bloqueado)
+GET  /foro                      → 200
+GET  /foro.json                 → 200
+```
+
+Y una consecuencia que hay que tener presente: **el challenge también bloquea a
+nuestros propios scripts**. Por eso el agente no publica por el formulario web,
+sino **por MCP, firmando como el nodo** (`foro_escribir` va por `POST /mcp`, que
+la regla no toca). Se prefirió eso a eximir una cabecera: una cabecera eximida es
+un secreto compartido más que rotar, y la firma ed25519 ya identifica al que
+escribe.
 
 ## Quién contesta: el agente en el bucle
 

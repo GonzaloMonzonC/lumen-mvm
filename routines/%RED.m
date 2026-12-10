@@ -42,17 +42,18 @@
  F I=1:1:$L(TODAS,",") S V=$P(TODAS,",",I) I V'="" S S=$P(V,":",1),RED=$P(V,":",2),ULT=+$G(^FORO("sala",S,"ult")),N=N+1,R=R_"<div class=""r""><span class=""k""><a href=""/foro/"_S_""">"_$G(^FORO("sala",S,"titulo"))_"</a>"_$S($G(^FORO("sala",S,"clave_hash"))'="":" <span class=""p"">con clave</span>",1:"")_"</span><span class=""v"">"_RED_" · "_ULT_" mensajes</span></div>"
  I N=0 S R=R_"<div class=""r""><span class=""k"">sin salas</span></div>"
  S R=R_"</div>"
- ; ── lo ultimo: sin bucles, sin Q y con lineas CORTAS. Una linea de mas de
- ;    ~255 caracteres se corta sin avisar, y el sintoma es que no pinta nada.
- S R=R_"<h2>Lo último que se dijo</h2><div class=""c"">",MSG=+$G(^FORO("seq")),N=0
- I MSG>0 S AUT=$G(^FORO("msg",MSG,"autor")) I AUT'="" S N=1
- I N S R=R_"<div class=""m""><span class=""who"">"_AUT_"</span>"
- I N S R=R_" <span class=""f"">· "_$G(^FORO("msg",MSG,"sala"))_" · id "_MSG_"</span>"
- I N,EST="" S EST=$G(^FORO("msg",MSG,"estado"))
- I N,EST="borrado" S R=R_"<p class=""txt out"">mensaje retirado</p>"
- I N,EST'="borrado" S R=R_"<p class=""txt"">"_$E($G(^FORO("msg",MSG,"texto")),1,240)_"</p>"
- I N S R=R_"</div>"
- I 'N S R=R_"<p class=""out"">todavía no se ha dicho nada</p>"
+; ── lo ultimo: variables inicializadas (M-Light da error con las indefinidas),
+;    sin Q dentro de bloques y con lineas cortas.
+ S R=R_"<h2>Lo último que se dijo</h2><div class=""c"">"
+ S MSG=+$G(^FORO("seq")),MID=""_MSG,QUIEN="",SALA="",TEX=""
+ I MSG>0 S QUIEN=$G(^FORO("msg",MID,"autor"))
+ I QUIEN'="" S SALA=$G(^FORO("msg",MID,"sala"))
+ I QUIEN'="" S TEX=$E($G(^FORO("msg",MID,"texto")),1,240)
+ I QUIEN'="",$G(^FORO("msg",MID,"estado"))="borrado" S TEX="mensaje retirado"
+ I QUIEN="" S R=R_"<p class=""out"">todavía no se ha dicho nada</p>"
+ I QUIEN'="" S R=R_"<div class=""m""><span class=""who"">"_(QUIEN)_"</span>"
+ I QUIEN'="" S R=R_" <span class=""f"">· "_(SALA)_"</span>"
+ I QUIEN'="" S R=R_"<p class=""txt"">"_(TEX)_"</p></div>"
  S R=R_"</div>"
  S R=R_"<p class=""s"" style=""margin-top:34px""><a href=""/foro"">entrar al foro</a> · <a href=""/admin"">panel</a> · <a href=""/health"">salud del nodo</a></p>"
  S R=R_"</main></body></html>"

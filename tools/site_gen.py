@@ -61,58 +61,81 @@ BLOQUES = [
 ]
 
 CSS = """
-:root{--bg:#FBF9F4;--panel:#F4F1EA;--tx:#1F1E1B;--dim:#6B6558;--line:#E2DCD0;
---accent:#8A6D3B;--code:#221F1A;--code-tx:#EDE8DE}
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);
- font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:2.5rem;padding:0 1.4rem}
-header.top{grid-column:1/-1;display:flex;align-items:baseline;gap:1rem;
- padding:1.4rem 0 1rem;border-bottom:1px solid var(--line)}
-header.top .brand{font:600 1.15rem/1 Georgia,"Times New Roman",serif;letter-spacing:.01em}
-header.top .brand span{color:var(--accent)}
-header.top .sub{color:var(--dim);font-size:.9rem}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
 nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
- overflow:auto;padding:1rem 0 3rem;font-size:.93rem}
-nav.side h4{margin:1.3rem 0 .4rem;font:600 .72rem/1 inherit;letter-spacing:.12em;
- text-transform:uppercase;color:var(--dim)}
-nav.side a{display:block;padding:.22rem 0;color:var(--tx)}
-nav.side a.on{color:var(--accent);font-weight:600}
-main{padding:1.6rem 0 6rem;min-width:0}
-main h1{font:600 2.05rem/1.2 Georgia,serif;margin:.2rem 0 1.4rem}
-main h2{font:600 1.35rem/1.3 Georgia,serif;margin:2.4rem 0 .7rem;padding-top:.6rem;
- border-top:1px solid var(--line)}
-main h3{font:600 1.08rem/1.35 inherit;margin:1.7rem 0 .5rem}
-main p,main li{max-width:74ch}
-main ul,main ol{padding-left:1.3rem}
-code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
- padding:.08em .34em;font:.88em/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
-pre{background:var(--code);color:var(--code-tx);padding:1rem 1.1rem;border-radius:8px;
- overflow:auto;font-size:.86rem;line-height:1.55}
-pre code{background:none;border:0;padding:0;color:inherit}
-blockquote{margin:1.2rem 0;padding:.55rem 1rem;border-left:3px solid var(--accent);
- background:var(--panel);color:#37332B}
-blockquote p{margin:.3rem 0}
-.tabla{overflow:auto;margin:1.1rem 0}
-table{border-collapse:collapse;font-size:.92rem;min-width:60%}
-th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
-th{background:var(--panel);font-weight:600}
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+nav.side h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+nav.side a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+nav.side a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+nav.side a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
 footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
- border-top:1px solid var(--line);padding:1.4rem 0 3rem;font-size:.95rem}
-.hero{padding:3rem 0 2rem;max-width:70ch}
-.hero h1{font:600 2.6rem/1.15 Georgia,serif;margin:0 0 1rem}
-.hero p{font-size:1.09rem;color:#3A362E}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem;margin:2rem 0}
-.card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1rem 1.1rem}
-.card b{display:block;font:600 1rem/1.3 Georgia,serif;margin-bottom:.25rem}
-.card span{color:var(--dim);font-size:.87rem}
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
 details.mob{display:none}
-@media(max-width:860px){
+@media(max-width:880px){
  .wrap{grid-template-columns:1fr;gap:0}
  nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
  nav.side.open{display:block}
- details.mob{display:block;margin:.8rem 0;font-size:.95rem}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
 }
 """
 
@@ -188,11 +211,28 @@ def main() -> int:
 
         titulo = titulos.get(ruta, ruta)
         # descripción: primera frase de prosa del documento
-        plano = re.sub(r"<!--.*?-->", " ", md_txt, flags=re.S)
-        plano = re.sub(r"^#{1,6}.*$", " ", plano, flags=re.M)
-        plano = re.sub(r"[`*_>|#\-]", " ", plano)
-        frase = re.sub(r"\s+", " ", plano).strip()
-        descs[ruta] = (frase[:155] + "…") if len(frase) > 155 else frase
+        # Descripcion: primer parrafo de PROSA de verdad (sin citas, tablas,
+        # codigo, titulos ni fechas). Si no hay, la tarjeta va sin descripcion:
+        # mejor vacia que con un recorte del encabezado.
+        NL = chr(10)
+        limpio = re.sub(r'<!--.*?-->', ' ', md_txt, flags=re.S)
+        limpio = re.sub(r'```.*?```', ' ', limpio, flags=re.S)
+        limpio = re.sub(r'^\s*(#{1,6}|>|\||\*\s|-\s|\d+\.\s).*$', ' ', limpio, flags=re.M)
+        limpio = limpio.replace('---', ' ')
+        frase = ''
+        for parrafo in re.split(NL + r'\s*' + NL, limpio):
+            t = re.sub(r'\s+', ' ', re.sub(r'[`*|#[\]\]]', ' ', parrafo)).strip()
+            if len(t) < 60 or re.search(r'\b(19|20)\d{2}\b', t):
+                continue
+            corte = t.find('. ')
+            if 40 < corte < 200:
+                frase = t[:corte + 1]
+            elif len(t) > 150:
+                frase = t[:150].rsplit(' ', 1)[0] + '…'
+            else:
+                frase = t
+            break
+        descs[ruta] = frase
 
         prev_r = orden[i - 1] if i else None
         next_r = orden[i + 1] if i + 1 < len(orden) else None

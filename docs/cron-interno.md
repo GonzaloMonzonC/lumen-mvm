@@ -1,8 +1,8 @@
-# Cron interno del nodo (F9) — jobs ^CRON
+# Cron interno del nodo: trabajos periódicos
 
 Los jobs del nodo (latido, salud, crónica…) ya no dependen de tareas DSM externas:
 **el propio binario los ejecuta** con `--cron` (residente) o `--cron-once` (una pasada).
-Portable a cualquier dispositivo donde corra mvm-nas: NAS, router, móvil.
+Portable a cualquier dispositivo donde corra el binario: NAS, router, móvil.
 
 ## Registro de jobs — global `^CRON`
 
@@ -34,8 +34,8 @@ los mismos cuerpos que las tareas DSM (`^%HB`, `^%WD`, `^%SY`).
 ## Modos del binario
 
 ```sh
-mvm-nas -p mini-pdb.db -r routines --cron         # residente: tick cada 30 s (^CONFIG("cron_tick"))
-mvm-nas -p mini-pdb.db -r routines --cron-once    # ejecuta vencidos y sale (para cron externo)
+lumen-mvm -p nodo.db -r routines --cron         # residente: tick cada 30 s (^CONFIG("cron_tick"))
+lumen-mvm -p nodo.db -r routines --cron-once    # ejecuta vencidos y sale (para cron externo)
 ```
 
 - **Catch-up**: si el nodo estuvo apagado, al arrancar ejecuta UNA vez lo vencido (el latido no se pierde).
@@ -57,7 +57,7 @@ NAS02 corre **cron residente + guardesa** (igual que será en routers con procd)
   cada 5 min TODO el día, vía el crond nativo (independiente del planificador DSM).
 - **`f4/cron_keeper.sh`** (guardesa): detección por `/proc` (el `ps` de busybox NO
   lista procesos sin tty), **cerrojo mkdir** anti-carrera (con limpieza de cerrojos
-  >2 min), relanza `mvm-nas --cron` con nohup → `f4/cron.log`.
+  >2 min), relanza `lumen-mvm --cron` con nohup → `f4/cron.log`.
 - **`/usr/local/etc/rc.d/lumen_cron.sh`** (755): al boot autorepara el cron.d + keeper.
 - Tarea DSM **7** («LUMEN cron keeper»): disparador de reserva.
   ⚠️ Descubrimiento: **el planificador DSM solo repite dentro de la HORA del `run hour`**

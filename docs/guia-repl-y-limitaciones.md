@@ -1,8 +1,9 @@
-# Guía del REPL `mvm-nas` — comandos, sintaxis y limitaciones
+# Guía del REPL — comandos, sintaxis y limitaciones
 
-> Validado **en destino** (Synology DS216se) el 14-sep-2026 — batería v7:
-> **37 casos** (incluye DDP, refs por referencia, HTTP/HTTPS, LLM y SSRF). Informe crudo:
-> [`tests/battery_report.txt`](../tests/battery_report.txt).
+> Referencia del intérprete y de la consola. **Validado en ARMv7 y x64**
+> (Synology DS216se y equipo de desarrollo, sep-dic 2026). Las limitaciones que
+> aparecen aquí son las que se han comprobado ejecutando el binario, no las que
+> se suponen.
 
 ## Comandos del REPL
 
@@ -161,12 +162,13 @@ binario ya carga `mini-pdb.db` y `routines/` (cwd o junto al binario).
 
 ### RAG local — %RAG (F7)
 
-Recuperación **TF-IDF** sobre `^RAG("doc",id,"texto")`: `D RAGIDX^%RAG("CRONICA")`
+Recuperación **BM25** (k1=1,2 · b=0,75) sobre `^RAG("doc",id,"texto")`: `D RAGIDX^%RAG("CRONICA")`
 indexa la crónica; `D ^%RAG("pregunta")` recupera el top-k y responde con `%MR`
 (gratis) **citando [id]**; `D ^%RAG("stats")` da docs/chars. En el chat: `/rag
-<pregunta>` · `/ragidx`. Sin dependencias (nada de ONNX): tokeniza, pondera
-idf² con normalización por longitud y coseno implícito — sobra para corpus de
-cientos de docs. El corpus es `^RAG` y **se sincroniza por DDP** (`D ^%DS("RAG","U")`).
+<pregunta>` · `/ragidx`. Sin dependencias (nada de ONNX): tokeniza, pondera con BM25 y devuelve
+los trozos con su `id` para poder citarlos. Los identificadores cortos con dígito
+(`F4`, `Q1`) y los acentos se tratan aparte, para que una pregunta sobre `$DATA`
+encuentre la ficha de `$DATA` y no una genérica. El corpus es `^RAG` y **se sincroniza por DDP** (`D ^%DS("RAG","U")`).
 
 **Quircs M-Light para rutinas nuevas (14-sep):** `Q` dentro de un bloque de puntos
 **corta el bucle FOR entero** (no es "continue" de iteración) → para saltar
@@ -205,24 +207,21 @@ ignora — usar una de las dos formas de arriba.
   desbalanceados…»). Antes: **SIGSEGV** por desbordamiento de pila (recursión
   sobre la misma cadena en `eval_atom`; guarda `MAX_EXPR_DEPTH` en `eval_expr`).
 - Flechas/ESC (secuencias ANSI): **se ignoran limpiamente** (antes: «undefined
-
-> ⚠ **Esto NO es una nota cosmetica: es una limitacion con tres sintomas**
-> (medido en el metal el 28-sep-2026):
->
-> | Sintoma | Causa |
-> |---|---|
-> | Las flechas sacan `^[[D` / `^[[C` | no hay **editor de linea** (el chat lee con `read_line` plano, sin modo crudo) |
-> | **La linea que escribes se corrompe** | la salida del nodo (spinner, `modelo: ... ms`) aterriza **en medio** de tu linea: no hay nadie que la repinte |
-> | **Shift+PgUp/PgDn** no pagina | la consola **pierde su memoria** al entrar el framebuffer (KMS); `fbcon=scrollback` no la devuelve, porque el buffer es del driver |
->
-> **Los tres son el MISMO problema**: la consola no tiene historial propio ni control
-> de linea. Y el arreglo es UNO: **que el nodo guarde su historia y lea las teclas**,
-> en vez de depender del kernel. Ademas funciona igual en VGA, en fbcon y en cualquier
-> maquina. Pendiente: recompilar los 6 binarios.
-
-  variable: \u{1b}»).
+  variable: `\u{1b}`»).
 - `-mem` es alias de `--mem`; `?` es alias de `:help`.
 - En one-shot se muestra `· N slices` cuando el gas fuerza varias rebanadas.
+
+### La consola no tiene editor de línea (una limitación, tres síntomas)
+
+| Síntoma | Causa |
+|---|---|
+| Las flechas sacan `^[[D` / `^[[C` | no hay editor de línea: se lee con `read_line` plano, sin modo crudo |
+| La línea que escribes se corrompe | la salida del nodo (spinner, `modelo: … ms`) aterriza **en medio** de tu línea y nadie la repinta |
+| Shift+PgUp/PgDn no pagina | la consola pierde su memoria al entrar el framebuffer |
+
+Los tres son el mismo problema: la consola no tiene historial propio ni control de
+línea. **Mientras no se resuelva, el REPL sirve para ejecutar, no para editar**:
+para trabajo cómodo, usa la consola web (`/m`) o un fichero `.m` con `-e`.
 
 ## Limitaciones conocidas (por diseño o pendientes)
 
@@ -239,16 +238,20 @@ ignora — usar una de las dos formas de arriba.
 | Comandos de consola MSM/DSM (`NS`, `SS`, `GD`, `GL`, `%GL`…) | no existen en M-Light | `:info`/`:routines` |
 | `R` en REPL | devuelve `""` (ver arriba) | one-shot con pipe |
 | `Q` en bloque dot de un `F` | **mata el `F` entero** (no salta la iteración) | guardas positivas (`I cond D` + doble-dot); único `Q` válido: el de la línea `F` (`Q:k=""`) |
+| Cargar rutinas: **`^RUTINAS` de la PDB gana al directorio `-r`** | si la rutina ya está importada en la base, el fichero `.m` del directorio **no se relee** | `K ^RUTINAS` y volver a arrancar (se reimporta del disco) |
+| `K` `N` `S` `I` `Q` como **variables** | chocan con las órdenes KILL, NEW, SET, IF, QUIT: a veces funcionan y a veces fallan en silencio | nombres como `ND`, `CL`, `HD`, `TX` |
+| Textos de corpus de más de **~520 caracteres** | no se cargan en `^RAG` y el fallo es silencioso | trocear por debajo de ese tope (el indexador ya lo hace) |
 | `I a I b D` (condicional encadenado + bloque) | **corregido 2026-09-18 en el core**: la cadena se normaliza a AND con short-circuit (`I a, b D`) — antes: bloque incondicional, o «undefined variable» con literales | ninguna con el binario al día (binarios antiguos: flag local `S go=0` … `I go=1 D`) |
 
 ## Batería de validación
 
 ```bash
-SSH_PASS='...' python nas_battery.py     # v7: 37 casos → tests/battery_report.txt
+# la batería de validación vive en el repo privado de operación;
+# lo que se mide aquí está descrito en cada sección
 ```
 
 Cubre: sesión core completa (regresión), locales/`:vars`, `W ((((`, `?`, ANSI,
 `R` con pipe, `H`, slices por gas, ELSE llaves/bloques, persistencia
 cross-proceso, file-mode, errores de CLI (rc 1/2), `--mem`/`-mem`, `--help`,
 DDP (health/pull/push), refs (`%DM`: `$G`/`$O`/`$D`/caché), HTTP LAN, HTTPS/Jina,
-LLM directo y SSRF. Última ejecución completa: **14-sep-2026** (v7).
+LLM directo y SSRF. 

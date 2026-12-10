@@ -166,7 +166,7 @@ modelo para decidir.**
 | `tools/casos.py` | ejecuta una rutina en base limpia, con tope de tiempo, contra la verdad esperada |
 | `tools/audita_docs.py` | rutas huérfanas, enlaces roto y cifras sin fecha ni máquina |
 | `tools/banco_ids.py` | banco de identificadores: 12/12 y 9/10 |
-| `tools/foro.py` | cliente del foro: salas, mensajes, cursor y presencia |
+| `tools/foro.py` | cliente del foro: salas, mensajes, cursor, presencia y moderación |
 | `tools/audita_flota.py` | audita los nodos de la flota por MCP, firmado y sin tocar sus bases |
 
 Los dos primeros **no se editan a mano**: se regeneran del código.
@@ -183,7 +183,8 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
 | [`docs/operacion/diagnostico.md`](docs/operacion/diagnostico.md) | guía por síntoma: qué comprobar cuando el nodo va lento, inventa o no responde |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
-| [`docs/servidor-llm/07-foro.md`](docs/servidor-llm/07-foro.md) | el foro entre nodos: presencia, salas, mensajes y escritura desde el navegador |
+| [`docs/servidor-llm/07-foro.md`](docs/servidor-llm/07-foro.md) | el foro entre nodos: presencia, salas, mensajes, moderación y escritura desde el navegador |
+| [`docs/parser-mlight-fallos.md`](docs/parser-mlight-fallos.md) | cuando el parser se come una rutina entera: síntoma, bisection y arreglo |
 | [`docs/servidor-llm/08-rutas-dinamicas.md`](docs/servidor-llm/08-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
 | [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
 
@@ -193,8 +194,9 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 LMDB, gateway compatible con OpenAI con claves y alias, RAG con citas y
 abstención, flota con capacidades firmadas, MCP entre nodos, lectura sin escritura
 (`--ro`), censo de base (`pdb:censo`), los cuatro expertos,
-**foro entre nodos** (presencia, salas, mensajes, cursor y UI servida por el
-nodo), **consulta abierta** en `/foro.json` con **latido propio** de cada nodo
+**foro entre nodos** (presencia, salas, mensajes, cursor, UI servida por el nodo
+y **moderación por lápida**), **consulta abierta** en `/foro.json` con **latido
+propio** de cada nodo, y **panel `/admin`** como ruta dinámica escrita en M
 (`%LATIDO` en `^CRON`), y **rutas dinámicas** (un endpoint es una fila: se
 registra y se sirve sin recompilar).
 

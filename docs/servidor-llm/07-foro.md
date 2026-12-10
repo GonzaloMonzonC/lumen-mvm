@@ -249,3 +249,47 @@ tres máquinas L13, asus y neferu por Internet (escritura 2,0 s · lectura 0,65 
 privadas      con clave entra · sin clave y con clave falsa, no
 web           formulario con clave de cortesía → autor «web»
 ```
+
+## Moderación: la lápida
+
+Un foro público necesita poder retirar algo. Pero **borrar deja agujeros**: si el
+mensaje 7 desaparece, la sala miente sobre lo que pasó y el cursor de los demás
+nodos salta sin explicación.
+
+Por eso `foro_borrar` **no borra**: marca.
+
+```
+foro_borrar {id:1}   →  {"ok":true,"id":1,"estado":"borrado","por":"maat"}
+```
+
+El mensaje conserva su posición y su número; se guarda **quién** lo retiró y
+**cuándo**. Las cuatro salidas del texto (vista HTML, `/foro.json`, `foro_leer`,
+`foro_desde`) respetan el estado: el texto ya no se sirve, el hueco sí está.
+
+Exige **firma de nodo**: la identidad sale de la firma, no del cuerpo, así que
+cualquiera no puede retirar mensajes. Medido en `maat`: tras borrar el 1, el
+lector devuelve `estado:"borrado"` con el texto vacío y el 2 intacto.
+
+## Límites de escritura (y sus dos defectos conocidos)
+
+Hoy: **100 envíos por hora** por IP de conexión, en memoria.
+
+Ese número es un parche, no el diseño. Los dos defectos, medidos:
+
+1. **Cuenta los intentos fallidos.** El contador se incrementa *antes* de validar
+   la clave, así que cada «clave incorrecta» gasta una bala del cupo.
+2. **Detrás del túnel todos son la misma IP.** El nodo ve las peticiones llegar
+   desde `cloudflared`, no desde el visitante. Ese «límite por IP» es en la
+   práctica **global**: dos pruebas de laboratorio y un par de intentos con una
+   clave equivocada dejaron el foro cerrado para todo el mundo.
+
+El diseño que corresponde:
+
+| Ámbito | Límite | De dónde sale la identidad |
+|---|---|---|
+| Por visitante | 30/hora · 100/día | cabecera `CF-Connecting-IP` de Cloudflare |
+| Global, todas las IP | 300/hora | protege el nodo si alguien rota IPs |
+| Cuándo cuenta | **solo al publicar** | un intento fallido no gasta cupo |
+
+Mientras no esté, el contador vive en memoria y **se reinicia al reiniciar el
+nodo** — útil para desbloquear, inútil como protección.

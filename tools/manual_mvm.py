@@ -33,7 +33,9 @@ from collections import Counter
 RUIDO = {"$HOME", "$PATH", "$USER", "$PWD", "$SHELL", "$TMP", "$LANG", "$APPDATA",
          "$LOCALAPPDATA", "$PROGRAMFILES", "$RANDOM"}
 
-RE_INTR = re.compile(r"\$([A-Z]{1,3})\b")
+# `(?<!\$)` para no capturar la segunda mitad de una llamada extrínseca:
+# `$$V^%SS(...)` es «etiqueta V de la rutina %SS», no la intrínseca $V.
+RE_INTR = re.compile(r"(?<!\$)\$([A-Z]{1,3})\b")
 RE_DEV = re.compile(r'\$DEVICE\("([a-z0-9:_]+)"')
 
 
@@ -160,6 +162,10 @@ def main() -> None:
         entradas += 1
 
     for k, c in usos_d.most_common(30):
+        # `$DEVICE("llm:"_"free",…)` construye el nombre en tiempo de ejecución:
+        # "llm:" no es un device, es medio nombre. No se documenta.
+        if k.endswith(':")'):
+            continue
         did = "MANUAL/%s" % k
         txt = doc(k, c, donde_d.get(k, []), "device del nodo")
         datos.append((k, c, donde_d.get(k, []), txt, "device"))

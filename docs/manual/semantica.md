@@ -29,3 +29,24 @@ Formato: `| símbolo | qué hace | nota medida |` (el generador lo lee tal cual)
 | `$DEVICE("llm:call")` | Llama al modelo del nodo con un prompt. **Cede el turno**: la MVM reejecuta el programa. | Por eso las rutinas que lo usan deben ser idempotentes |
 | `$DEVICE("mcp:call")` | Llama a una herramienta de otro nodo. **No firma**. | Para ejecución remota usar `mcp:run` |
 | `$DEVICE("pdb:censo")` | Censo de la base en solo agregados: espacios, claves, profundidad, bytes. | Los espacios de sistema no publican sus claves |
+| `$DEVICE("llm:probe")` | Comprueba un proveedor y modelo con un prompt mínimo, sin gastar una respuesta completa. | Devuelve latencia y si responde |
+| `$DEVICE("llm:lat")` | Latencia de la última llamada: `net_ms\|total_ms`. `net` es **solo** el HTTP. | Sirve para separar red de modelo |
+| `$DEVICE("llm:fork")` | Lanza una llamada y devuelve un **id** en vez de esperar. | Se recoge con `llm:await` |
+| `$DEVICE("llm:await")` | Espera el resultado de un `llm:fork` por su id. | Sin él, `fork` no sirve de nada |
+| `$DEVICE("llm:free")` | Pide a la cadena de modelos gratuitos una respuesta. | Sin `OPENROUTER_API_KEY` la cadena falla |
+| `$DEVICE("http:get")` | Petición HTTP GET con cabeceras; devuelve el cuerpo. | 10 usos |
+| `$DEVICE("http:post")` | Petición HTTP POST con cuerpo JSON y cabeceras. | 4 usos |
+| `$DEVICE("sys:top")` | Foto del proceso y del sistema (CPU, memoria, uptime) más globales del nodo. | Es la fuente de `/health` |
+| `$DEVICE("rag:stats")` | Cuántos documentos y caracteres tiene el corpus del nodo. | `docs=N;chars=M` |
+| `$DEVICE("ddp:pull")` | Trae los cambios de un espacio de nombres desde el hub DDP. | El par se declara en `^CONFIG("mount",NS)` |
+| `$DEVICE("ddp:push")` | Empuja los cambios de un espacio de nombres al hub. | |
+| `$DEVICE("ddp:health")` | Estado del enlace DDP: alcanzable, versión, desfase. | |
+| `$DEVICE("ddp:cache")` | Estado de la caché DDP local. | |
+| `$DEVICE("ddp:agent")` | Envía un mensaje a otro agente por DDP. | |
+| `$DEVICE("zroutines:save")` | Guarda las rutinas del nodo en un fichero. | Es lo que permite llevarse el código |
+| `$DEVICE("ssh:exec")` | Ejecuta un comando en otra máquina por SSH. | Credenciales fuera del corpus |
+| `$DEVICE("mcp:list")` | Lista los pares MCP registrados en `^SYS("MCP",…)`. | |
+| `$DEVICE("mcp:ping")` | Comprueba que un par responde. | |
+| `$DEVICE("mcp:tools")` | Lista las herramientas que expone un par. | |
+| `$DEVICE("mcp:run")` | Ejecuta una rutina `MCP*` en otro nodo con **firma** ed25519, `^FLOTA` y `seq` contra replay. | Devolverá evidencia, no respuestas largas: cede el turno |
+| `$DEVICE("spawn:run")` | Ejecuta un comando o script en un **proceso hijo** con tope de tiempo; si cuelga, la salida empieza por `TIMEOUT`. | Es el sandbox que ya usa `%SELF` para probar código generado (18-sep) |

@@ -6,7 +6,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## Índice
 
-**Cobertura: 15 de 39 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
+**Cobertura: 36 de 36 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
 
 - [`$G`](#g) — intrinseca, 819 usos
 - [`$L`](#l) — intrinseca, 246 usos
@@ -19,9 +19,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 - [`$H`](#h) — intrinseca, 57 usos
 - [`$D`](#d) — intrinseca, 40 usos
 - [`$S`](#s) — intrinseca, 38 usos
-- [`$V`](#v) — intrinseca, 17 usos
 - [`$A`](#a) — intrinseca, 7 usos
-- [`$EXT`](#ext) — intrinseca, 2 usos
 - [`$DEVICE("llm:call")`](#devicellmcall) — device, 102 usos
 - [`$DEVICE("llm:probe")`](#devicellmprobe) — device, 15 usos
 - [`$DEVICE("mcp:call")`](#devicemcpcall) — device, 13 usos
@@ -39,7 +37,6 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 - [`$DEVICE("ddp:cache")`](#deviceddpcache) — device, 1 usos
 - [`$DEVICE("ddp:push")`](#deviceddppush) — device, 1 usos
 - [`$DEVICE("ddp:health")`](#deviceddphealth) — device, 1 usos
-- [`$DEVICE("llm:")`](#devicellm) — device, 1 usos
 - [`$DEVICE("llm:free")`](#devicellmfree) — device, 1 usos
 - [`$DEVICE("rag:stats")`](#deviceragstats) — device, 1 usos
 - [`$DEVICE("spawn:run")`](#devicespawnrun) — device, 1 usos
@@ -216,18 +213,6 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 > - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
 
-## `$V`
-
-**Intrinseca del nodo** · 17 usos en las rutinas del repo.
-
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
-
-```m
-%SS.m:9  W "  pid ....... ",$$V^%SS("pid"),"   uptime: ",$$V^%SS("uptime_s")," s",!
-%SS.m:10  W "  RSS ....... ",$$V^%SS("rss_kb")," KB   pico: ",$$V^%SS("hwm_kb")," KB (",$G(^SYSINFO("pico_mb")),")",!
-%SS.m:11  W "  CPU ....... ",$$V^%SS("cpu_pct")," % (media desde arranque)   ticks: ",$$V^%SS("cpu_ticks"),!
-```
-
 ## `$A`
 
 **Intrinseca del nodo** · 7 usos en las rutinas del repo.
@@ -241,17 +226,6 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 ```
 
 > 2. ✅ **Funciones $**: `$A/$ASCII` y `$C/$CHAR` (paridad exacta con la…
-
-## `$EXT`
-
-**Intrinseca del nodo** · 2 usos en las rutinas del repo.
-
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
-
-```m
-%AG.m:29  W "  ",k,"  ->  ",$$EXT^%AG(v),!
-%NA.m:42  W "ya existe '",SLUG,"' en el ecosistema (",$$EXT^%AG(ex),") — elige otro slug",!
-```
 
 ## `$DEVICE("llm:call")`
 
@@ -273,7 +247,9 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 **Device del nodo** · 15 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Comprueba un proveedor y modelo con un prompt mínimo, sin gastar una respuesta completa.
+
+*Devuelve latencia y si responde*
 
 ```m
 %B4SEED.m:21  ;   Ahora la sonda es: $DEVICE("llm:probe",PROV,MODELO,PROMPT,TOOLS_JSON)
@@ -303,7 +279,9 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 
 **Device del nodo** · 10 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Petición HTTP GET con cabeceras; devuelve el cuerpo.
+
+*10 usos*
 
 ```m
 %ME.m:12  S r=$DEVICE("http:get",u,hdr)
@@ -317,7 +295,9 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 
 **Device del nodo** · 8 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Latencia de la última llamada: `net_ms\
+
+*total_ms`. `net` es **solo** el HTTP.*
 
 ```m
 %LEVAL.m:9  ;   $DEVICE("llm:lat",id) → "net_ms|total_ms" (net = SOLO el HTTP, medido DESPUÉS del
@@ -331,7 +311,9 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 
 **Device del nodo** · 6 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Lanza una llamada y devuelve un **id** en vez de esperar.
+
+*Se recoge con `llm:await`*
 
 ```m
 %LEVAL.m:86  . . S idb=$DEVICE("llm:fork","responde solo: ok","",prov,mm)
@@ -345,7 +327,9 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 
 **Device del nodo** · 6 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Espera el resultado de un `llm:fork` por su id.
+
+*Sin él, `fork` no sirve de nada*
 
 ```m
 %LEVAL.m:87  . . S r1=$DEVICE("llm:await",idb)
@@ -359,7 +343,9 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 
 **Device del nodo** · 4 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Petición HTTP POST con cuerpo JSON y cabeceras.
+
+*4 usos*
 
 ```m
 %JEV.m:42  S JR=$DEVICE("http:post",JU,JBD,JHD)
@@ -388,7 +374,9 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 3 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Foto del proceso y del sistema (CPU, memoria, uptime) más globales del nodo.
+
+*Es la fuente de `/health`*
 
 ```m
 %SS.m:2  ; Fuentes: $DEVICE("sys:top") (proceso/OS) + globals del nodo.
@@ -402,7 +390,9 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 2 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Trae los cambios de un espacio de nombres desde el hub DDP.
+
+*El par se declara en `^CONFIG("mount",NS)`*
 
 ```m
 %AG.m:34  W "  ",$DEVICE("ddp:pull","AGENTES"),!
@@ -415,7 +405,9 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 2 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Guarda las rutinas del nodo en un fichero.
+
+*Es lo que permite llevarse el código*
 
 ```m
 %SELF.m:50  S z=$DEVICE("zroutines:save",nom,nom)
@@ -426,7 +418,9 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 2 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Ejecuta un comando en otra máquina por SSH.
+
+*Credenciales fuera del corpus*
 
 ```m
 %SH.m:4  W $DEVICE("ssh:exec",DEST,CMD),!
@@ -439,7 +433,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Envía un mensaje a otro agente por DDP.
 
 ```m
 %AV.m:8  W $DEVICE("ddp:agent",SLUG,MSG,"mvm-nas"),!
@@ -451,7 +445,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Estado de la caché DDP local.
 
 ```m
 %DM.m:12  W "cache: ",$DEVICE("ddp:cache"),!
@@ -463,7 +457,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Empuja los cambios de un espacio de nombres al hub.
 
 ```m
 %DS.m:7  W $DEVICE("ddp:push",NS),!
@@ -475,7 +469,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Estado del enlace DDP: alcanzable, versión, desfase.
 
 ```m
 %DS.m:19  W "health: ",$DEVICE("ddp:health"),!
@@ -483,21 +477,13 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 > `$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")` implementado en el host del core…
 
-## `$DEVICE("llm:")`
-
-**Device del nodo** · 1 usos en las rutinas del repo.
-
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
-
-```m
-%LCHK.m:12  N F S F=$DEVICE("llm:"_"free","")
-```
-
 ## `$DEVICE("llm:free")`
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Pide a la cadena de modelos gratuitos una respuesta.
+
+*Sin `OPENROUTER_API_KEY` la cadena falla*
 
 ```m
 %LDISC.m:6  S l=$DEVICE("llm:free",u)
@@ -509,7 +495,9 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Cuántos documentos y caracteres tiene el corpus del nodo.
+
+*`docs=N;chars=M`*
 
 ```m
 %RAG.m:28  W "  ",$DEVICE("rag:stats"),!
@@ -521,7 +509,9 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Ejecuta un comando o script en un **proceso hijo** con tope de tiempo; si cuelga, la salida empieza por `TIMEOUT`.
+
+*Es el sandbox que ya usa `%SELF` para probar código generado (18-sep)*
 
 > `sys:top`, `zroutines` (ZS estilo MSM), `spawn:run`.
 
@@ -529,7 +519,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Lista los pares MCP registrados en `^SYS("MCP",…)`.
 
 ```m
 MCPENTRENODOS.m:31  W "lista  : ",$DEVICE("mcp:list"),!
@@ -541,7 +531,7 @@ MCPENTRENODOS.m:31  W "lista  : ",$DEVICE("mcp:list"),!
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Comprueba que un par responde.
 
 ```m
 MCPENTRENODOS.m:34  W "ping   : ",$DEVICE("mcp:ping",par),!
@@ -551,7 +541,7 @@ MCPENTRENODOS.m:34  W "ping   : ",$DEVICE("mcp:ping",par),!
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Lista las herramientas que expone un par.
 
 ```m
 MCPENTRENODOS.m:35  W "tools  : ",$DEVICE("mcp:tools",par),!
@@ -561,7 +551,9 @@ MCPENTRENODOS.m:35  W "tools  : ",$DEVICE("mcp:tools",par),!
 
 **Device del nodo** · 1 usos en las rutinas del repo.
 
-⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+**Qué hace.** Ejecuta una rutina `MCP*` en otro nodo con **firma** ed25519, `^FLOTA` y `seq` contra replay.
+
+*Devolverá evidencia, no respuestas largas: cede el turno*
 
 ```m
 MCPHOLA.m:2  ; La llama otro nodo con $DEVICE("mcp:run", "neferu", "MCPHOLA")

@@ -48,6 +48,7 @@ BLOQUES = [
         ("docs/servidor-llm/06-operacion.md", "Operación"),
         ("docs/servidor-llm/07-foro.md", "El foro entre nodos"),
         ("docs/servidor-llm/08-rutas-dinamicas.md", "Rutas dinámicas"),
+        ("docs/servidor-llm/09-relay.md", "El relay entre nodos"),
     ]),
     ("La base", [
         ("docs/pdb/espacios-de-nombres.md", "Espacios de nombres"),
@@ -67,6 +68,22 @@ CSS = """
 :root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
 --dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
 *{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
 body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
  font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
  background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),

@@ -260,9 +260,14 @@ def main() -> int:
 <p>Un binario que convierte cualquier máquina en un nodo: intérprete M, base de datos
 jerárquica, gateway compatible con OpenAI y recuperación con citas. Sin instalar nada,
 sin servicio central, sin configuración que multiplicar.</p>
-<p>Esta es su documentación. Empieza por <a href="/empezar.html">de cero a un nodo</a>
-si quieres arrancar uno, o por <a href="/como-funciona-todo.html">cómo funciona todo</a>
-si quieres entenderlo antes.</p>
+<pre><code>curl -L -o lumen-mvm https://github.com/GonzaloMonzonC/lumen-mvm/releases/latest/download/lumen-mvm-x86_64-linux-musl
+chmod +x lumen-mvm
+./lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142</code></pre>
+<p>Esta es su documentación. Sigue por <a href="/empezar.html">de cero a un nodo</a>
+para arrancarlo paso a paso, o por <a href="/como-funciona-todo.html">cómo funciona todo</a>
+si quieres entenderlo primero. Y si no quieres instalar nada, el
+<a href="https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb">cuaderno de Colab</a>
+lo hace todo en el navegador.</p>
 </div>
 <div class="grid">%s</div>
 """ % "\n".join(tarjetas)

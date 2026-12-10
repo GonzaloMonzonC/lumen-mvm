@@ -22,9 +22,9 @@ global ajena antes de tocarla, y no inventar una nueva cuando ya hay una.
 |---|---:|---:|---|
 | `^LCOG` | 564 | 20 | `^LCOG(<espacio>,<clave>,<n>,<clave>)` |
 | `^LEVAL` | 171 | 11 | `^LEVAL(<espacio>,<expr>,<clave>)` |
-| `^SELF` | 120 | 5 | `^SELF(<clave>)` |
+| `^SELF` | 126 | 5 | `^SELF(<clave>)` |
+| `^CONFIG` | 108 | 26 | `^CONFIG(<clave>)` |
 | `^TMP` | 106 | 3 | `^TMP(<espacio>,<clave>)` |
-| `^CONFIG` | 94 | 25 | `^CONFIG(<clave>)` |
 | `^ARBX` | 58 | 2 | `^ARBX(<clave>)` |
 | `^PERSONALITY` | 50 | 8 | `^PERSONALITY(<expr>,<clave>)` |
 | `^SYSINFO` | 47 | 12 | `^SYSINFO(<clave>)` |
@@ -35,21 +35,21 @@ global ajena antes de tocarla, y no inventar una nueva cuando ya hay una.
 | `^ROUTER` | 35 | 7 | `^ROUTER(<espacio>,<clave>,<clave>)` |
 | `^EBVEC` | 34 | 1 | `^EBVEC(<espacio>,<clave>)` |
 | `^%F5` | 33 | 1 | `^%F5(<espacio>,<clave>,<clave>)` |
-| `^TST` | 30 | 7 | `^TST(<n>)` |
+| `^TST` | 32 | 7 | `^TST(<n>)` |
 | `^RAG` | 28 | 6 | `^RAG(<espacio>,<CONST>,<clave>)` |
 | `^WEB` | 27 | 3 | `^WEB(<espacio>,<clave>)` |
 | `^OIDO` | 25 | 1 | `^OIDO(<espacio>,<CONST>,<CONST>)` |
 | `^%F4` | 23 | 2 | `^%F4(<espacio>,<clave>,<clave>)` |
 | `^%AG` | 21 | 6 | `^%AG(<clave>)` |
+| `^SYS` | 21 | 7 | `^SYS(<clave>)` |
 | `^%SS` | 21 | 3 | `^%SS(<clave>)` |
 | `^ZZ` | 21 | 1 | `^ZZ(<clave>)` |
 | `^AGENTES` | 20 | 6 | `^AGENTES(<espacio>,<expr>)` |
 | `^SESSION` | 20 | 3 | `^SESSION(<expr>,<expr>,<expr>)` |
+| `^FLOTA` | 19 | 6 | `^FLOTA(<CONST>,<clave>)` |
 | `^LAPL` | 19 | 1 | `^LAPL(<clave>)` |
 | `^NTX` | 19 | 1 | `^NTX(<clave>)` |
-| `^USUARIO` | 18 | 2 | `^USUARIO(<clave>)` |
-| `^MCPDEMO` | 17 | 4 | `^MCPDEMO(<espacio>,<clave>)` |
-| `^ZZT` | 16 | 1 | `^ZZT(<n>)` |
+| `^PEER` | 18 | 1 | `^PEER(<clave>)` |
 
 ## Notas medidas que valen para cualquier global
 

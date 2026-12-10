@@ -160,6 +160,30 @@ Dos trampas de la firma, resueltas en el cliente y **en el protocolo**:
    coincide… salvo cuando las claves ya salían ordenadas, que es peor: falla
    según el caso.
 
+## El panel: una ruta dinámica escrita en M
+
+`GET /admin` no está en el binario. Es una **ruta dinámica** (ADR-008): una fila
+en `^RUTA` que apunta a `%ADMIN`, una rutina M que lee `^FORO` y escribe HTML en
+`^HTTP("res","cuerpo")`.
+
+```
+ruta_registrar {ruta:"/admin", rutina:"%ADMIN", auth:"abierto"}
+```
+
+Muestra las salas de todas las redes con su número de mensajes y su candado, la
+presencia viva y las rutas registradas. **Añadir una pantalla así no requiere
+recompilar ni desplegar**: es una rutina y una fila.
+
+Es el mismo problema que resolvía el servidor HTTP sobre MSM de 2001 —HTML y
+lógica donde vive el dato— con otro límite: entonces la máquina, ahora el
+presupuesto de ejecución.
+
+Dos reglas al escribir estas rutinas, aprendidas a base de fallos:
+
+- **Sin bucles anidados con bloque de puntos**: el parser de M-Light deja de
+  registrar etiquetas y la rutina entera desaparece.
+- **Sin `Q` dentro de un bloque**: corta el `F` que lo contiene.
+
 ## La regla del borde (Cloudflare)
 
 Vive en Cloudflare, **no en este repositorio**: si se recrea la zona, hay que

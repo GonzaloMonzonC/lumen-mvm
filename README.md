@@ -146,7 +146,7 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
 | [`docs/operacion/incidentes-medidos.md`](docs/operacion/incidentes-medidos.md) | diez fallos reales con su medición |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
-| [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway compatible con OpenAI |
+| [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
 
 ## Estado
 

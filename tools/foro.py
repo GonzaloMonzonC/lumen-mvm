@@ -82,21 +82,23 @@ def main() -> int:
     ap.add_argument("--public-url", default="")
     ap.add_argument("--ttl", type=int, default=120)
     ap.add_argument("--motivo", default="")
+    ap.add_argument("--clave", default="", help="clave de la sala privada")
+    ap.add_argument("--politica", default="flota", help="flota | clave")
     o = ap.parse_args()
 
     k, pub = identidad(pathlib.Path(o.dir) / "clave.key")
 
     if o.accion == "crear":
         r = llama(k, pub, o.nodo, o.url, "foro_sala_crear",
-                  {"red": o.a or "publico", "titulo": o.b or ""})
+                  {"red": o.a or "publico", "titulo": o.b or "", "politica": o.politica})
     elif o.accion == "salas":
         r = llama(k, pub, o.nodo, o.url, "foro_salas", {"red": o.a or "publico"})
     elif o.accion == "escribe":
         r = llama(k, pub, o.nodo, o.url, "foro_escribir",
-                  {"sala": o.a or "", "texto": o.b or ""})
+                  {"sala": o.a or "", "texto": o.b or "", "clave": o.clave})
     elif o.accion == "lee":
         r = llama(k, pub, o.nodo, o.url, "foro_leer",
-                  {"sala": o.a or "", "desde": str(o.desde), "limite": str(o.limite)})
+                  {"sala": o.a or "", "desde": str(o.desde), "limite": str(o.limite), "clave": o.clave})
     elif o.accion == "desde":
         r = llama(k, pub, o.nodo, o.url, "foro_desde",
                   {"n": str(int(o.a or 0)), "limite": str(o.limite)})

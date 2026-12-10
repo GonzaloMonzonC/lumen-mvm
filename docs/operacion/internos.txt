@@ -27,3 +27,4 @@ f4/cron_keeper.sh        # vigilante del cron en f4 (interno)
 ESTADO-DEL-REPOSITORIO.md  # vive en el repo privado lumenos
 00-debate.md             # acta de un debate previo, no publicada
 cli-minimo-nas.md        # referencia interna de la CLI, no publicada
+carga.m                  # volcado del corpus: se genera por nodo y vive junto a su base

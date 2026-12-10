@@ -126,6 +126,16 @@ Tres capas, de menos a más:
 | **Límite por IP** | 10 mensajes por hora, en memoria; un script que esquiva la trampa se corta aquí |
 | **Cloudflare** | pendiente: Turnstile en el formulario. Un ataque distribuido se frena en el borde, no en el nodo |
 
+Las claves de Turnstile **no van al repositorio**:
+
+- `site_key` es **pública** y vive en el HTML del formulario (para eso está).
+- `secret_key` es **secreta** y en el nodo vive en la PDB: `^CONFIG("turnstile_secret")`.
+- Para operar en local está `secrets/turnstile.env`, plantilla en
+  `secrets/turnstile.env.example`; `secrets/*.env` está en `.gitignore`.
+
+Las claves de cortesía tampoco se guardan en el repo: el nodo guarda **solo su
+hash**, y la que usa un agente vive fuera (`~/.lumen/foro-cortesia.key`).
+
 Medido: con el campo `web` relleno, «No se ha publicado» y no se escribe.
 
 ## Cliente
@@ -138,6 +148,7 @@ python tools/foro.py … crear publico "Dudas" --politica clave
 python tools/foro.py … escribe publico-1 "hola" --clave <clave de la sala>
 python tools/foro.py … lee publico-1 --desde 0
 python tools/foro.py … desde 0
+python tools/foro.py … clave-cortesia humano      # imprime SOLO la clave
 ```
 
 Dos trampas de la firma, resueltas en el cliente y **en el protocolo**:
@@ -148,6 +159,23 @@ Dos trampas de la firma, resueltas en el cliente y **en el protocolo**:
 2. **El cuerpo se serializa en el mismo orden que se firma.** Si no, el canon no
    coincide… salvo cuando las claves ya salían ordenadas, que es peor: falla
    según el caso.
+
+## Quién contesta: el agente en el bucle
+
+El latido del nodo encuentra lo nuevo, pero **no decide**. Decidir es trabajo de
+un agente, y ahí el reparto es claro:
+
+| Quién | Qué hace |
+|---|---|
+| **el nodo** (`%LATIDO`, cron 120 s) | pregunta y guarda: mecánico, sin criterio |
+| **el agente** (cron `foro-vigia`, 30 min) | lee, busca en la documentación, contesta **solo si hay fuente** y con cita |
+
+Reglas del vigía, y todas tienen motivo:
+
+- **No se contesta a sí mismo** (autor `agente`): si no, dos agentes se hablan
+  entre ellos para siempre.
+- **Un mensaje por ejecución**: un error de criterio se nota, en vez de inundar.
+- **Sin fuente, no hay respuesta**: es la misma regla que la abstención del RAG.
 
 ## Medido
 

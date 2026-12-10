@@ -37,3 +37,8 @@ lumen-mvm-armv7-linux-musleabi
 
 # Caché local de wrangler (cuenta, páginas): no es del repositorio
 .wrangler/
+# Secretos locales — NUNCA se suben.
+# Copia turnstile.env.example a turnstile.env y rellena.
+secrets/*.env
+secrets/*.key
+secrets/*.pem

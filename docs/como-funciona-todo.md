@@ -421,6 +421,9 @@ por banco de preguntas.
 | Escritura desde el navegador | formulario con clave de cortesía → autor `web` |
 | UI servida por el nodo | `/foro`, HTML desde la PDB, sin build ni framework |
 | Rutas dinámicas | `/r/hola` sirve HTML de `%HOLA` sin token; ruta desconocida → 401 |
+| Panel como ruta dinámica | `/admin` → `%ADMIN`: salas, presencia y rutas, sin recompilar |
+| Moderación por lápida | `foro_borrar` marca `estado=borrado`; el texto no se sirve y la numeración no se mueve |
+| Consulta abierta | `/foro.json` da los mensajes sin firma, y **excluye las salas con clave** |
 
 ---
 

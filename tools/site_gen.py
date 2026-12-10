@@ -45,6 +45,8 @@ BLOQUES = [
         ("docs/servidor-llm/04-memoria-rag.md", "Memoria y corpus"),
         ("docs/servidor-llm/05-flota-mcp.md", "Flota y MCP"),
         ("docs/servidor-llm/06-operacion.md", "Operación"),
+        ("docs/servidor-llm/07-foro.md", "El foro entre nodos"),
+        ("docs/servidor-llm/08-rutas-dinamicas.md", "Rutas dinámicas"),
     ]),
     ("La base", [
         ("docs/pdb/espacios-de-nombres.md", "Espacios de nombres"),

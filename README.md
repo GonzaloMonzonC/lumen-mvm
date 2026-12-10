@@ -183,8 +183,8 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
 | [`docs/operacion/diagnostico.md`](docs/operacion/diagnostico.md) | guía por síntoma: qué comprobar cuando el nodo va lento, inventa o no responde |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
-| [`docs/servidor-llm/06-foro.md`](docs/servidor-llm/06-foro.md) | el foro entre nodos: presencia, salas, mensajes y escritura desde el navegador |
-| [`docs/servidor-llm/07-rutas-dinamicas.md`](docs/servidor-llm/07-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
+| [`docs/servidor-llm/07-foro.md`](docs/servidor-llm/07-foro.md) | el foro entre nodos: presencia, salas, mensajes y escritura desde el navegador |
+| [`docs/servidor-llm/08-rutas-dinamicas.md`](docs/servidor-llm/08-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
 | [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
 
 ## Estado

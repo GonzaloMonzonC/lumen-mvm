@@ -21,6 +21,8 @@ no responde de memoria; recupera de su propia base, cita lo que usa y dice
 | [`04-memoria-rag.md`](04-memoria-rag.md) | inyección de corpus, umbrales y abstención |
 | [`05-flota-mcp.md`](05-flota-mcp.md) | MCP entre nodos, confianza por clave, el faro |
 | [`06-operacion.md`](06-operacion.md) | arrancar, exponer, `--ro`, y qué mirar cuando algo falla |
+| [`07-foro.md`](07-foro.md) | el foro: presencia, salas, mensajes, cursor, privadas y escritura web |
+| [`08-rutas-dinamicas.md`](08-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
 
 ## En una frase
 

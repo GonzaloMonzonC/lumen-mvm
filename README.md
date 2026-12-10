@@ -187,6 +187,12 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/parser-mlight-fallos.md`](docs/parser-mlight-fallos.md) | cuando el parser se come una rutina entera: síntoma, bisection y arreglo |
 | [`docs/servidor-llm/08-rutas-dinamicas.md`](docs/servidor-llm/08-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
 | [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
+| [`docs/lumen-mvm-y-lumen-protocol.md`](docs/lumen-mvm-y-lumen-protocol.md) | qué es producto y qué es protocolo: la frontera entre los dos repositorios |
+| [`docs/manual/semantica.md`](docs/manual/semantica.md) | la semántica de las intrínsecas, curada a mano (lo único que no se genera) |
+| [`docs/cron-interno.md`](docs/cron-interno.md) | el cron del propio binario: los jobs del nodo sin planificador externo |
+| [`docs/pdb/pasar-la-db-por-puntero.md`](docs/pdb/pasar-la-db-por-puntero.md) | pasar la base por puntero al sandbox: el `database is locked` y su porqué |
+| [`docs/caso-nas-ds216se.md`](docs/caso-nas-ds216se.md) | caso de estudio: un nodo en una NAS de 2015, medido (127 s → 2,7 s) |
+| [`docs/arbol-conocimiento.md`](docs/arbol-conocimiento.md) | el árbol de conocimiento desde internet, explicado en términos llanos |
 
 ## Estado
 

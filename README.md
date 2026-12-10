@@ -22,6 +22,19 @@ curl -s http://127.0.0.1:8142/health
 
 Para ARMv7 (NAS, Raspberry): `.../lumen-mvm-armv7-linux-musleabi`.
 
+> **Si compilas para ARM tú mismo, cuidado con el artefacto viejo.** Con un
+> directorio `target` compartido entre compilaciones, cargo puede dar la
+> compilación por buena y devolver el binario anterior: el despliegue «va bien»
+> y el nodo sigue con el código de antes. Compruébalo en el propio binario antes
+> de copiarlo:
+>
+> ```bash
+> grep -c foro_borrar lumen-mvm    # 0 = no lleva el cambio
+> ```
+>
+> Si sale 0, fuerza el rebuild borrando las huellas de la crate:
+> `rm -rf target/<target>/release/.fingerprint/lumen-mvm-*`.
+
 > **Sin instalar nada:** el [cuaderno de Colab](https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb)
 > recorre todo esto en el navegador — un nodo, conocimiento, citas y dos nodos
 > hablando — en cinco minutos y sin ninguna clave de API.

@@ -1,215 +1,169 @@
-# LUMEN MVM — un nodo cognitivo que cabe en 1,3 MB de RAM
+# LUMEN
 
-Un motor **M-Light** (MUMPS moderno) en Rust con PDB propia, servidor LLM
-OpenAI-compatible y servidor MCP, que corre **sin Python** en hardware viejo.
+**Un nodo cognitivo en un binario.** Base de datos, intérprete M, recuperación
+de conocimiento y servidor compatible con OpenAI, en una sola pieza que se
+despliega en cualquier sitio: un contenedor, un dispositivo, una máquina vieja
+en un taller o el borde de una red.
 
-Medido en una **Synology DS216se** (ARMv7, 256 MB de RAM, kernel 3.2): pico de
-memoria real **1,3–5,1 MB** según el tamaño de la base.
-
+```bash
+lumen-mvm -p nodo.db -r routines/ --serve --bind 127.0.0.1:8142
+curl http://127.0.0.1:8142/v1/chat/completions -d '{"model":"lumen","messages":[...]}'
 ```
-$ lumen-mvm -p pdb.db -r rutinas --serve --port 8140 --bind 0.0.0.0
-[llmsrv] http://0.0.0.0:8140 · nodo «lumen» · free+ds · cap 4
-```
 
-Un nodo es **un binario** que sirve LLM, guarda memoria y habla MCP con otros
-nodos. Nada más. Sin contenedores, sin Python, sin orquestador.
+Un nodo es **una fila**: su base, sus rutinas, su clave. No hay servidor central
+que configurar ni esquema que migrar. Añadir un nodo es copiar un binario y un
+directorio; quitarlo es borrarlos.
 
 ---
 
-## Qué trae
+## Por qué así
 
-| | |
-|---|---|
-| **Motor M-Light** | MUMPS moderno en Rust: `$O`, `$D`, `$G`, arrays multidimensionales, `$H`, `$DEVICE` |
-| **PDB propia** | SQLite o LMDB. Reemplaza a la PDB histórica con 100× menos memoria |
-| **Gateway LLM** | `POST /v1/chat/completions` compatible con OpenAI. Cadena de modelos con caída automática |
-| **Servidor MCP** | `POST /mcp` — `node_info`, `pdb_get/set/data/order`, `llm_chat`, `mcp_check`, `mcp_run` |
-| **RAG local** | BM25 sobre `^RAG`. Cada nodo indexa **su** corpus; recupera y cita |
-| **Flota** | Descubrimiento LAN firmado (ed25519), confianza vía `^FLOTA`, ejecución remota con orden firmada |
-| **Consola** | `--chat` (conversación), `--cron` (tareas), REPL con historial y flechas |
+Dos restricciones, y todo lo demás sale de ellas:
 
-## Por qué existe
+**Que sea simple.** Cada pieza que no existe es una pieza que no falla, no se
+configura y no hay que actualizar. Por eso el motor de recuperación es BM25 y no
+una base vectorial: medido sobre el mismo banco, BM25 acertó 183 de 200 frente a
+165 de los embeddings — y no necesita ni un servicio extra ni un modelo que
+cargar. Por eso la persistencia es una PDB jerárquica y no un ORM. Por eso el
+protocolo entre nodos son cinco bytes de cabecera y no un *framework*.
 
-Los asistentes con memoria suelen pedir un servidor, una base vectorial y Python.
-Aquí el nodo **es** el asistente: guarda lo que sabe, lo recupera con RAG, y puede
-pedir ayuda a otro nodo de la misma red sin intermediarios.
+**Que escale.** No «escalar» como crecer en una máquina, sino como **multiplicar
+nodos sin multiplicar configuración**. Un nodo no sabe cuántos hay: pregunta,
+recibe capacidades firmadas y decide. Si mañana hay mil, la operación es la misma
+que con tres.
 
-El caso de estudio —[`docs/caso-nas-ds216se.md`](docs/caso-nas-ds216se.md)— cuenta
-el recorrido real: los dos bugs de plataforma encontrados (SIGILL por hard-float,
-vDSO de reloj roto en kernel 3.2), el TLS medido en ARMv7 soft-float, y las
-mediciones en destino.
+Eso es todo. Si una decisión no acerca a ninguna de las dos, no se toma.
 
-## Compilar
+## Cómo funciona
 
-Requiere Rust estable. Las dependencias del protocolo vienen por git, así que el
-primer `cargo build` clona `lumen-protocol` automáticamente:
-
-```bash
-git clone https://github.com/GonzaloMonzonC/lumen-mvm
-cd lumen-mvm
-cargo build --release
+```
+                    ┌─────────────────────────────────────────┐
+   HTTP /v1/...     │  gateway compatible con OpenAI          │
+   MCP   /mcp       │  claves, alias, presupuestos            │
+                    ├─────────────────────────────────────────┤
+                    │  núcleo cognitivo                       │
+                    │   · MVM: intérprete M (M-Light)         │
+                    │   · PDB: globales jerárquicos           │
+                    │   · RAG: recuperación BM25 con citas    │
+                    │   · devices: llm, http, mcp, ddp, spawn│
+                    ├─────────────────────────────────────────┤
+                    │  rutinas M  ·  corpus  ·  clave ed25519 │
+                    └─────────────────────────────────────────┘
 ```
 
-Para ARMv7 (el caso que se midió), con la imagen de cross-compile:
+- **MVM** ejecuta M: es el lenguaje del nodo, no un añadido. Las rutinas son
+  código inspeccionable y versionable, no cajas negras.
+- **PDB** guarda globales jerárquicos (`^RAG("doc",id,"texto")`), con la
+  semántica de MUMPS: `$O` para recorrer, `$D` para saber si existe, `$G` para
+  leer con valor por defecto.
+- **RAG** devuelve fragmentos **con su identificador** (`[routines/%ARB.m#1]`),
+  y el modelo tiene instrucción explícita de decir `NO_CONSTA` si el contexto no
+  responde. Un nodo que cita es un nodo que se puede auditar.
+- **Devices** son las capacidades: `llm:call`, `rag:query`, `mcp:call`,
+  `pdb:censo`, `spawn:run`, `ddp:pull`… Todo lo que el nodo sabe hacer pasa por
+  ahí, y por eso todo se puede medir y restringir en un solo sitio.
 
-```bash
-docker run --rm -v "$PWD:/src" -w /src \
-  messense/rust-musl-cross:armv7-musleabi \
-  cargo build --release --target armv7-unknown-linux-musleabi
+## Dónde corre
+
+El objetivo son **redes grandes y heterogéneas**: contenedores en un clúster,
+dispositivos en campo, nodos en el borde, máquinas que no controlas.
+
+El hierro viejo no es el destino: es el **banco de pruebas**. Una DS216se de
+2014 —ARMv7, 800 MHz, 256 MB— es la forma más barata de saber si algo cabe.
+Si un nodo entero funciona ahí, en un contenedor de 64 MB sobra sitio. Ese es el
+criterio: no «funciona en mi portátil», sino «funciona donde no debería».
+
+## La red
+
+Un nodo no necesita un directorio central: anuncia sus capacidades **firmadas**
+con su clave, y los demás verifican la firma con las claves que tienen en
+`^FLOTA`. La confianza no se configura con API keys: se establece entre nodos.
+
+```
+nodo A  ──capacidades firmadas──▶  nodo B
+        ◀── mcp:run firmado ──────        (rutinas MCP*, seq contra replay)
 ```
 
-> ARMv7 **soft-float** (`musleabi`, no `musleabihf`): el PJ4B de la DS216se no
-> ejecuta el codegen hard-float. Es el primer bug del caso de estudio.
+**Lo que falta, y no es poco:** hoy la flota se descubre en LAN. Saltar NAT
+—relay, hole punching, o un nodo semilla accesible— **no está resuelto**. Es el
+siguiente trabajo de red, y hasta que exista, «redes masivas» es una intención,
+no una capacidad.
 
-## Arrancar un nodo
+## Qué se puede hacer ya
 
-```bash
-# consola M
-./lumen-mvm -p pdb.db -r routines
-
-# servidor LLM + MCP · SOLO en local (sin token, no sale de loopback)
-./lumen-mvm -p pdb.db -r routines --serve --port 8140 --bind 127.0.0.1
-```
-
-Para que el nodo sirva a la red local hace falta **un token**: el binario **se niega
-a arrancar** en `0.0.0.0` sin autenticación (ADR-002 — un modo «dev» que acepta la
-red no es un modo dev, es una puerta abierta).
-
-```m
-S ^CONFIG("llm_tokens")="hermes:<token>"     ; usuario:token, coma para varios
-```
-
-```bash
-# ahora sí, alcanzable desde la LAN y autenticado
-./lumen-mvm -p pdb.db -r routines --serve --port 8140 --bind 0.0.0.0
-```
-
-La configuración del nodo vive en su propia PDB, no en ficheros:
-
-```m
-S ^CONFIG("nombre_nodo")="nodo-a"
-S ^CONFIG("llm_key_deepseek")="sk-..."
-S ^LLMFREE(1)="modelo-gratis-1"      ; cadena de modelos libres
-```
-
-| Clave | Para qué |
-|---|---|
-| `^CONFIG("nombre_nodo")` | identidad del nodo: `/health` **y** el anuncio de descubrimiento |
-| `^CONFIG("nodo_id")` | opcional, solo si quieres que el nombre de red difiera |
-| `^CONFIG("llm_tokens")` | tokens de acceso al gateway (`usuario:token`) |
-| `^CONFIG("llm_key_deepseek")` | clave DeepSeek (patrón `llm_key_<provider>`) |
-| `^CONFIG("tom_worker_url")` | fuente secundaria (Workers AI) |
-| `^CONFIG("rag_scope")` | alcance del corpus RAG (`*` = todo, `-` = desactivado) |
-
-El modo del nodo (`free-only`, `free+ds`, `free+ds+tom`) **se calcula del estado**:
-no es un literal que se pueda declarar y mentir.
-
-## Red de nodos
-
-Cada nodo anuncia por UDP (firmado) y se registra en `^NODOS`. La confianza se
-decide en `^FLOTA` — **nunca automáticamente**: un nodo que aparece en la red no
-entra en la flota hasta que alguien escribe su clave.
-
-```m
-S ^FLOTA("nodo-b","clave")="<clave_publica_hex>"
-```
-
-Con eso, un nodo puede pedir a otro que ejecute una rutina:
-
-```m
-S r=$DEVICE("mcp:run","nodo-b","MCPINFO")
-```
-
-La orden va firmada (ed25519), con ventana temporal de 300 s y `seq` anti-replay,
-y el receptor solo acepta rutinas con prefijo `MCP` de claves registradas.
-
-Detalle completo: [`docs/servidor-llm/10-flota-descubrimiento-mcp.md`](docs/servidor-llm/10-flota-descubrimiento-mcp.md).
-
-## Expertos: cuatro nodos que saben lo suyo
-
-Un nodo es una fila: corpus, clave y criterio. Cuatro ejemplos medidos, cada uno
-con su corpus **disjunto**, en [`examples/expertos/`](examples/expertos/):
+**Cuatro expertos, cada uno con su corpus disjunto** (`examples/expertos/`). Un
+nodo es una fila, y esto lo demuestra: el mismo binario, cuatro corpus, cuatro
+respuestas distintas.
 
 | Nodo | Sabe de | Corpus | Medido |
 |---|---|---|---|
-| **Maat** | el lenguaje M: rutinas, intérprete, dónde rompe | 89 rutinas `%*` + 14 tests + guía | dato@4 **28/30** |
-| **Seshat** | almacenamiento: LMDB, compactación, semillas | 15 ficheros · 400 trozos | dato@4 **29/30** · doc@4 100 % |
-| **Thot** | red: descubrimiento, MCP, claves, exponer un nodo | 15 ficheros · 602 trozos | dato@8 **87 %** |
-| **Sorus** | la PDB: espacios de nombres, estructura, patrones | 4 documentos · 81 trozos | — |
+| **Maat** | el lenguaje y las rutinas M | 1.760 docs | dato@4 **29/30** · identificadores **12/12** |
+| **Seshat** | almacenamiento y LMDB | 400 docs | doc@4 **100 %** |
+| **Thot** | red, claves y MCP | 1.396 docs | dato@8 **87 %** |
+| **Sorus** | la PDB: globales y estructura | 81 docs | acierto con cita en 3 de 4 |
 
-La regla que vale más que cualquier demo: **si el dato no está en el corpus, el
-nodo se calla y dice por qué** — cuántos trozos descartó y con qué puntuación:
+Y el criterio funciona en los dos sentidos: preguntado Maat por LMDB, **se
+abstiene** y explica que el fragmento recuperado no responde a la pregunta.
+
+**Código generado, con puertas.** Un nodo puede escribir sus propias rutinas
+(`%SELF`, `EVOLUCIONA`), y ese código no se instala por parecer bueno:
 
 ```
-RAG: sin resultados · n=0;bajo_umbral=27;max_bajo=0.33;umbral=0.50;docs=1760
+1. PROPUESTA    el nodo escribe la rutina
+2. AUDITORÍA    tools/audita_pdb.py la compara con el censo real del sistema
+3. EJECUCIÓN    tools/casos.py la corre en base limpia, con tope, contra un testigo externo
+4. PROMOCIÓN    solo si pasa
 ```
 
-Y los nodos colaboran con **ejecución remota firmada** (ed25519 + `^FLOTA` +
-`seq` contra replay): Thot pide a Seshat evidencia de su corpus y la cita.
+La primera propuesta real que generamos contaba espacios de nombres en vez de
+documentos: devolvía **1 donde hay 1.760**. Compilaba, ejecutaba en 3,6 ms y
+mentía. La auditoría detectó la forma (`^RAG(SET)` recorre un nivel donde solo
+hay `doc`) y la ejecución dio el número exacto. **Ninguna de las dos llama al
+modelo para decidir.**
 
-## Herramientas que no son de fiar sin medir
+## Herramientas
 
 | Herramienta | Qué hace |
 |---|---|
-| `tools/manual_mvm.py` | manual del MVM desde el fuente: usos contados, líneas literales, citas de los docs. Sin LLM |
-| `tools/espacios_pdb.py` | mapa de los 151 globales: usos, ficheros y forma de sus subíndices |
-| `tools/banco_ids.py` | 22 preguntas que nombran un símbolo (`%AG`, `$O`, `llm:call`) con su documento esperado |
-| `tools/casos.py` | ejecuta una rutina en PDB limpia, con tope de tiempo, y compara contra la verdad |
-| `tools/audita_pdb.py` | audita la **forma** del código propuesto contra el censo real (`pdb:censo`), sin ejecutarlo |
+| `tools/manual_mvm.py` | manual del MVM: 36 símbolos con usos medidos, ejemplos literales y citas → `docs/manual-mvm.md` |
+| `tools/espacios_pdb.py` | mapa de las 151 globales con la forma de sus subíndices → `docs/pdb/espacios-de-nombres.md` |
+| `tools/audita_pdb.py` | audita la **forma** de una rutina contra el censo, sin ejecutarla |
+| `tools/casos.py` | ejecuta una rutina en base limpia, con tope de tiempo, contra la verdad esperada |
+| `tools/audita_docs.py` | rutas huérfanas, enlaces roto y cifras sin fecha ni máquina |
+| `tools/banco_ids.py` | banco de identificadores: 12/12 y 9/10 |
 
-### Código generado: cuatro puertas antes de promoverlo
-
-`EVOLUCIONA` ya **propone** rutinas con el LLM del nodo y no las ejecuta. Para
-llegar a promoverlas hacen falta cuatro puertas, y tres ya están:
-
-1. **Propuesta** — el nodo escribe y declara qué globales toca.
-2. **Auditoría de forma** — `tools/audita_pdb.py` compara los `^GLOBAL(subs)` del
-   código con la estructura real del sistema. Caza lo que un LLM hace sin querer:
-   inventar un espacio de nombres, o recorrer el nivel equivocado. Determinista,
-   sin ejecutar nada.
-3. **Ejecución aislada** — `tools/casos.py`: PDB nueva (la única frontera real:
-   no hay *namespaces* que impidan un `K ^CONFIG`), tope de tiempo fuera del
-   intérprete, y comparación con casos escritos a mano.
-4. **Promoción y firma** — solo si pasa los casos y no degrada los bancos.
-
-Medido con la primera propuesta real:
-
-| Rutina | Auditoría de forma | Ejecución |
-|---|---|---|
-| la que generó Maat (`NODECNT_MALO`) | **aviso**: `^RAG(SET)` recorre el nivel 1 con una variable, pero ahí solo hay `doc` | devuelve **1**, esperado 3 → **falla** |
-| la correcta | sin hallazgos | 3 → **pasa** |
-| bucle infinito | — | **tiempo agotado (3 s)**, proceso matado |
-
-El testigo **nunca lo escribe quien propone el código**: si el mismo LLM declara
-la rutina y el resultado esperado, puede escribir algo que devuelve 1 y un testigo
-que espera 1.
+Los dos primeros **no se editan a mano**: se regeneran del código.
 
 ## Documentación
 
 | Documento | Qué cuenta |
 |---|---|
-| [`docs/manual-mvm.md`](docs/manual-mvm.md) | **manual del MVM**: cada intrínseca y cada device con sus usos medidos, ejemplos literales y citas. Generado del código |
-| [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | mapa de las 151 globales: usos, ficheros y forma de sus subíndices. Generado del código |
+| [`docs/manual-mvm.md`](docs/manual-mvm.md) | el lenguaje: qué hace cada símbolo y cómo se usa |
 | [`docs/como-funciona-todo.md`](docs/como-funciona-todo.md) | el sistema completo de punta a punta |
-| [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` que **ya existe**, y el testigo que le falta |
-| [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** hace |
-| [`docs/cron-interno.md`](docs/cron-interno.md) | el ciclo de trabajos dentro del nodo |
+| [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** |
+| [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | las 151 globales y su forma |
+| [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
+| [`docs/operacion/incidentes-medidos.md`](docs/operacion/incidentes-medidos.md) | diez fallos reales con su medición |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
-| [`docs/operacion/incidentes-medidos.md`](docs/operacion/incidentes-medidos.md) | diez fallos reales con su medición: la lista de comprobación cuando algo va lento |
-| [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway compatible con OpenAI: diseño, alias, claves, flota y MCP |
-| [`examples/expertos/`](examples/expertos/) | los cuatro expertos: corpus disjuntos, los tres actos y las puertas del código generado |
-
-Los dos primeros **no se editan a mano**: se regeneran con `tools/manual_mvm.py`
-y `tools/espacios_pdb.py`.
+| [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway compatible con OpenAI |
 
 ## Estado
 
-- Probado en producción sobre Synology DS216se (ARMv7) y x86-64.
-- Flota de 4 nodos certificada con 25 pruebas: independencia, identidad, RAG
-  propio, indexación y MCP entre pares.
-- El gateway **no** delega herramientas del cliente; expone su propio MCP.
+**Funciona hoy:** MVM con 102 rutinas del sistema, PDB sobre SQLite y LMDB,
+gateway compatible con OpenAI con claves y alias, RAG con citas y abstención,
+flota con capacidades firmadas en LAN, MCP entre nodos, `--ro` para leer sin
+poder escribir, y los cuatro expertos.
+
+**Lo que falta, dicho claro:**
+
+- **Salto de NAT** entre nodos. Hoy, LAN.
+- **Validación distribuida**: que un nodo audite la base de otro por MCP y
+  contraste resultados. `pdb:censo` ya lo permite; el circuito no está montado.
+- **Sincronización con los nodos en producción** (asus, neferu) con los últimos
+  arreglos de RAG y `pdb:censo`.
+- Medir el bucle de `%SELF`: cuántas propuestas pasan a la primera, cuántas tras
+  corrección, cuántas se quedan sin testigo.
 
 ## Licencia
 
-Doble licencia, a tu elección: **MIT** o **Apache-2.0**.
-Ver [`LICENSE`](LICENSE), [`LICENSE-MIT`](LICENSE-MIT) y [`LICENSE-APACHE`](LICENSE-APACHE).
+Doble MIT / Apache-2.0.

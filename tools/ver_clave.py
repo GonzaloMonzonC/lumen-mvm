@@ -33,6 +33,18 @@ def pub_desde_clave(ruta: pathlib.Path):
         serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
 
 
+def _valor(salida: str) -> str:
+    """Valor de un `-e` que imprime con W: la ultima linea que NO es log.
+
+    El nodo escribe en stdout el resultado, y tambien avisos de arranque
+    ('[4 rutina(s)...]', '· rutinas por defecto...', '[completed · 0.3 ms]').
+    Quedarse con la primera o con la ultima linea da falsos negativos.
+    """
+    candidatas = [l.strip() for l in salida.splitlines()
+                  if l.strip() and not l.strip().startswith(("[", "·", "!"))]
+    return candidatas[-1] if candidatas else ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", required=True, help="directorio del nodo (donde está clave.key)")
@@ -53,14 +65,14 @@ def main() -> int:
     db = str(d / a.db)
     nodo = a.nodo
     if not nodo:
-        r = subprocess.run([a.bin, "-p", db, "-e", 'W $G(^SYS("NODO")),!'],
+        r = subprocess.run([a.bin, "-p", db, "-e", 'W $G(^SYSINFO("nodo")),!'],
                            capture_output=True, text=True)
-        nodo = (r.stdout + r.stderr).strip().splitlines()[0].strip()
+        nodo = _valor(r.stdout + r.stderr)
     print("nodo              -> %s" % nodo)
 
     r = subprocess.run([a.bin, "-p", db, "-e", 'W $G(^FLOTA("%s","clave")),!' % nodo],
                        capture_output=True, text=True)
-    en_flota = (r.stdout + r.stderr).strip().splitlines()[0].strip()
+    en_flota = _valor(r.stdout + r.stderr)
     print("^FLOTA(clave)     -> %s" % (en_flota or "(vacío)"))
 
     if not en_flota.strip():

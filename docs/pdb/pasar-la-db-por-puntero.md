@@ -62,6 +62,9 @@ candidato necesita leer volúmenes grandes y escribir de verdad.
 ## Estado
 
 - ✅ `%SELF` ya **no genera ni instala** sin testigo externo (`sin_testigo`).
-- ⏳ Sandbox con base por puntero: **no implementado**. Choca con el bloqueo de
-  escritura descrito arriba; es el siguiente paso y toca Rust (`lmdb_store.rs`:
-  `EnvFlags` + apertura en solo lectura, y un importador de semilla).
+- ✅ **`--ro` implementado** en los dos backends. Medido: lee todo, las escrituras
+  se quedan en memoria y **no se persisten**; desaparece el bloqueo entre el padre
+  y el hijo, porque el hijo no escribe en el fichero.
+- ✅ `spawn:run` acepta un tercer argumento `"ro"` para lanzar el hijo en ese modo.
+- ⏳ Queda el importador de semilla (`--seed <pdb> --solo RAG,CONFIG`) para el caso
+  en que el hijo necesite mucho más que leer: hoy `--ro` cubre el caso normal.

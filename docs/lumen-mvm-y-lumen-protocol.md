@@ -20,8 +20,8 @@
 > propia al lado.
 
 **No son versiones de lo mismo: son el mismo motor con dos propósitos.** El
-protocolo define *cómo hablan* los agentes; este repo resuelve *cómo un ordenador
-viejo se convierte en un nodo sin instalar nada*.
+protocolo define *cómo hablan* los agentes; este repo resuelve *cómo cualquier máquina se
+convierte en un nodo sin instalar nada*.
 
 ---
 

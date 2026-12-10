@@ -84,10 +84,24 @@ nodo A  ──capacidades firmadas──▶  nodo B
         ◀── mcp:run firmado ──────        (rutinas MCP*, seq contra replay)
 ```
 
-**Lo que falta, y no es poco:** hoy la flota se descubre en LAN. Saltar NAT
-—relay, hole punching, o un nodo semilla accesible— **no está resuelto**. Es el
-siguiente trabajo de red, y hasta que exista, «redes masivas» es una intención,
-no una capacidad.
+**Fuera de la LAN.** Un nodo detrás de NAT no puede recibir conexiones, pero sí
+puede salir: declara su **URL pública** (un túnel de salida) y los demás lo
+registran verificando su clave. No se perfora el NAT — se evita el problema.
+Medido: un nodo en red móvil registró a otro por su URL pública en **830 ms**.
+
+```
+nodo A (4G) ──saliente──▶ extremo público ──HTTPS──▶ nodo B
+                                              ↑
+                                    /health dice clave_pub
+```
+
+Para no pegar URLs a mano hay un **faro**: un directorio donde los nodos se dan de
+alta y consultan quién está. No es una autoridad —cada nodo verifica al resto— y
+**no transporta datos**: si el faro cae, los nodos siguen hablándose.
+
+Lo que aún no existe es el **relay de datos** para el nodo que solo puede salir y
+nadie puede alcanzar por URL. Hoy ese caso se cubre con un túnel; el reenvío de
+frames a través del faro es trabajo pendiente, no una limitación del diseño.
 
 ## Qué se puede hacer ya
 
@@ -150,20 +164,31 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 
 ## Estado
 
-**Funciona hoy:** MVM con 102 rutinas del sistema, PDB sobre SQLite y LMDB,
-gateway compatible con OpenAI con claves y alias, RAG con citas y abstención,
-flota con capacidades firmadas en LAN, MCP entre nodos, `--ro` para leer sin
-poder escribir, y los cuatro expertos.
+**Funciona hoy:** MVM con el juego de rutinas del sistema, PDB sobre SQLite y
+LMDB, gateway compatible con OpenAI con claves y alias, RAG con citas y
+abstención, flota con capacidades firmadas, MCP entre nodos, lectura sin escritura
+(`--ro`), censo de base (`pdb:censo`), y los cuatro expertos.
+
+**Salir de la LAN está resuelto por la vía que evita el problema**: cada nodo
+declara su URL pública y los demás lo registran verificando su clave. Medido: un
+nodo en **red móvil** registró a otro por su URL pública en **830 ms**. Para
+descubrirse sin pegar URLs a mano hay un **faro**: directorio de nodos, fuera del
+camino de los datos.
 
 **Lo que falta, dicho claro:**
 
-- **Salto de NAT** entre nodos. Hoy, LAN.
+- **Relay de datos** para el nodo que no puede ser alcanzado por URL (solo sale y
+  nadie puede entrar). Hoy ese caso se cubre con un túnel de salida; el relay de
+  frames por el faro no está construido.
+- **Firma de flota en `mcp:call`**: `mcp:run` ya la exige; la llamada genérica aún
+  pide credencial. Es coherencia pendiente, no diseño.
 - **Validación distribuida**: que un nodo audite la base de otro por MCP y
-  contraste resultados. `pdb:censo` ya lo permite; el circuito no está montado.
-- **Sincronización con los nodos en producción** (asus, neferu) con los últimos
-  arreglos de RAG y `pdb:censo`.
+  contraste resultados. `pdb:censo` lo permite; el circuito completo no está
+  montado.
 - Medir el bucle de `%SELF`: cuántas propuestas pasan a la primera, cuántas tras
   corrección, cuántas se quedan sin testigo.
+
+## Licencia
 
 ## Licencia
 

@@ -37,9 +37,16 @@ digerirlos de punta a punta: texto bruto → conocimiento → huellas de signifi
 
 4. **Medir el significado.** Convierte cada texto en una huella de 384 números, con un
    modelo que corre dentro de la propia máquina — sin APIs ni coste.
-   → **17 huellas** que permiten después buscar por significado («¿qué tengo sobre
-   faros?») aunque no coincidan las palabras. Es la base del RAG: que los agentes
-   respondan con conocimiento propio.
+   → **17 huellas** que permiten buscar por significado («¿qué tengo sobre
+   faros?») aunque no coincidan las palabras.
+
+> **Dos formas de buscar, y no compiten.** El árbol usa **vectores** para navegar
+> por significado dentro de sí mismo. El corpus del nodo (`^RAG`) usa **BM25**:
+> medido sobre el mismo banco de preguntas, BM25 acertó 183 de 200 frente a 165 de
+> los vectores, y no necesita cargar un modelo ni precalcular la consulta. Los
+> vectores siguen teniendo sentido para explorar un tema; para responder con citas
+> sobre un corpus grande, gana BM25. Ver
+> [`servidor-llm/04-memoria-rag.md`](servidor-llm/04-memoria-rag.md).
 
 ## Batería de pruebas (18-sep): verde en toda la flota
 

@@ -36,6 +36,7 @@ BLOQUES = [
         ("docs/manual/semantica.md", "Semántica de los símbolos"),
         ("docs/guia-repl-y-limitaciones.md", "REPL y limitaciones"),
         ("docs/auto-mejora-self.md", "Auto-mejora (%SELF)"),
+        ("docs/parser-mlight-fallos.md", "Fallos del parser"),
     ]),
     ("El gateway", [
         ("docs/servidor-llm/README.md", "Introducción"),

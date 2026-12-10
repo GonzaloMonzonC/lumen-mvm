@@ -185,6 +185,8 @@ def main() -> int:
     ap.add_argument("--incluir", nargs="*", default=None,
                     help="subrutas a indexar (por defecto: todo el repo)")
     ap.add_argument("--excluir", nargs="*", default=[])
+    ap.add_argument("--repite-max", type=int, default=3,
+                    help="descarta un trozo si aparece en mas de N ficheros (def 3; 0 = no filtrar)")
     ap.add_argument("--perfiles", nargs="*", default=None,
                     help="que perfiles indexar: prosa web codigo datos (def: todos)")
     ap.add_argument("--solo", nargs="*", default=None,
@@ -237,8 +239,8 @@ def main() -> int:
                 continue
             ficheros.append((rel, texto, nombre_perfil, p))
 
-    lineas_m, contadores = [], {}
-    total_chars, n_trozos = 0, 0
+    piezas = []   # (rel, perfil, maximo, texto) — se filtran repetidos antes de escribir
+    contadores = {}
     index = []
     for rel, texto, nombre_perfil, p in ficheros:
         if nombre_perfil == "web":
@@ -251,17 +253,36 @@ def main() -> int:
             trozos = trocea_texto(texto, p)
         c = contadores.setdefault(nombre_perfil, {"ficheros": 0, "trozos": 0, "chars": 0})
         c["ficheros"] += 1
-        for n, t in enumerate(trozos, 1):
-            did = id_limpio("%s#%d" % (rel, n))
-            txt = limpia_m(t)[: p["maximo"]]
-            lineas_m.append('S ^RAG("doc","%s","texto")="%s"' % (did, txt))
-            lineas_m.append('S ^RAG("doc","%s","ruta")="%s"' % (did, limpia_m(rel)))
-            lineas_m.append('S ^RAG("doc","%s","fuente")="indexar_repo"' % did)
-            c["trozos"] += 1
-            c["chars"] += len(txt)
-            total_chars += len(txt)
-            n_trozos += 1
+        for t in trozos:
+            piezas.append((rel, nombre_perfil, p["maximo"], limpia_m(t)))
         index.append({"ruta": rel, "perfil": nombre_perfil, "trozos": len(trozos)})
+
+    # ── boilerplate: un texto que aparece en MUCHAS paginas no es conocimiento ──
+    # Menus, avisos de cookies, «articulos relacionados»... se repiten en cada
+    # pagina y ganan por frecuencia (medido: el menu del index de nutrinen salia
+    # primero para «que es NutriNen Baby»). Se descarta por repeticion, no a ojo.
+    boiler = {}
+    if a.repite_max > 0:
+        vistos = {}
+        for rel, _perfil, _mx, txt in piezas:
+            clave = re.sub(r"\s+", " ", txt.lower())[:200]
+            vistos[clave] = vistos.get(clave, 0) + 1
+        boiler = {k for k, veces in vistos.items() if veces > a.repite_max}
+
+    lineas_m, total_chars, n_trozos, descartados = [], 0, 0, 0
+    for rel, perfil, mx, txt in piezas:
+        clave = re.sub(r"\s+", " ", txt.lower())[:200]
+        if clave in boiler:
+            descartados += 1
+            continue
+        n_trozos += 1
+        did = id_limpio("%s#%d" % (rel, n_trozos))
+        lineas_m.append('S ^RAG("doc","%s","texto")="%s"' % (did, txt[:mx]))
+        lineas_m.append('S ^RAG("doc","%s","ruta")="%s"' % (did, limpia_m(rel)))
+        lineas_m.append('S ^RAG("doc","%s","fuente")="indexar_repo"' % did)
+        contadores[perfil]["trozos"] += 1
+        contadores[perfil]["chars"] += len(txt[:mx])
+        total_chars += len(txt[:mx])
 
     corpus = Path(a.corpus)
     corpus.parent.mkdir(parents=True, exist_ok=True)
@@ -278,6 +299,7 @@ def main() -> int:
         "trozos": n_trozos,
         "chars": total_chars,
         "saltados": saltados,
+        "descartados_por_repeticion": descartados,
         "huella": huella,
         "indice": index,
     }
@@ -288,6 +310,9 @@ def main() -> int:
         print("  %-7s %4d ficheros · %6d trozos · %8d chars" % (nombre, c["ficheros"], c["trozos"], c["chars"]))
     print("  total   %4d ficheros · %6d trozos · %8d chars · huella %s"
           % (len(ficheros), n_trozos, total_chars, huella))
+    if descartados:
+        print("  boilerplate descartado: %d trozos (repetidos en >%d ficheros)"
+              % (descartados, a.repite_max))
     if saltados:
         print("  saltados: %d (ver manifiesto)" % len(saltados))
     print("→ %s" % corpus)

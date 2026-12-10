@@ -9,11 +9,16 @@
 `--serve` escucha en el puerto que le digas. En la práctica:
 
 ```bash
-./mvm-nas -p pdb.db -r routines --serve --port 8140 --bind 0.0.0.0
+# solo local (lo normal mientras se prueba)
+./lumen-mvm -p pdb.db -r routines --serve --bind 127.0.0.1 --port 8140
+
+# a la LAN: exige token, o el binario NO arranca
+S ^CONFIG("llm_tokens")="usuario:token"
+./lumen-mvm -p pdb.db -r routines --serve --bind 0.0.0.0 --port 8140
 ```
 
 `--bind 0.0.0.0` abre el puerto a la red local; **no** lo publica en internet.
-Eso es lo que quieres en el 99 % de los casos.
+Y sin token no arranca: es una comprobación del binario, no una recomendación.
 
 | Puerto | Qué sirve | ¿A internet? |
 |---|---|---|
@@ -21,8 +26,9 @@ Eso es lo que quieres en el 99 % de los casos.
 | `:8140/mcp` | servidor MCP del nodo | **no** sin TLS y tokens |
 | `:8140/health` | estado | abierto a propósito: no dice nada sensible |
 
-`/health` devuelve `nodo`, `modo`, `rutas` y `rag_scope` — sirve para saber si el
-nodo está vivo, **nunca** para autenticar.
+`/health` devuelve `nodo`, `modo`, `rutas`, `rag_scope`, `clave_pub` y
+`public_url`. Sirve para saber si el nodo está vivo y para que otro nodo verifique
+su identidad; **nunca** para autenticar a un cliente.
 
 ---
 
@@ -34,6 +40,26 @@ nodo está vivo, **nunca** para autenticar.
    `^CONFIG("llm_tokens")` (formato `usuario:token`, coma-separado para varios).
 3. **Cuotas o límites**, si el nodo consume modelos de pago. Sin ellos, tu clave
    paga el tráfico de cualquiera que tenga un token.
+
+---
+
+## 2 bis. La forma de salir que no requiere abrir puertos
+
+Un nodo detrás de NAT no puede recibir conexiones, pero **sí puede salir**. Un
+túnel de salida le da una URL HTTPS estable y el registro entre nodos funciona
+igual, sin tocar el router:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8140
+# → https://algo.trycloudflare.com   (para probar; en producción, túnel con nombre)
+```
+
+Desde otro nodo: `%PEER` verifica la clave y registra la URL. Y si hay varios
+nodos, un **faro** hace de directorio (ver
+[`servidor-llm/05-flota-mcp.md`](servidor-llm/05-flota-mcp.md)).
+
+Ventaja sobre abrir el puerto: **no hay puerto abierto**, la conexión sale del
+nodo, y revocar el acceso es borrar el túnel.
 
 ---
 

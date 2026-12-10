@@ -6,33 +6,34 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## Índice
 
-**Cobertura: 36 de 36 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
+**Cobertura: 37 de 37 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
 
-- [`$G`](#g) — intrinseca, 819 usos
-- [`$L`](#l) — intrinseca, 246 usos
-- [`$E`](#e) — intrinseca, 227 usos
-- [`$F`](#f) — intrinseca, 225 usos
-- [`$P`](#p) — intrinseca, 192 usos
-- [`$C`](#c) — intrinseca, 183 usos
-- [`$O`](#o) — intrinseca, 96 usos
-- [`$TR`](#tr) — intrinseca, 66 usos
-- [`$H`](#h) — intrinseca, 57 usos
-- [`$D`](#d) — intrinseca, 40 usos
+- [`$G`](#g) — intrinseca, 852 usos
+- [`$L`](#l) — intrinseca, 254 usos
+- [`$E`](#e) — intrinseca, 240 usos
+- [`$F`](#f) — intrinseca, 232 usos
+- [`$P`](#p) — intrinseca, 219 usos
+- [`$C`](#c) — intrinseca, 203 usos
+- [`$O`](#o) — intrinseca, 99 usos
+- [`$TR`](#tr) — intrinseca, 74 usos
+- [`$H`](#h) — intrinseca, 61 usos
+- [`$D`](#d) — intrinseca, 41 usos
 - [`$S`](#s) — intrinseca, 38 usos
 - [`$A`](#a) — intrinseca, 7 usos
 - [`$DEVICE("llm:call")`](#devicellmcall) — device, 102 usos
 - [`$DEVICE("llm:probe")`](#devicellmprobe) — device, 15 usos
-- [`$DEVICE("mcp:call")`](#devicemcpcall) — device, 13 usos
-- [`$DEVICE("http:get")`](#devicehttpget) — device, 10 usos
+- [`$DEVICE("mcp:call")`](#devicemcpcall) — device, 15 usos
+- [`$DEVICE("http:get")`](#devicehttpget) — device, 14 usos
 - [`$DEVICE("llm:lat")`](#devicellmlat) — device, 8 usos
 - [`$DEVICE("llm:fork")`](#devicellmfork) — device, 6 usos
 - [`$DEVICE("llm:await")`](#devicellmawait) — device, 6 usos
-- [`$DEVICE("http:post")`](#devicehttppost) — device, 4 usos
+- [`$DEVICE("http:post")`](#devicehttppost) — device, 5 usos
 - [`$DEVICE("rag:query")`](#deviceragquery) — device, 3 usos
 - [`$DEVICE("sys:top")`](#devicesystop) — device, 3 usos
 - [`$DEVICE("ddp:pull")`](#deviceddppull) — device, 2 usos
 - [`$DEVICE("zroutines:save")`](#devicezroutinessave) — device, 2 usos
 - [`$DEVICE("ssh:exec")`](#devicesshexec) — device, 2 usos
+- [`$DEVICE("pdb:censo")`](#devicepdbcenso) — device, 1 usos
 - [`$DEVICE("ddp:agent")`](#deviceddpagent) — device, 1 usos
 - [`$DEVICE("ddp:cache")`](#deviceddpcache) — device, 1 usos
 - [`$DEVICE("ddp:push")`](#deviceddppush) — device, 1 usos
@@ -49,7 +50,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$G`
 
-**Intrinseca del nodo** · 819 usos en las rutinas del repo.
+**Intrinseca del nodo** · 852 usos en las rutinas del repo.
 
 **Qué hace.** Lee un global y devuelve un **valor por defecto** si no existe.
 
@@ -61,11 +62,11 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %AG.m:9  . S v=$G(^AGENTES("routing",k))
 ```
 
-> Los `SyntaxWarning: invalid escape sequence '\$'` al arrancar son **preexistentes** (docstrings con `\$O`, `\$G`, `\$D`) — inofensivos.
+> - **Refs DDP (montajes)**: `^CONFIG("mount",NS)=NS_remoto` → `$G/$O/$D` del ns se…
 
 ## `$L`
 
-**Intrinseca del nodo** · 246 usos en las rutinas del repo.
+**Intrinseca del nodo** · 254 usos en las rutinas del repo.
 
 **Qué hace.** **Longitud**: de una cadena, o número de elementos de una lista.
 
@@ -81,7 +82,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$E`
 
-**Intrinseca del nodo** · 227 usos en las rutinas del repo.
+**Intrinseca del nodo** · 240 usos en las rutinas del repo.
 
 **Qué hace.** **Extrae** una subcadena por posición: `$E(txt,1,9)`.
 
@@ -91,11 +92,9 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:44  .. I $E(r,1,9)="LLM_ERROR" S lr=-1
 ```
 
-> - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
-
 ## `$F`
 
-**Intrinseca del nodo** · 225 usos en las rutinas del repo.
+**Intrinseca del nodo** · 232 usos en las rutinas del repo.
 
 **Qué hace.** **Busca** una subcadena y devuelve su posición; `0` si no está.
 
@@ -107,11 +106,9 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:18  I $F(fase,"A")>0 S na=+$G(^ARBX("_n")) F i=1:1:na D
 ```
 
-> - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
-
 ## `$P`
 
-**Intrinseca del nodo** · 192 usos en las rutinas del repo.
+**Intrinseca del nodo** · 219 usos en las rutinas del repo.
 
 **Qué hace.** Devuelve un **trozo** entre separadores: `$P(h,",",2)`.
 
@@ -125,7 +122,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$C`
 
-**Intrinseca del nodo** · 183 usos en las rutinas del repo.
+**Intrinseca del nodo** · 203 usos en las rutinas del repo.
 
 **Qué hace.** **Carácter** a partir de su código.
 
@@ -135,11 +132,9 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %AG.m:40  S P3=$C(34)_"url"_$C(34)_":"_$C(34)
 ```
 
-> 2. ✅ **Funciones $**: `$A/$ASCII` y `$C/$CHAR` (paridad exacta con la…
-
 ## `$O`
 
-**Intrinseca del nodo** · 96 usos en las rutinas del repo.
+**Intrinseca del nodo** · 99 usos en las rutinas del repo.
 
 **Qué hace.** Devuelve el **siguiente subíndice** de un global (o el anterior con `-1`).
 
@@ -155,21 +150,19 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$TR`
 
-**Intrinseca del nodo** · 66 usos en las rutinas del repo.
+**Intrinseca del nodo** · 74 usos en las rutinas del repo.
 
 **Qué hace.** **Traduce** caracteres uno a uno (no subcadenas).
 
 ```m
 %B4SEED.m:25  ; rompe el parser (pitfall #12), y usar "{}" como marca NO vale: $TR sustituye
 %CONF.m:39  D T^%CONF("$TR(abc,b,-)",$TR("abc","b","-"),"a-c")
-%JEV.m:20  ; ⚠️⚠️ `$TR` NO PUEDE CONVERTIR 1 CARACTER EN 2. Escrito con $TR, `"`->`\"` y salto->`\n`
+%FARO.m:44  S TX=$TR(TX,$C(92),"")
 ```
-
-> - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
 
 ## `$H`
 
-**Intrinseca del nodo** · 57 usos en las rutinas del repo.
+**Intrinseca del nodo** · 61 usos en las rutinas del repo.
 
 **Qué hace.** **Fecha y hora** interna del sistema (horolog).
 
@@ -178,14 +171,12 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 ```m
 %F4.m:28  S ^PERSONALITY(P,"creado")=$H
 %F5.m:49  S ^PERSONALITY(P,"creado")=$H
-%HB.m:3  S ^TNODO("corazon","latido")=$H
+%FORO.m:37  K ^FORO("err") S ^FORO("latido")=$H W "latido enviado · ttl ",TTL,"s",!
 ```
-
-> - `%LDISC`: lista → altas nuevas (`^LEVAL("cand",id,"visto")=$P($H,",",1)`, estado `pendiente`) →…
 
 ## `$D`
 
-**Intrinseca del nodo** · 40 usos en las rutinas del repo.
+**Intrinseca del nodo** · 41 usos en las rutinas del repo.
 
 **Qué hace.** Dice si un nodo **existe**: `0` no existe, `1` existe sin descendientes, **`10` si tiene descendientes**.
 
@@ -211,8 +202,6 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %LJV.m:37  . S LSTA=LSTA_$S(LI>1:",",1:"")_LQT_"C"_LI_LQT_":{"_LQT_"tarea"_LQT_":"_LQT_LQ_LQT_","_LQT_"respuesta"_LQT_":"_LQT_LR_LQT_"}"
 ```
 
-> - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
-
 ## `$A`
 
 **Intrinseca del nodo** · 7 usos en las rutinas del repo.
@@ -224,8 +213,6 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %LAPL.m:112  . S b=$A($E(s,i,i))
 %ML.m:24  S j=0 F  S j=j+1 Q:j>12  Q:$A($E(v,1,1))>47
 ```
-
-> 2. ✅ **Funciones $**: `$A/$ASCII` y `$C/$CHAR` (paridad exacta con la…
 
 ## `$DEVICE("llm:call")`
 
@@ -241,7 +228,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %DIAG.m:8  S r=$DEVICE("llm:call",pr,"","deepseek","deepseek-flash")
 ```
 
-> SET r=$DEVICE("llm:call","hola","sys","local","m")
+> `ddp:push`/`%DS`, `http:get` (LAN + Jina), `llm:call` y escala (2.000 filas +…
 
 ## `$DEVICE("llm:probe")`
 
@@ -257,39 +244,37 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %LV3.m:38  S r=$DEVICE("llm:probe",mod,"¿Qué hora es? Usa la herramienta get_time.")
 ```
 
-> - B4 necesita detección de `tool_calls` en el MVM → device pequeño **`llm:probe`**…
-
 ## `$DEVICE("mcp:call")`
 
-**Device del nodo** · 13 usos en las rutinas del repo.
+**Device del nodo** · 15 usos en las rutinas del repo.
 
 **Qué hace.** Llama a una herramienta de otro nodo. **No firma**.
 
 *Para ejecución remota usar `mcp:run`*
 
 ```m
+%FORO.m:11  S RES=$DEVICE("mcp:call",FARO,TOOL,ARGS)
+%FORO.m:35  S RES=$DEVICE("mcp:call",FARO,"foro_presencia",CUERPO)
 COLAB1.m:12  S resp=$DEVICE("mcp:call","asus","llm_chat","{""prompt"":"""_preg_"""}")
-COLAB1.m:16  S resu=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_preg_"""}")
-COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_"""}")
 ```
 
-> - `mcp:call` **no firma**; `mcp:run` **sí** (ed25519 con `LUMEN_CLAVE`).
+> - La firma de flota en `mcp:call` está en implementación; hasta que esté, esa…
 
 ## `$DEVICE("http:get")`
 
-**Device del nodo** · 10 usos en las rutinas del repo.
+**Device del nodo** · 14 usos en las rutinas del repo.
 
 **Qué hace.** Petición HTTP GET con cabeceras; devuelve el cuerpo.
 
 *10 usos*
 
 ```m
-%ME.m:12  S r=$DEVICE("http:get",u,hdr)
-%ML.m:16  S r=$DEVICE("http:get",u,hdr)
-%NET.m:31  . S r=$DEVICE("http:get",u,hdr)
+%FARO.m:41  S HD=$DEVICE("http:get",FARO_"/flota",TOK)
+%FARO.m:62  S HD=$DEVICE("http:get",URL_"/health","")
+%LATIDO.m:9  S R=$DEVICE("http:get","https://neferu-llm.cadences.app/foro.json?desde="_C)
 ```
 
-> W $DEVICE("http:get","https://example.com")
+> `ddp:push`/`%DS`, `http:get` (LAN + Jina), `llm:call` y escala (2.000 filas +…
 
 ## `$DEVICE("llm:lat")`
 
@@ -321,7 +306,7 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 %LEVAL.m:99  . . S id3=$DEVICE("llm:fork","¿Qué imprime exactamente este código Python: print('hola'[::-1])? Responde solo el resultado.","",prov,mm)
 ```
 
-> - Lotes de **4 for
+> **`llm:fork` + `ll
 
 ## `$DEVICE("llm:await")`
 
@@ -337,23 +322,23 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 %LEVAL.m:104  . . S r3=$DEVICE("llm:await",id3)
 ```
 
-> llm:await -> texto (o vacío hasta que el host inyecte)
+> **`llm:fork` + `llm:await` — el LLM no bloquea.** El agente **lanza** la llamada y…
 
 ## `$DEVICE("http:post")`
 
-**Device del nodo** · 4 usos en las rutinas del repo.
+**Device del nodo** · 5 usos en las rutinas del repo.
 
 **Qué hace.** Petición HTTP POST con cuerpo JSON y cabeceras.
 
 *4 usos*
 
 ```m
+%FARO.m:29  S RES=$DEVICE("http:post",FARO_"/flota/registro",CUERPO,TOK)
 %JEV.m:42  S JR=$DEVICE("http:post",JU,JBD,JHD)
 %LAPL.m:178  S pr2=$DEVICE("http:post",ru,body,ph)
-%LJV.m:52  S LR=$DEVICE("http:post",LU,LBD,LHD)
 ```
 
-> `$DEVICE("http:post")` y reporta**, que es exactamente donde moría con `! unknown routine 0X0P+0PL`.
+> - Las cabeceras de `http:post`/`http:get` van en **JSON**, no como una cadena…
 
 ## `$DEVICE("rag:query")`
 
@@ -368,7 +353,7 @@ COLAB1.m:21  S fin=$DEVICE("mcp:call","neferu","llm_chat","{""prompt"":"""_sint_
 MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 ```
 
-> 2. Consulta `^RAG("doc",id,"texto")` con `rag:query` (TF-IDF) y hasta `k` documentos.
+> - **Core** (`host.rs`): `$DEVICE("rag:query","pregunta",[ns],[k])` — lee…
 
 ## `$DEVICE("sys:top")`
 
@@ -384,7 +369,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 %WD.m:7  S F=$DEVICE("sys:top")_";"
 ```
 
-> `sys:top`, `zroutines` (ZS estilo MSM), `spawn:run`.
+> - **`sys:top`** (core, `host.rs`): `$DEVICE("sys:top")` → `pid/uptime_s/rss_kb/hwm_kb/…
 
 ## `$DEVICE("ddp:pull")`
 
@@ -410,9 +395,11 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 *Es lo que permite llevarse el código*
 
 ```m
-%SELF.m:50  S z=$DEVICE("zroutines:save",nom,nom)
+%SELF.m:58  S z=$DEVICE("zroutines:save",nom,nom)
 %Z.m:19  W $DEVICE("zroutines:save",N,D),!
 ```
+
+> `X` del código copiado a un global, en el hijo, sin `zroutines:save`).
 
 ## `$DEVICE("ssh:exec")`
 
@@ -428,6 +415,20 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 ```
 
 > `$DEVICE("ssh:exec","user@host","comando",[timeout_s])` spawnea el cliente…
+
+## `$DEVICE("pdb:censo")`
+
+**Device del nodo** · 1 usos en las rutinas del repo.
+
+**Qué hace.** Censo de la base en solo agregados: espacios, claves, profundidad, bytes.
+
+*Los espacios de sistema no publican sus claves*
+
+```m
+%AUDITA.m:9  S C=$DEVICE("pdb:censo"),ND=0,DR=0,OK=0
+```
+
+> ./lumen-mvm -p nodo.db --ro -e 'W $DEVICE("pdb:censo"),!'…
 
 ## `$DEVICE("ddp:agent")`
 
@@ -489,8 +490,6 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 %LDISC.m:6  S l=$DEVICE("llm:free",u)
 ```
 
-> - Device nuevo **`$DEVICE("llm:free")`** (~30 líneas Rust; reutiliza minreq+serde del árbol):
-
 ## `$DEVICE("rag:stats")`
 
 **Device del nodo** · 1 usos en las rutinas del repo.
@@ -513,7 +512,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 *Es el sandbox que ya usa `%SELF` para probar código generado (18-sep)*
 
-> `sys:top`, `zroutines` (ZS estilo MSM), `spawn:run`.
+> 4. PRUEBA   en un PROCESO HIJO con tope de tiempo ($DEVICE("spawn:run"))
 
 ## `$DEVICE("mcp:list")`
 
@@ -524,8 +523,6 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 ```m
 MCPENTRENODOS.m:31  W "lista  : ",$DEVICE("mcp:list"),!
 ```
-
-> **No existe rama QUIC ni LUMEN.** El campo `^SYS("MCP",server,"type")` se lee y se reporta en `mcp:list`,…
 
 ## `$DEVICE("mcp:ping")`
 
@@ -558,6 +555,4 @@ MCPENTRENODOS.m:35  W "tools  : ",$DEVICE("mcp:tools",par),!
 ```m
 MCPHOLA.m:2  ; La llama otro nodo con $DEVICE("mcp:run", "neferu", "MCPHOLA")
 ```
-
-> - `mcp:call` **no firma**; `mcp:run` **sí** (ed25519 con `LUMEN_CLAVE`).
 

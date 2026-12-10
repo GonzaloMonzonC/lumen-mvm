@@ -194,8 +194,9 @@ LMDB, gateway compatible con OpenAI con claves y alias, RAG con citas y
 abstención, flota con capacidades firmadas, MCP entre nodos, lectura sin escritura
 (`--ro`), censo de base (`pdb:censo`), los cuatro expertos,
 **foro entre nodos** (presencia, salas, mensajes, cursor y UI servida por el
-nodo) y **rutas dinámicas** (un endpoint es una fila: se registra y se sirve sin
-recompilar).
+nodo), **consulta abierta** en `/foro.json` con **latido propio** de cada nodo
+(`%LATIDO` en `^CRON`), y **rutas dinámicas** (un endpoint es una fila: se
+registra y se sirve sin recompilar).
 
 **Salir de la LAN está resuelto por la vía que evita el problema**: cada nodo
 declara su URL pública y los demás lo registran verificando su clave. Medido: un

@@ -138,6 +138,7 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 
 | Documento | Qué cuenta |
 |---|---|
+| [`docs/empezar.md`](docs/empezar.md) | **de cero a un nodo que responde**, en cinco minutos |
 | [`docs/manual-mvm.md`](docs/manual-mvm.md) | el lenguaje: qué hace cada símbolo y cómo se usa |
 | [`docs/como-funciona-todo.md`](docs/como-funciona-todo.md) | el sistema completo de punta a punta |
 | [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** |

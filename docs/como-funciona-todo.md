@@ -7,9 +7,8 @@
 ---
 
 > **A quién va dirigido.** A alguien que programa, que entiende lo que es un LLM y
-> que sabe lo que es una API — pero que **no conoce este sistema**. Si eres de los
-> que ya saben lo que es un nodo LUMEN, la MVM o la puerta del círculo, este
-> documento no es para ti: mira `ESTADO-DEL-REPOSITORIO.md`.
+> que sabe lo que es una API — pero que **no conoce este sistema**. Si ya lo
+> conoces y solo quieres arrancar, ve a [`empezar.md`](empezar.md).
 >
 > Aquí no se supone nada. Y cuando algo es raro, se explica **por qué** es así.
 
@@ -375,22 +374,41 @@ siendo un nodo**: ejecuta M, guarda memoria, se sincroniza cuando vuelva la red.
 
 ---
 
-## 9. Qué se ha probado de verdad
+## 9. Estado: qué hace el sistema hoy
 
-**Lista corta, y solo lo que se ha visto en una pantalla:**
+Medido el 10-dic-2026 en x64 (Windows) y ARMv7 (DSM). Cada línea, con su cifra.
 
-| Cosa | Estado |
+**El motor**
+
+| Capacidad | Medición |
 |---|---|
-| Arrancar en un **eMachines de 2010** y en un **Acer i3** | ✅ visto |
-| Detectar **discos, red por cable, wifi** | ✅ visto |
-| **La puerta**: el eMachines respondió con el LLM de la NAS **sin llevar clave** | ✅ visto |
-| **84 rutinas** cargadas y funcionando | ✅ visto |
-| El nodo **creando agentes** (`^NA`, identidad por LLM) | ✅ visto |
-| **Voz prestada** a otra MVM (NAS → Poli) | ✅ visto |
-| Ratón en consola, historial, flechas | ⏳ pendiente de confirmar |
+| MVM con el juego de rutinas del sistema | 123 rutinas cargadas |
+| Recuperación BM25 con citas | 2.046 documentos, ~90-150 ms por consulta |
+| Abstención cuando no hay contexto | responde `NO_CONSTA` y no improvisa |
+| Censo de la base sin exponer contenido | `pdb:censo`, agregados en una llamada |
+| Lectura sin escritura | `--ro`: lee todo, no persiste nada |
 
-**Y lo que NO está probado se dice**: no hay más. **Un documento que no distingue lo
-probado de lo supuesto no sirve para decidir.**
+**El gateway**
+
+| Capacidad | Medición |
+|---|---|
+| Compatible OpenAI (`/v1/chat/completions`) | probado con cliente estándar |
+| Inyección de corpus en la respuesta | `prompt_tokens` 21 → 351 al activarla |
+| Claves, alias y presupuestos | 9 API keys activas en un nodo |
+| Se niega a publicar sin autenticación | rechaza `--bind 0.0.0.0` sin token |
+
+**La red**
+
+| Capacidad | Medición |
+|---|---|
+| Anuncio firmado en la LAN | UDP multicast, capacidades con firma ed25519 |
+| Dos nodos por URL pública, NAT por medio | asus en red móvil → neferu, 830 ms |
+| Registro de un par verificando su clave | 4 caminos (correcto y tres rechazos) |
+| Directorio de flota (faro) | alta y listado, deduplicado por nodo |
+
+**Cuatro nodos expertos** (`examples/expertos/`), mismo binario, corpus disjuntos:
+lenguaje M, almacenamiento, red/MCP y base de datos. Recuperación con cita medida
+por banco de preguntas.
 
 ---
 
@@ -400,27 +418,33 @@ probado de lo supuesto no sirve para decidir.**
 |---|---|
 | **Nodo** | la máquina convertida en agente; también el proceso que corre en ella |
 | **MVM** | la máquina virtual donde viven los agentes (hay varias en el ecosistema) |
-| **PDB** | la base de datos del nodo: jerárquica, en RAM, herencia de MUMPS |
+| **PDB** | la base de datos del nodo: globales jerárquicos, herencia de MUMPS |
 | **M-Light** | el intérprete de M moderno, en Rust |
-| **Device** | una capacidad nativa que el M invoca (`llm:call`, `http:get`…) |
-| **Rutina `%…`** | un programa en M del sistema (`%NA`, `%AG`, `%AV`…) |
+| **Device** | una capacidad nativa que el M invoca (`llm:call`, `rag:query`, `pdb:censo`…) |
+| **Rutina `%…`** | un programa en M del sistema (`%RAG`, `%PEER`, `%SELF`…) |
+| **Corpus** | los documentos que el nodo puede citar, con su `ruta#n` |
+| **Experto** | un nodo cuyo corpus es un dominio concreto; sabe de eso y de poco más |
+| **Censo** | resumen de la forma de una base (espacios, claves, profundidad) sin su contenido |
+| **Faro** | directorio de nodos: guarda quién está y en qué URL; nunca transporta datos |
 | **Puerta** | el nodo que guarda la clave del LLM y reparte tokens |
 | **Bridge** | API HTTP para **ejecutar M** en un nodo remoto, sin SSH |
-| **DDP** | el protocolo de sincronización entre nodos |
-| **Círculo** | el conjunto de nodos que comparten la puerta |
-| **RAG** | búsqueda por relevancia sobre un corpus local (TF-IDF aquí) |
-| **Canon** | las 16 personalidades literarias del ecosistema |
+| **DDP** | el protocolo de sincronización de globales entre nodos |
+| **Testigo** | el resultado esperado con el que se valida código generado |
+| **RAG** | búsqueda por relevancia sobre el corpus local (BM25) |
 
 ---
 
-## 11. Cómo empezar a leer el sistema
+## 11. Por dónde empezar a leer
 
 ```
-Si quieres ARRANCAR uno        →  ver "Grabar en el USB" del README
-Si quieres ENTENDER el motor   →  ESTADO-DEL-REPOSITORIO.md §4 y §4 bis
-Si quieres la RED y la puerta  →  PUERTA-CIRCULO.md
-Si quieres OPERAR remoto       →  docs/exponer-un-nodo.md
-Si quieres el DISEÑO completo  →  lumenos/ARQUITECTURA.md
+Quiero ARRANCAR un nodo          →  empezar.md
+Quiero ENTENDER el lenguaje      →  manual-mvm.md
+Quiero el SISTEMA completo       →  este documento, de arriba abajo
+Quiero saber qué NO hace         →  guia-repl-y-limitaciones.md
+Quiero la RED y el NAT           →  ../lumen-protocol/docs/adr/ADR-005-salto-de-nat.md
+Quiero OPERAR remoto             →  exponer-un-nodo.md
+Quiero un nodo experto           →  examples/expertos/
+Quiero el gateway                →  servidor-llm/
 ```
 
 ---

@@ -76,7 +76,11 @@ def main() -> None:
 
     ficheros = sorted(pathlib.Path(a.rutinas).glob("*.m"))
     if a.src:
-        ficheros += sorted(pathlib.Path(a.src).glob("*.rs"))
+        # Varias carpetas separadas por comas: el nodo tiene globals en el motor
+        # (lumen-protocol) y en el servidor (mvm-nas/src). Con una sola, el mapa
+        # salía incompleto — bajó de 151 a 148 sin que se notara.
+        for d in [x for x in a.src.split(",") if x.strip()]:
+            ficheros += sorted(pathlib.Path(d.strip()).glob("*.rs"))
     if not ficheros:
         raise SystemExit("sin fuentes")
 
@@ -125,12 +129,15 @@ def main() -> None:
         "- Configuración del nodo en `^CONFIG`, siempre con clave en minúsculas.",
         "- Los ids de documento llevan su origen: `routines/%ARB.m#3`.",
         "",
-        "## Globales más usadas",
+        "## Globales, de más a menos usada",
         "",
         "| Global | Usos | Ficheros | Patrón más frecuente |",
         "|---|---:|---:|---|",
     ]
-    for g, n in usos.most_common(30):
+    # TODAS, no las 30 más usadas: con el top 30 desaparecían las globales
+    # nuevas (^FORO tenía 31 usos y no salía), que son justo las que uno viene
+    # a buscar aquí.
+    for g, n in usos.most_common():
         pat = patrones[g].most_common(1)
         patron = ("^%s(%s)" % (g, pat[0][0])) if pat else "—"
         lineas.append("| `^%s` | %d | %d | `%s` |" % (g, n, len(donde[g]), patron[:80]))
@@ -142,7 +149,10 @@ def main() -> None:
                "- Las claves son **cadenas**: el orden es alfabético, no numérico.",
                "- Recorrer con `$ORDER` por nivel; recorrer TODO el árbol en cada tick",
                "  es lo que saturó la NAS (327 GB en 5 días).",
-               "- En 32 bits el mapa de LMDB topa en ~1400 MB.", ""]
+               "- En 32 bits el mapa de LMDB topa en ~1400 MB.",
+               "- Las globales que **solo** usa el servidor en Rust se nombran como",
+               "  texto (`get_str(host, \"RUTA\", …)`) y este mapa no las ve: el",
+               "  escáner busca `^GLOBAL` en rutinas y fuentes del motor.", ""]
 
     p = pathlib.Path(a.salida)
     p.parent.mkdir(parents=True, exist_ok=True)

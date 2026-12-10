@@ -80,3 +80,44 @@ independiente**.
 3. **Medir el bucle**: cuántas propuestas pasan a la primera, cuántas tras
    feedback, y cuántas se quedan sin testigo. Sin esas tres cifras, «auto-mejora»
    es una palabra.
+
+---
+
+## 5. Medido el 10-dic-2026: el bucle fallaba siempre, y no era el modelo
+
+La primera medición dio un resultado incómodo: **cinco intentos, cinco fallos**,
+generara lo que generara el modelo. El mensaje de error era del sandbox:
+
+```
+kill ns: database is locked
+```
+
+El hijo del sandbox hacía `K ^TST` —una **escritura**— sobre la misma base que el
+padre tenía abierta. En SQLite hay un solo escritor: el hijo no podía ni empezar.
+**El test no llegaba a ejecutarse**, así que el modelo recibía como error un fallo
+del arnés y no de su código.
+
+La solución ya estaba en el repositorio: `spawn:run` acepta `"ro"`. El hijo
+escribe **en memoria** y compara en memoria, que es todo lo que necesita.
+
+### Lo que se midió después
+
+| Objetivo | Resultado |
+|---|---|
+| cuadrados de 1 a 5 | **ok en la iteración 1** |
+| Fibonacci 1..6 | **ok en la iteración 1** |
+| primos 1..5 | **ok 1 de 2 veces** (no determinista entre ejecuciones) |
+| **sin testigo** | `sin_testigo` · **cero llamadas al modelo** · nada instalado |
+
+Y un segundo hallazgo, mirando el código generado: el modelo escribía `D AUX` sin
+`^%AUTO`, que M-Light no resuelve (las etiquetas locales no se resuelven dentro de
+una rutina). El feedback solo decía «los valores no cuadran», así que el modelo no
+podía corregirlo. Ahora el error **nombra el defecto**, y el enunciado lo prohíbe
+explícitamente.
+
+### Lo que esto dice del bucle
+
+El bucle funciona, pero **la calidad depende de que el diagnóstico sea específico**.
+Un «no cuadra» no es un testigo: es un suspenso sin corrector. Cada vez que el
+arnés no nombra el fallo, la iteración siguiente repite el mismo error con otra
+redacción.

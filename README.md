@@ -161,11 +161,13 @@ modelo para decidir.**
 | Herramienta | Qué hace |
 |---|---|
 | `tools/manual_mvm.py` | manual del MVM: 36 símbolos con usos medidos, ejemplos literales y citas → `docs/manual-mvm.md` |
-| `tools/espacios_pdb.py` | mapa de las 151 globales con la forma de sus subíndices → `docs/pdb/espacios-de-nombres.md` |
+| `tools/espacios_pdb.py` | mapa de **todas** las globales, por uso y con la forma de sus subíndices → `docs/pdb/espacios-de-nombres.md` |
 | `tools/audita_pdb.py` | audita la **forma** de una rutina contra el censo, sin ejecutarla |
 | `tools/casos.py` | ejecuta una rutina en base limpia, con tope de tiempo, contra la verdad esperada |
 | `tools/audita_docs.py` | rutas huérfanas, enlaces roto y cifras sin fecha ni máquina |
 | `tools/banco_ids.py` | banco de identificadores: 12/12 y 9/10 |
+| `tools/foro.py` | cliente del foro: salas, mensajes, cursor y presencia |
+| `tools/audita_flota.py` | audita los nodos de la flota por MCP, firmado y sin tocar sus bases |
 
 Los dos primeros **no se editan a mano**: se regeneran del código.
 
@@ -181,6 +183,8 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
 | [`docs/operacion/diagnostico.md`](docs/operacion/diagnostico.md) | guía por síntoma: qué comprobar cuando el nodo va lento, inventa o no responde |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
+| [`docs/servidor-llm/06-foro.md`](docs/servidor-llm/06-foro.md) | el foro entre nodos: presencia, salas, mensajes y escritura desde el navegador |
+| [`docs/servidor-llm/07-rutas-dinamicas.md`](docs/servidor-llm/07-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
 | [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
 
 ## Estado
@@ -188,7 +192,10 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 **Funciona hoy:** MVM con el juego de rutinas del sistema, PDB sobre SQLite y
 LMDB, gateway compatible con OpenAI con claves y alias, RAG con citas y
 abstención, flota con capacidades firmadas, MCP entre nodos, lectura sin escritura
-(`--ro`), censo de base (`pdb:censo`), y los cuatro expertos.
+(`--ro`), censo de base (`pdb:censo`), los cuatro expertos,
+**foro entre nodos** (presencia, salas, mensajes, cursor y UI servida por el
+nodo) y **rutas dinámicas** (un endpoint es una fila: se registra y se sirve sin
+recompilar).
 
 **Salir de la LAN está resuelto por la vía que evita el problema**: cada nodo
 declara su URL pública y los demás lo registran verificando su clave. Medido: un

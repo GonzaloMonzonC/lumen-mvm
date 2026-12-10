@@ -118,7 +118,7 @@ memoria** (cero escrituras SQLite) antes de cada comando:
 recursivo con límite) · `%GS` (dump como sentencias M, listo para replay en
 otra MVM). Validadas en destino — **batería v3, 27/27 verde**.
 
-Por el camino, 4 bugs del **core** (`lumen-m-light/vm.rs`) cazados con sondas:
+Por el camino, 4 bugs del **core** (`implementations/rust/lumen-m-light/src/vm.rs`, repo lumen-protocol) cazados con sondas:
 
 1. `D ^RUTINA(args)` no bindeaba argumentos al primer label (solo funcionaba
    `D LABEL^RUTINA(args)`) → ahora mapeo posicional contra el primer label.

@@ -81,6 +81,11 @@ def main() -> int:
                     continue
                 if t.startswith("$") or "<" in t or "…" in t:
                     continue
+                # Un fichero citado sin carpeta (`host.rs`) es el nombre de un
+                # módulo en prosa, no una ruta: no hay nada que resolver y
+                # marcarlo llenaba el informe de ruido. Ruta = lleva `/`.
+                if "/" not in t:
+                    continue
                 # `.m` o `.sh` sueltos son la extensión citada como tal, no una ruta.
                 if pathlib.PurePosixPath(t).name.startswith("."):
                     continue

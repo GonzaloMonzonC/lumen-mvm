@@ -405,10 +405,22 @@ Medido el 10-dic-2026 en x64 (Windows) y ARMv7 (DSM). Cada línea, con su cifra.
 | Dos nodos por URL pública, NAT por medio | asus en red móvil → neferu, 830 ms |
 | Registro de un par verificando su clave | 4 caminos (correcto y tres rechazos) |
 | Directorio de flota (faro) | alta y listado, deduplicado por nodo |
+| Llamada entre nodos sin credenciales repartidas | `mcp:call` firmado: el censo de otro nodo, sin token |
+| Foro entre nodos | presencia con TTL, salas, mensajes y cursor `desde N` |
+| Tres máquinas por Internet | L13, asus y neferu: escritura 2,0 s · lectura 0,65 s |
 
 **Cuatro nodos expertos** (`examples/expertos/`), mismo binario, corpus disjuntos:
 lenguaje M, almacenamiento, red/MCP y base de datos. Recuperación con cita medida
 por banco de preguntas.
+
+**El foro y la UI**
+
+| Capacidad | Medición |
+|---|---|
+| Salas públicas y privadas | con clave entra; sin clave o con clave falsa, no |
+| Escritura desde el navegador | formulario con clave de cortesía → autor `web` |
+| UI servida por el nodo | `/foro`, HTML desde la PDB, sin build ni framework |
+| Rutas dinámicas | `/r/hola` sirve HTML de `%HOLA` sin token; ruta desconocida → 401 |
 
 ---
 

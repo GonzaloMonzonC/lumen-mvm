@@ -49,7 +49,7 @@ nodo A (4G) ──saliente──▶ extremo público ──HTTPS──▶ nodo B
 Medido: un nodo en red móvil registró a otro por su URL pública en **830 ms**,
 verificando la clave. No se perfora NAT: se evita el problema.
 
-Ver `lumen-protocol/docs/adr/ADR-005-salto-de-nat.md` para las alternativas
+Ver `../lumen-protocol/docs/adr/ADR-005-salto-de-nat.md` para las alternativas
 descartadas y por qué.
 
 ## El faro: directorio, no autoridad

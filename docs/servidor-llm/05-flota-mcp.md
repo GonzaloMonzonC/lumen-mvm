@@ -59,9 +59,28 @@ quién está.
 
 ```m
 S ^CONFIG("faro_url")="https://faro.ejemplo"
+S ^CONFIG("public_url")="https://yo.ejemplo"          ; mi URL pública
+S ^CONFIG("faro_token")="{""Authorization"":""Bearer <tok>""}"   ; JSON, si el faro lo pide
+S ^CONFIG("http_allow")="faro.ejemplo"                 ; si el faro está en una IP privada
+
 D PUBLICAR^%FARO       ; alta con nombre, URL y clave
-D SINCRONIZA^%FARO     ; lee la lista
+D SINCRONIZA^%FARO     ; lee la lista, VERIFICA cada clave y registra
+D VER^%FARO            ; estado local
 ```
+
+`SINCRONIZA` no se fía de la lista: por cada nodo llama a su `/health`, compara la
+clave con `^FLOTA` y solo entonces lo registra. Medido (10-dic-2026): con dos
+entradas en el directorio, **una registrada y la otra rechazada** por clave.
+
+⚠️ **Dos detalles medidos que cuestan una tarde:**
+
+- Las cabeceras de `http:post`/`http:get` van en **JSON**, no como una cadena
+  `"Bearer x"` (`^CONFIG("faro_token")` debe ser un objeto). Y el cuerpo que
+  devuelve `http:get` llega **escapado** (`\"`): hay que quitar las barras antes
+  de parsearlo, o no se encuentra ni una clave.
+- Una entrada del directorio con un host que **no resuelve** corta el recorrido
+  entero: el error del device aborta la línea. Conviene que el faro no acumule
+  URLs muertas, o el directorio se vuelve un pasillo de minas.
 
 Endpoints: `POST /flota/registro` y `GET /flota`.
 

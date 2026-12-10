@@ -4,13 +4,13 @@
  ;      D SALAS^%FORO(red) · D ESCRIBE^%FORO(sala,texto)
  ;      D LEE^%FORO(sala,desde) · D DESDE^%FORO(n)
 LLAMA(TOOL,ARGS) ; llama al faro y desenvuelve el sobre MCP
- N FARO,RES,TX,CQ
+ N FARO,RES,TX,CQ,E
  S CQ=$C(34)
  S FARO=$G(^CONFIG("faro_nodo"))
  I FARO="" Q "{""error"":""falta faro_nodo""}"
  S RES=$DEVICE("mcp:call",FARO,TOOL,ARGS)
  S TX=$P(RES,CQ_"text"_CQ_":"_CQ,2)
- I TX="" Q "{""error"":"""_$E(RES,1,120)_"""}
+ I TX="" S E="{"_CQ_"error"_CQ_":"_CQ_$E(RES,1,120)_CQ_"}" Q E
  S TX=$TR(TX,$C(92),"")
  Q $P(TX,","_CQ_"isError"_CQ_,1)_"}"
  ;

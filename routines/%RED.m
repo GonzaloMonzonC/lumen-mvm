@@ -42,11 +42,17 @@
  F I=1:1:$L(TODAS,",") S V=$P(TODAS,",",I) I V'="" S S=$P(V,":",1),RED=$P(V,":",2),ULT=+$G(^FORO("sala",S,"ult")),N=N+1,R=R_"<div class=""r""><span class=""k""><a href=""/foro/"_S_""">"_$G(^FORO("sala",S,"titulo"))_"</a>"_$S($G(^FORO("sala",S,"clave_hash"))'="":" <span class=""p"">con clave</span>",1:"")_"</span><span class=""v"">"_RED_" · "_ULT_" mensajes</span></div>"
  I N=0 S R=R_"<div class=""r""><span class=""k"">sin salas</span></div>"
  S R=R_"</div>"
- ; ── ultimos mensajes (recorriendo el seq de atras alante)
- S R=R_"<h2>Lo último que se dijo</h2><div class=""c"">",MSG=$G(^FORO("seq")),N=0
- F I=MSG:-1:1 Q:N'<5  S EST=$G(^FORO("msg",I,"estado")),TXT=$G(^FORO("msg",I,"texto")),AUT=$G(^FORO("msg",I,"autor")),S=$G(^FORO("msg",I,"sala")) I AUT'="" S N=N+1,T=+$G(^FORO("msg",I,"ts")),EDAD=AH-T,R=R_"<div class=""m""><span class=""who"">"_AUT_"</span> <span class=""f"">· "_S_" · hace "_EDAD_" s</span>"
- S R=R_$S(EST="borrado":"<p class=""txt out"">mensaje retirado</p>",1:"<p class=""txt"">"_$E(TXT,1,240)_"</p>")_"</div>"
- I N=0 S R=R_"<p class=""out"">todavía no se ha dicho nada</p>"
+ ; ── lo ultimo: sin bucles, sin Q y con lineas CORTAS. Una linea de mas de
+ ;    ~255 caracteres se corta sin avisar, y el sintoma es que no pinta nada.
+ S R=R_"<h2>Lo último que se dijo</h2><div class=""c"">",MSG=+$G(^FORO("seq")),N=0
+ I MSG>0 S AUT=$G(^FORO("msg",MSG,"autor")) I AUT'="" S N=1
+ I N S R=R_"<div class=""m""><span class=""who"">"_AUT_"</span>"
+ I N S R=R_" <span class=""f"">· "_$G(^FORO("msg",MSG,"sala"))_" · id "_MSG_"</span>"
+ I N,EST="" S EST=$G(^FORO("msg",MSG,"estado"))
+ I N,EST="borrado" S R=R_"<p class=""txt out"">mensaje retirado</p>"
+ I N,EST'="borrado" S R=R_"<p class=""txt"">"_$E($G(^FORO("msg",MSG,"texto")),1,240)_"</p>"
+ I N S R=R_"</div>"
+ I 'N S R=R_"<p class=""out"">todavía no se ha dicho nada</p>"
  S R=R_"</div>"
  S R=R_"<p class=""s"" style=""margin-top:34px""><a href=""/foro"">entrar al foro</a> · <a href=""/admin"">panel</a> · <a href=""/health"">salud del nodo</a></p>"
  S R=R_"</main></body></html>"

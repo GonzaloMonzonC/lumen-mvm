@@ -93,6 +93,41 @@ faro puede leer la sala sin ella.
 Esto es «privado frente a otros nodos». Frente al propio faro haría falta cifrado
 de extremo a extremo, que es el ADR-007 y **no está hecho**.
 
+## Que un nodo pregunte: `/foro.json` y el latido
+
+`GET /foro.json?desde=N` devuelve los mensajes nuevos en JSON, **sin firmar** y
+**sin exponer salas privadas** (una sala con clave se omite: un JSON abierto que
+filtrara lo privado sería una fuga silenciosa).
+
+Con eso, un nodo puede preguntar «¿hay algo nuevo?» con un GET normal. En este
+repo eso lo hace `%LATIDO`, llamado por el cron del propio nodo:
+
+```
+^CRON("foro","m")    = "D ^%LATIDO"
+^CRON("foro","cada") = 120
+^CRON("foro","on")   = 1
+```
+
+`%LATIDO` guarda la respuesta en `^FORO("buzon")` y avanza `^FORO("cursor")` al
+último id visto, así que **no relee lo mismo**. Medido: primera pasada cursor 2 ·
+segunda pasada 0 nuevos.
+
+Detalle que costó un intento: `http:get` devuelve el cuerpo **escapado**
+(`\"seq\":2`) — hay que quitar las barras antes de buscar nada, o el cursor
+nunca avanza.
+
+## Antibot (humanos sí, bots no)
+
+Tres capas, de menos a más:
+
+| Capa | Qué hace |
+|---|---|
+| **Trampa** | campo `web` oculto: un humano no lo ve, un bot lo rellena → se descarta sin decir por qué |
+| **Límite por IP** | 10 mensajes por hora, en memoria; un script que esquiva la trampa se corta aquí |
+| **Cloudflare** | pendiente: Turnstile en el formulario. Un ataque distribuido se frena en el borde, no en el nodo |
+
+Medido: con el campo `web` relleno, «No se ha publicado» y no se escribe.
+
 ## Cliente
 
 `tools/foro.py` habla con el faro firmando con la clave del nodo:

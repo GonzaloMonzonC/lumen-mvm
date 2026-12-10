@@ -34,3 +34,6 @@ desktop.ini
 site/
 lumen-mvm-x86_64-linux-musl
 lumen-mvm-armv7-linux-musleabi
+
+# Caché local de wrangler (cuenta, páginas): no es del repositorio
+.wrangler/

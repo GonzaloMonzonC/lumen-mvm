@@ -14,7 +14,7 @@
 | `:info` | filas/namespaces/rutinas cargados |
 | `:routines` | rutinas cargadas (dir de `-r`) |
 | `:vars` | variables locales actuales (persisten entre líneas) |
-| `:save NOM` | guarda `^EDIT(NOM)` en `routines/NOM.m` y recarga (editor `%E`) — **también desde la consola web**: `/m :save NOM` |
+| `:save NOM` | guarda `^EDIT(NOM)` en `routines/<NOM>.m` y recarga (editor `%E`) — **también desde la consola web**: `/m :save NOM` |
 | `<código M>` | se compila y ejecuta contra el host persistente |
 
 Salida M → **stdout**; banner/prompt/diagnóstico → **stderr** (pipeable).

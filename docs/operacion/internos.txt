@@ -1,0 +1,29 @@
+# Artefactos citados en la documentación que NO se publican.
+#
+# No son enlaces roto: son herramientas internas, de otro repo o de una medición
+# concreta. Declararlos aquí (con su motivo) es mejor que borrarlos del texto:
+# el lector sabe que existieron y por qué no están.
+#
+# Formato: nombre_del_fichero   # motivo
+# El auditor (tools/audita_docs.py) los excluye de «rutas huérfanas».
+
+_arb_embed.py            # script de medición del árbol de conocimiento (interno)
+nas_battery.py           # batería de pruebas de la DS216se (interno, otro repo)
+nas_f4_tasks.py          # tareas f4 en la NAS (interno)
+nas_f4_sudo.py           # variante con sudo (interno)
+build_books_rag.py       # construcción del RAG de los libros (interno)
+corpus_rag.m             # corpus MSM de terceros: nunca va al repo público
+_nas_put.py              # subida de ficheros a la NAS (interno)
+watchdog_infra.py        # watchdog del spike F1 (interno)
+_llmsrv_compare.py       # comparativa de modelos (interno)
+_llmsrv_cmp2.py          # comparativa, segunda tanda (interno)
+_llmsrv_hermes_cmp.py    # comparativa contra Hermes (interno)
+_llmfree_curate.py       # curaduría de la cadena gratuita (interno)
+_diaglapl.m              # diagnóstico de %LAPL (interno)
+llmsrv_launch.sh         # lanzador del servidor LLM (interno)
+nodo-a/llmsrv_launch.sh  # lanzador en el nodo A (interno)
+f4/run.sh                # lanzador de las tareas f4 (interno)
+f4/cron_keeper.sh        # vigilante del cron en f4 (interno)
+ESTADO-DEL-REPOSITORIO.md  # vive en el repo privado lumenos
+00-debate.md             # acta de un debate previo, no publicada
+cli-minimo-nas.md        # referencia interna de la CLI, no publicada

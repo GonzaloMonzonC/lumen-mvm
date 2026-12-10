@@ -43,7 +43,19 @@ def main() -> int:
     ficheros = sorted(docs.glob("**/*.md")) + sorted(repo.glob("*.md"))
     rutinas = {p.stem.upper() for p in (repo / "routines").glob("*.m")} if (repo / "routines").exists() else set()
 
+    # Artefactos declarados como NO publicados: existen (o existieron) pero no
+    # van en el repo. Sin esta lista el auditor los cuenta como enlaces roto y
+    # el lector no sabe si es un fallo o una decisión.
+    internos = set()
+    lista = repo / "docs" / "operacion" / "internos.txt"
+    if lista.exists():
+        for l in lista.read_text(encoding="utf-8", errors="replace").splitlines():
+            l = l.split("#")[0].strip()
+            if l:
+                internos.add(pathlib.PurePosixPath(l).name)
+
     cifras, rutas, enlaces, muertos = [], [], [], []
+    internos_vistos = set()
     for f in ficheros:
         rel = f.relative_to(repo).as_posix()
         for n, linea in enumerate(f.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
@@ -56,6 +68,19 @@ def main() -> int:
                 if not RE_EXT.search(t) or " " in t or t.startswith("http"):
                     continue
                 if t.startswith("$") or "<" in t or "…" in t:
+                    continue
+                # `.m` o `.sh` sueltos son la extensión citada como tal, no una ruta.
+                if pathlib.PurePosixPath(t).name.startswith("."):
+                    continue
+                # Una ruta absoluta (/usr/local/…) es del sistema donde se midió,
+                # no del repo: no es un enlace roto.
+                if t.startswith("/"):
+                    continue
+                # Un marcador tipo <NOM> tampoco es una ruta.
+                if "<" in t or ">" in t:
+                    continue
+                if pathlib.PurePosixPath(t).name in internos:
+                    internos_vistos.add(pathlib.PurePosixPath(t).name)
                     continue
                 cand = [repo / t, repo / "docs" / t, docs / t, f.parent / t]
                 if a.hermano:
@@ -94,7 +119,7 @@ def main() -> int:
     resumen = sorted(por_fichero.items(), key=lambda kv: -len(kv[1]))
 
 
-    def bloque(titulo, items, tope=12):
+    def bloque(titulo, items, tope=40):
         print("\n== %s: %d ==" % (titulo, len(items)))
         for x in items[:tope]:
             print("  " + x)

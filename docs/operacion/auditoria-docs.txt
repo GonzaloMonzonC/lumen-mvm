@@ -1,23 +1,10 @@
 documentos revisados: 23 · rutinas conocidas: 103
 
-== RUTAS citadas que no existen: 27 ==
-  docs/arbol-conocimiento.md:78  _arb_embed.py
-  docs/caso-nas-ds216se.md:96  nas_battery.py
-  docs/caso-nas-ds216se.md:211  .sh
-  docs/caso-nas-ds216se.md:214  f4/run.sh
-  docs/caso-nas-ds216se.md:214  nas_f4_tasks.py
-  docs/caso-nas-ds216se.md:214  nas_f4_sudo.py
-  docs/caso-nas-ds216se.md:324  build_books_rag.py
-  docs/caso-nas-ds216se.md:326  corpus_rag.m
-  docs/caso-nas-ds216se.md:390  references/cli-minimo-nas.md
-  docs/caso-nas-ds216se.md:397  nas_battery.py
-  docs/como-funciona-todo.md:12  ESTADO-DEL-REPOSITORIO.md
-  docs/cron-interno.md:58  f4/cron_keeper.sh
-  … y 15 más
+== RUTAS citadas que no existen: 0 ==
 
 == ENLACES roto: 0 ==
 
-== CIFRAS sin fecha ni maquina: 142 en 19 ficheros ==
+== CIFRAS sin fecha ni maquina: 145 en 19 ficheros ==
   docs/caso-nas-ds216se.md                    41 cifras · el documento declara fecha/máquina: sí
       (ARMv7, 800 MHz, 1 núcleo), 256 MB RAM, DSM 7.1.1-42962, **kernel 3.2.101**, sol
       | Pico RSS del MVM | **416,7 MB** |
@@ -42,13 +29,13 @@ documentos revisados: 23 · rutinas conocidas: 103
   docs/cron-interno.md                         5 cifras · el documento declara fecha/máquina: NO
       | `^CRON(id,"estado")` | `ok · 12ms` o `fail · …` |
       Jobs de serie (`seed`): `latido` (900 s), `salud` (3600 s), `cronica` (3600 s) —
+  docs/manual-mvm.md                           5 cifras · el documento declara fecha/máquina: sí
+      > - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
+      > - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
   docs/servidor-llm/06-perfiles-tarea.md       5 cifras · el documento declara fecha/máquina: sí
       | `stealth/space-bunny-alpha` | 9.6 | 10.0 | **9.68** | 4 855 ms |
       | `cohere/north-mini-code` | 9.6 | 9.29 | **9.54** | 3 125 ms |
-  docs/arbol-conocimiento.md                   4 cifras · el documento declara fecha/máquina: sí
-      → **7 artículos reales en 3,2 s.**
-      → **7 resúmenes de zona + 1 global, el árbol entero digerido en ~25 s.**
 
 == RUTINAS citadas que no existen: 0 ==
 
-27 problema(s) objetivo(s), 142 cifra(s) por contextualizar
+0 problema(s) objetivo(s), 145 cifra(s) por contextualizar

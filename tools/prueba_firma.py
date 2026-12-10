@@ -40,18 +40,20 @@ def main() -> int:
     ap.add_argument("--url", default="http://127.0.0.1:8160/mcp")
     ap.add_argument("--nodo", default="maat")
     ap.add_argument("--tool", default="pdb_censo")
+    ap.add_argument("--args", default="{}", help="JSON de argumentos")
     a = ap.parse_args()
 
     k, pub = identidad(pathlib.Path(a.dir) / "clave.key")
-    args = {}
-    canon = json.dumps(args, separators=(",", ":"))       # "{}" — igual que serde_json
+    args = json.loads(a.args)
+    canon = json.dumps(args, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
     ts = int(time.time())
     seq = int(time.time() * 1000)
     mensaje = "MCP-CALL/v1\n%s\n%s\n%s\n%d\n%d" % (pub, a.tool, canon, ts, seq)
     firma = k.sign(mensaje.encode()).hex()
 
     cuerpo = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                         "params": {"name": a.tool, "arguments": args}}).encode()
+                         "params": {"name": a.tool, "arguments": args}},
+                        ensure_ascii=False, sort_keys=True).encode()
     req = urllib.request.Request(a.url, data=cuerpo, method="POST", headers={
         "Content-Type": "application/json",
         "X-Lumen-Clave": pub,

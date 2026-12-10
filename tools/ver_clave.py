@@ -63,6 +63,10 @@ def main() -> int:
     en_flota = (r.stdout + r.stderr).strip().splitlines()[0].strip()
     print("^FLOTA(clave)     -> %s" % (en_flota or "(vacío)"))
 
+    if not en_flota.strip():
+        print("SIN ENTRADA · esta base no tiene ^FLOTA(\"%s\",\"clave\")" % nodo)
+        print("              (normal si el nodo aun no se ha dado de alta en si mismo)")
+        return 0
     iguales = en_flota.strip().lower() == pub.lower()
     print()
     if iguales:

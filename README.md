@@ -191,6 +191,7 @@ que espera 1.
 | [`docs/manual-mvm.md`](docs/manual-mvm.md) | **manual del MVM**: cada intrínseca y cada device con sus usos medidos, ejemplos literales y citas. Generado del código |
 | [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | mapa de las 151 globales: usos, ficheros y forma de sus subíndices. Generado del código |
 | [`docs/como-funciona-todo.md`](docs/como-funciona-todo.md) | el sistema completo de punta a punta |
+| [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` que **ya existe**, y el testigo que le falta |
 | [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** hace |
 | [`docs/cron-interno.md`](docs/cron-interno.md) | el ciclo de trabajos dentro del nodo |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |

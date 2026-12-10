@@ -44,6 +44,8 @@ PERFILES = {
                    objetivo=150, minimo=60, maximo=460),
     "prosa":  dict(exts={".md", ".mdx", ".txt", ".rst"},
                    objetivo=345, minimo=120, maximo=480),
+    "web":    dict(exts={".html", ".htm"},
+                   objetivo=400, minimo=120, maximo=480),
     "datos":  dict(exts={".json", ".csv", ".jsonl"},
                    objetivo=300, minimo=80, maximo=460),
 }
@@ -125,6 +127,21 @@ def trocea_codigo(texto: str, p: dict):
     return [t[: p["maximo"]] for t in trozos if len(t) >= p["minimo"] // 2]
 
 
+def limpia_html(texto: str) -> str:
+    """Deja el texto visible de una página: fuera script, estilo y etiquetas.
+
+    El contenido de producto vive en el HTML construido. El bundle JS que lo
+    acompaña no aporta conocimiento y ademas lo ahoga (9.433 trozos de codigo
+    frente a 1.064 de prosa en nutrinen, medido 10-dic-2026).
+    """
+    texto = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</>", " ", texto)
+    texto = re.sub(r"(?is)<(nav|footer|header)[^>]*>.*?</>", " ", texto)
+    texto = re.sub(r"(?s)<[^>]+>", " ", texto)
+    texto = (texto.replace("&nbsp;", " ").replace("&amp;", "&")
+                  .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"'))
+    return re.sub(r"[ 	]+", " ", texto)
+
+
 def trocea_texto(texto: str, p: dict):
     trozos = []
     for bloque in re.split(r"\n\s*\n", texto):
@@ -168,6 +185,10 @@ def main() -> int:
     ap.add_argument("--incluir", nargs="*", default=None,
                     help="subrutas a indexar (por defecto: todo el repo)")
     ap.add_argument("--excluir", nargs="*", default=[])
+    ap.add_argument("--perfiles", nargs="*", default=None,
+                    help="que perfiles indexar: prosa web codigo datos (def: todos)")
+    ap.add_argument("--solo", nargs="*", default=None,
+                    help="indexa solo las rutas que contengan alguno de estos textos")
     ap.add_argument("--corpus", required=True, help="salida .m para el nodo")
     ap.add_argument("--manifiesto", required=True, help="salida .json")
     a = ap.parse_args()
@@ -195,8 +216,12 @@ def main() -> int:
                 continue
             if any(e and e in rel for e in a.excluir):
                 continue
+            if a.solo and not any(t.lower() in rel.lower() for t in a.solo):
+                continue
             nombre_perfil, p = perfil_de(f.suffix)
             if not nombre_perfil:
+                continue
+            if a.perfiles and nombre_perfil not in a.perfiles:
                 continue
             try:
                 if f.stat().st_size > 2_000_000:
@@ -216,7 +241,9 @@ def main() -> int:
     total_chars, n_trozos = 0, 0
     index = []
     for rel, texto, nombre_perfil, p in ficheros:
-        if nombre_perfil == "prosa":
+        if nombre_perfil == "web":
+            texto = limpia_html(texto)
+        if nombre_perfil == "prosa" or nombre_perfil == "web":
             trozos = trocea_markdown(texto, p)
         elif nombre_perfil == "codigo":
             trozos = trocea_codigo(texto, p)

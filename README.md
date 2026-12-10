@@ -182,9 +182,10 @@ camino de los datos.
   frames por el faro no está construido.
 - **Firma de flota en `mcp:call`**: `mcp:run` ya la exige; la llamada genérica aún
   pide credencial. Es coherencia pendiente, no diseño.
-- **Validación distribuida**: que un nodo audite la base de otro por MCP y
-  contraste resultados. `pdb:censo` lo permite; el circuito completo no está
-  montado.
+- **Auditoría de la flota**: el contraste mapa/censo ya existe
+  (`tools/audita_mapa.py`), pero se ejecuta base a base. Falta que un nodo lo
+  haga contra otro por MCP: hoy `pdb_censo` responde, la llamada necesita
+  credencial y la firma de flota está a medias.
 - Medir el bucle de `%SELF`: cuántas propuestas pasan a la primera, cuántas tras
   corrección, cuántas se quedan sin testigo.
 

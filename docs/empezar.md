@@ -3,14 +3,29 @@
 Cinco minutos, sin configuración. Todo lo que hay aquí está ejecutado y medido
 (10-dic-2026, x64 Windows y ARMv7 DSM).
 
-## 1. Compilar
+## 1. Conseguir el binario
+
+**La vía rápida: descargarlo.** No hay nada que instalar — es un ejecutable estático.
 
 ```bash
-cargo build --release --bin lumen-mvm
+curl -L -o lumen-mvm \
+  https://github.com/GonzaloMonzonC/lumen-mvm/releases/latest/download/lumen-mvm-x86_64-linux-musl
+chmod +x lumen-mvm
+```
+
+**Si prefieres compilarlo** (necesitas Rust y git):
+
+```bash
+git clone https://github.com/GonzaloMonzonC/lumen-mvm
+cd lumen-mvm
+cargo build --release --bin lumen-mvm     # deja target/release/lumen-mvm
 ```
 
 Deja un binario de ~7,4 MB (x64) o ~5,9 MB (ARMv7 musl). No necesita base de
 datos, ni servicio, ni Python: si el binario arranca, el nodo existe.
+
+> **Sin instalar nada:** el [cuaderno de Colab](../examples/colab/lumen_quickstart.ipynb)
+> hace todo esto en el navegador, en cinco minutos.
 
 ## 2. Arrancar
 
@@ -35,15 +50,43 @@ verifique quién responde detrás de una URL.
 
 ## 3. Preguntarle algo
 
-Con una clave de modelo en `^LLMKEY` o en el entorno:
+Hay **dos claves distintas** y conviene no confundirlas:
+
+| Clave | Para qué | Dónde va |
+|---|---|---|
+| **del modelo** (DeepSeek, OpenRouter…) | que el nodo pueda llamar a un LLM | dentro del nodo, en `^CONFIG` |
+| **del nodo** (LUMEN) | que **tú** puedas llamar al nodo | en la cabecera `Authorization` |
+
+Primero la del modelo — se guarda en la base del nodo, nunca en el corpus:
+
+```bash
+./lumen-mvm -p nodo.db -e 'S ^CONFIG("llm_key_deepseek")="sk-…"'
+```
+
+Y un token para ti, el que pedirá el gateway:
+
+```bash
+./lumen-mvm -p nodo.db -e 'S ^CONFIG("llm_tokens")="yo:mi-token-secreto"'
+```
+
+Con `llm_tokens` configurado el nodo exige credencial en cada petición; sin él,
+solo escucha en local. Ahora sí:
 
 ```bash
 curl -s http://127.0.0.1:8142/v1/chat/completions \
-  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
-  -d '{"model":"lumen","messages":[{"role":"user","content":"¿qué rutinas hay?"}]}'
+  -H "Authorization: Bearer yo:mi-token-secreto" -H "Content-Type: application/json" \
+  -d '{"model":"lumen-auto","messages":[{"role":"user","content":"¿qué rutinas hay?"}]}'
 ```
 
 Es compatible con OpenAI: sirve cualquier cliente que hable `/v1/chat/completions`.
+
+> **Sin clave de modelo también sirve.** La recuperación no necesita LLM:
+> devuelve los trozos con su origen. Es la forma de comprobar que el nodo sabe
+> algo antes de gastar en un modelo.
+>
+> ```bash
+> ./lumen-mvm -p nodo.db -e 'S R=$DEVICE("rag:query","¿qué hace $DATA?",3,"",0) W R,!'
+> ```
 
 ## 4. Darle conocimiento
 
@@ -133,6 +176,19 @@ D SINCRONIZA^%FARO      ; leo la lista (cada par se verifica con %PEER)
 - **Nada que instalar** además del binario.
 - **Ningún servicio central**: cada nodo lleva su base, sus rutinas y su clave.
 - **Ningún ORM ni migraciones**: la PDB son globales jerárquicos.
+
+## Si algo no arranca
+
+| Lo que ves | Qué pasa |
+|---|---|
+| `RECHAZADO: --bind 0.0.0.0:8142 sin token` | el binario se niega a publicarse sin autenticación: configura `llm_tokens` o usa `127.0.0.1` |
+| `Address already in use` | ya hay un nodo en ese puerto; cambia `--port` o para el anterior |
+| `database is locked` | dos procesos escribiendo la misma base SQLite; para uno, o abre el segundo con `--ro` |
+| Cambiaste una rutina y no se aplica | la rutina ya está en la base y **la base gana al directorio `-r`**: `K ^RUTINAS` y vuelve a arrancar |
+| Responde con seguridad pero sin citar | el corpus no está llegando: mira `rag:stats` y el umbral del nodo |
+
+Para cualquier otra cosa, [`operacion/diagnostico.md`](operacion/diagnostico.md) va por
+síntoma, empezando por lo que hay que medir.
 
 ## Siguiente lectura
 

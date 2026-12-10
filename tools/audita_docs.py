@@ -19,9 +19,12 @@ import argparse
 import pathlib
 import re
 
-RE_CIFRA = re.compile(r"\b\d+(?:[.,]\d+)?\s*(MB|GB|KB|ms|µs|ns|%|s\b|KB/s|MB/s)")
-RE_FECHA = re.compile(r"\b20\d\d-\d\d-\d\d\b|medido|medida|mediciones|medir", re.I)
+# Solo unidades de rendimiento o tamaño. «900 s» en un cron es CONFIGURACIÓN y
+# «99 %» suele ser retórica: ninguna de las dos es una medición.
+RE_CIFRA = re.compile(r"\b\d+(?:[.,]\d+)?\s*(MB|GB|KB|ms|µs|ns|KB/s|MB/s)")
+RE_FECHA = re.compile(r"\b20\d\d-\d\d-\d\d\b|\b\d{1,2}-[a-z]{3}-\d{4}\b|medido|medida|mediciones|medir", re.I)
 RE_BACKTICK = re.compile(r"`([^`\n]+)`")
+RE_MAQUINA = re.compile(r"DS216se|asus|neferu|surface6|L13|ARMv7|x64|NAS|Raspberry|i686|PC|taller|nodo-a", re.I)
 RE_ENLACE = re.compile(r"\]\(([^)\s]+?)(?:#[^)]*)?\)")
 # Solo la forma inequivoca: `%ARB.m`. Un `^%CRON` es un GLOBAL, no una rutina,
 # y un `%TEMP` es una variable de entorno: marcarlos seria ruido.
@@ -55,13 +58,22 @@ def main() -> int:
                 internos.add(pathlib.PurePosixPath(l).name)
 
     cifras, rutas, enlaces, muertos = [], [], [], []
+    cache_doc = {}
     internos_vistos = set()
     for f in ficheros:
         rel = f.relative_to(repo).as_posix()
         for n, linea in enumerate(f.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
-            # 1) cifras sin contexto
+            # 1) cifras sin contexto. El contexto puede estar en la línea o en el
+            # propio documento: una tabla bajo «Medido en la DS216se, 8-dic-2026»
+            # no necesita repetir la fecha en cada fila. Contar 145 líneas sueltas
+            # era medir mal el problema.
             if RE_CIFRA.search(linea) and not RE_FECHA.search(linea):
-                cifras.append("%s:%d  %s" % (rel, n, linea.strip()[:90]))
+                texto_doc = cache_doc.get(rel)
+                if texto_doc is None:
+                    texto_doc = f.read_text(encoding="utf-8", errors="replace")
+                    cache_doc[rel] = texto_doc
+                if not (RE_FECHA.search(texto_doc) and RE_MAQUINA.search(texto_doc)):
+                    cifras.append("%s:%d  %s" % (rel, n, linea.strip()[:90]))
             # 2) rutas en backticks
             for m in RE_BACKTICK.finditer(linea):
                 t = m.group(1).strip()

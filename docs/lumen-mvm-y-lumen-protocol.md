@@ -56,7 +56,7 @@ despliegue. El protocolo aporta el motor; este repo, el binario.
 | **Qué es** | la **librería** y la especificación | **un producto**: un binario que arranca |
 | **Pregunta que responde** | *¿cómo hablan los agentes entre sí?* | *¿cómo hago que este PC viejo sea un nodo?* |
 | **Alcance** | multi-lenguaje: C#, PHP, Python, Rust, TypeScript | un lenguaje: Rust, estático |
-| **Entregable** | crates y MCP server para instalar en Hermes | un **binario** (7,4 MB x64 · 5,8 MB ARMv7) |
+| **Entregable** | crates y MCP server para instalar en Hermes | un **binario** (7,4 MB x64 · 5,8 MB ARMv7, medido 9-dic-2026) |
 | **Plataformas** | donde corra el lenguaje anfitrión | x64, ARMv7 soft-float, musl estático |
 | **Expone** | protocolo, transporte, identidad | consola M, `/v1/chat/completions`, `/mcp` |
 | **Licencia** | MIT | MIT *or* Apache-2.0 (dual) |

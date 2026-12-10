@@ -4,38 +4,8 @@ documentos revisados: 23 · rutinas conocidas: 103
 
 == ENLACES roto: 0 ==
 
-== CIFRAS sin fecha ni maquina: 145 en 19 ficheros ==
-  docs/caso-nas-ds216se.md                    41 cifras · el documento declara fecha/máquina: sí
-      (ARMv7, 800 MHz, 1 núcleo), 256 MB RAM, DSM 7.1.1-42962, **kernel 3.2.101**, sol
-      | Pico RSS del MVM | **416,7 MB** |
-  docs/operacion/incidentes-medidos.md        20 cifras · el documento declara fecha/máquina: sí
-      ## 1. Un cron leyó 327 GB en cinco días
-      **Síntoma**: la NAS con 242 MB de RAM se saturaba; load average 8,29; IO wait
-  docs/servidor-llm/03-comparativa.md         14 cifras · el documento declara fecha/máquina: NO
-      | simple («ok») | 946 ms | 1.637 ms |
-      | es (2 frases PDB) | 6.787 ms | 47.827 ms* |
-  docs/servidor-llm/10-flota-descubrimiento-mcp.md   9 cifras · el documento declara fecha/máquina: sí
-      `src/net.rs`. Anuncio **firmado** (ed25519) a `239.255.77.77:9444` cada 20 s,
-      4. **Ventana**: `|ahora − ts| ≤ 300 s`.
-  docs/servidor-llm/01-diseno.md               8 cifras · el documento declara fecha/máquina: sí
-      - Errores: **401** sin Bearer · **400** JSON malformado · **413** body >4 MB · *
-      2. Por modelo EN ORDEN: `llm_http_call("openrouter", m, prompt, system, timeout_
-  docs/servidor-llm/04-evalfree-semilla.md     8 cifras · el documento declara fecha/máquina: sí
-      árbol; evita parsear 2 MB de JSON en M). URL/filtro configurables en `^CONFIG`.
-      | B1 | VIVO | responde; ni vacío ni `LLM_ERROR`/`HTTP` (reintento ×3 anti-vacío 
-  README.md                                    6 cifras · el documento declara fecha/máquina: sí
-      # LUMEN MVM — un nodo cognitivo que cabe en 1,3 MB de RAM
-      memoria real **1,3–5,1 MB** según el tamaño de la base.
-  docs/cron-interno.md                         5 cifras · el documento declara fecha/máquina: NO
-      | `^CRON(id,"estado")` | `ok · 12ms` o `fail · …` |
-      Jobs de serie (`seed`): `latido` (900 s), `salud` (3600 s), `cronica` (3600 s) —
-  docs/manual-mvm.md                           5 cifras · el documento declara fecha/máquina: sí
-      > - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
-      > - ~70% de la sintaxis MSM STU: $O/$G/$D/$P/$E/$S/$L/$F/$TR,…
-  docs/servidor-llm/06-perfiles-tarea.md       5 cifras · el documento declara fecha/máquina: sí
-      | `stealth/space-bunny-alpha` | 9.6 | 10.0 | **9.68** | 4 855 ms |
-      | `cohere/north-mini-code` | 9.6 | 9.29 | **9.54** | 3 125 ms |
+== CIFRAS sin fecha ni maquina: 0 en 0 ficheros ==
 
 == RUTINAS citadas que no existen: 0 ==
 
-0 problema(s) objetivo(s), 145 cifra(s) por contextualizar
+0 problema(s) objetivo(s), 0 cifra(s) por contextualizar

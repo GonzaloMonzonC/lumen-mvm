@@ -144,7 +144,7 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** |
 | [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | las 151 globales y su forma |
 | [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
-| [`docs/operacion/incidentes-medidos.md`](docs/operacion/incidentes-medidos.md) | diez fallos reales con su medición |
+| [`docs/operacion/diagnostico.md`](docs/operacion/diagnostico.md) | guía por síntoma: qué comprobar cuando el nodo va lento, inventa o no responde |
 | [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
 | [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
 

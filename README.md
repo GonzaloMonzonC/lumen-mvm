@@ -5,6 +5,27 @@ de conocimiento y servidor compatible con OpenAI, en una sola pieza que se
 despliega en cualquier sitio: un contenedor, un dispositivo, una máquina vieja
 en un taller o el borde de una red.
 
+## En un comando
+
+```bash
+# descarga el binario estático (sin dependencias)
+curl -L -o lumen-mvm \
+  https://github.com/GonzaloMonzonC/lumen-mvm/releases/latest/download/lumen-mvm-x86_64-linux-musl
+chmod +x lumen-mvm
+
+# arranca un nodo
+./lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142
+
+# comprueba que responde y quién es
+curl -s http://127.0.0.1:8142/health
+```
+
+Para ARMv7 (NAS, Raspberry): `.../lumen-mvm-armv7-linux-musleabi`.
+
+> **Sin instalar nada:** el [cuaderno de Colab](https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb)
+> recorre todo esto en el navegador — un nodo, conocimiento, citas y dos nodos
+> hablando — en cinco minutos y sin ninguna clave de API.
+
 ```bash
 lumen-mvm -p nodo.db -r routines/ --serve --bind 127.0.0.1:8142
 curl http://127.0.0.1:8142/v1/chat/completions -d '{"model":"lumen","messages":[...]}'

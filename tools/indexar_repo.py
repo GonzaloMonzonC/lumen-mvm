@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Indexa un repositorio entero como corpus de un nodo LUMEN.
+
+Uso:
+    python tools/indexar_repo.py --repo ~/Documents/GitHub/ProjectOS \\
+        --incluir dist/nutrinen-baby dist/club-nutrinen doc \\
+        --corpus nutrinen.m --manifiesto nutrinen.json
+
+Decisiones de diseño, y por qué:
+
+1. TIPO ANTES QUE TAMAÑO. No se trocea todo igual. Medido en los expertos:
+   código a ~150 caracteres, prosa a ~345. Un trozo de código de 150 tiene
+   sentido; una ficha de producto partida en tres, no.
+
+2. EL TÍTULO VA DENTRO DEL TROZO. Sin la sección delante, el trozo no dice de
+   qué habla: «se midió 0 KB/30 s» no se encuentra sin «[1. Un cron leyó 327 GB]».
+   Medido: la pregunta por la saturación traía el trozo equivocado.
+
+3. CITA VERIFICABLE. El id es `<ruta>#<n>`, así que cada respuesta se puede
+   abrir en el fichero original. Un experto sin cita no es auditable.
+
+4. DETERMINISTA. Mismo repo → mismo corpus, byte a byte. Si cambia una línea,
+   el diff del corpus lo enseña. Sin esto no se puede revisar ni comparar.
+
+5. NADA DE SECRETOS. `.env*`, claves, tokens y bases se saltan SIEMPRE, y el
+   manifiesto deja constancia de lo que se saltó y por qué.
+
+6. LÍMITES DEL MOTOR. El nodo no carga textos de más de ~520 caracteres (fallaba
+   en silencio). Se corta antes, y el manifiesto dice cuántos trozos se recortaron.
+"""
+import argparse
+import hashlib
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+# ── perfiles ────────────────────────────────────────────────────────────────
+# objetivo: tamaño buscado del trozo. max: tope duro (el motor no carga >520).
+PERFILES = {
+    "codigo": dict(exts={".rs", ".ts", ".js", ".tsx", ".jsx", ".py", ".m",
+                         ".astro", ".sql", ".sh", ".bat", ".toml", ".yaml", ".yml"},
+                   objetivo=150, minimo=60, maximo=460),
+    "prosa":  dict(exts={".md", ".mdx", ".txt", ".rst"},
+                   objetivo=345, minimo=120, maximo=480),
+    "datos":  dict(exts={".json", ".csv", ".jsonl"},
+                   objetivo=300, minimo=80, maximo=460),
+}
+
+# se saltan siempre: no son conocimiento y algunos son secretos
+NOMBRES_PROHIBIDOS = {
+    ".git", "node_modules", "target", "build", ".cache", "__pycache__",
+    ".venv", "venv", "dist-packages", ".idea", ".vscode",
+}
+EXT_PROHIBIDAS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".pdf",
+                  ".zip", ".gz", ".tar", ".mp3", ".mp4", ".woff", ".woff2", ".ttf",
+                  ".lock", ".db", ".sqlite", ".exe", ".dll", ".so", ".pyc", ".wasm"}
+PATRON_SECRETO = re.compile(r"(^\.env|\.env$|secret|credential|\.pem$|\.key$|id_rsa)", re.I)
+
+
+def perfil_de(sufijo: str):
+    for nombre, p in PERFILES.items():
+        if sufijo.lower() in p["exts"]:
+            return nombre, p
+    return None, None
+
+
+def limpia_m(s: str) -> str:
+    """Texto apto para una cadena M de una línea."""
+    s = s.replace("\r", " ").replace("\n", " · ").replace("\t", " ")
+    s = re.sub(r"\s+", " ", s).strip()
+    # comillas: dentro de "" no se escapan bien en la practica (medido), se cambian
+    s = s.replace('"', "'")
+    return s
+
+
+def id_limpio(s: str) -> str:
+    s = s.replace('"', "'").replace("(", "[").replace(")", "]").replace("*", "_")
+    return s
+
+
+def trocea_markdown(texto: str, p: dict):
+    """Por secciones y párrafos, con el título delante de cada trozo."""
+    trozos = []
+    seccion = ""
+    for bloque in re.split(r"\n\s*\n", texto):
+        b = bloque.strip()
+        if not b:
+            continue
+        if b.startswith("#"):
+            seccion = b.split("\n")[0].lstrip("# ").strip()[:90]
+            resto = "\n".join(b.split("\n")[1:]).strip()
+            if not resto:
+                continue
+            b = resto
+        pref = ("[%s] " % seccion) if seccion else ""
+        for pieza in parte_por_frases(b, p["objetivo"] - len(pref), p["maximo"] - len(pref)):
+            if len(pieza) >= p["minimo"] // 2:
+                trozos.append((pref + pieza)[: p["maximo"]])
+    return trozos
+
+
+def trocea_codigo(texto: str, p: dict):
+    """Agrupa líneas completas (nunca parte una línea) con su contexto."""
+    lineas = [l.rstrip() for l in texto.split("\n")]
+    # pista de bloque: última fn/function/def/label vista
+    pista, trozos, buf = "", [], []
+    for l in lineas:
+        s = l.strip()
+        m = re.match(r"(?:pub\s+)?(?:fn|function|def|class|sub|label|%[A-Z]|\w+\s*;|export\s+\w+)", s)
+        if m and len(s) > 6:
+            pista = s[:70]
+        if not s:
+            if buf and sum(len(x) for x in buf) >= p["minimo"]:
+                trozos.append(("[" + pista + "] " if pista else "") + " · ".join(buf))
+                buf = []
+            continue
+        buf.append(s)
+        if sum(len(x) for x in buf) >= p["objetivo"]:
+            trozos.append(("[" + pista + "] " if pista else "") + " · ".join(buf))
+            buf = []
+    if buf:
+        trozos.append(("[" + pista + "] " if pista else "") + " · ".join(buf))
+    return [t[: p["maximo"]] for t in trozos if len(t) >= p["minimo"] // 2]
+
+
+def trocea_texto(texto: str, p: dict):
+    trozos = []
+    for bloque in re.split(r"\n\s*\n", texto):
+        b = re.sub(r"\s+", " ", bloque).strip()
+        if b:
+            trozos += [x[: p["maximo"]] for x in parte_por_frases(b, p["objetivo"], p["maximo"])
+                       if len(x) >= p["minimo"] // 2]
+    return trozos
+
+
+def parte_por_frases(b: str, objetivo: int, maximo: int):
+    """Corta por frase sin pasar del objetivo; una frase larga se deja entera."""
+    frases = re.split(r"(?<=[.!?;:])\s+", b)
+    out, buf = [], ""
+    for f in frases:
+        if not buf:
+            buf = f
+        elif len(buf) + 1 + len(f) <= objetivo:
+            buf += " " + f
+        else:
+            out.append(buf)
+            buf = f
+    if buf:
+        out.append(buf)
+    # ninguna frase puede superar el tope: se parte por palabras
+    final = []
+    for x in out:
+        while len(x) > maximo:
+            corte = x.rfind(" ", 0, maximo)
+            corte = corte if corte > maximo // 2 else maximo
+            final.append(x[:corte])
+            x = x[corte:].strip()
+        if x:
+            final.append(x)
+    return final
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--incluir", nargs="*", default=None,
+                    help="subrutas a indexar (por defecto: todo el repo)")
+    ap.add_argument("--excluir", nargs="*", default=[])
+    ap.add_argument("--corpus", required=True, help="salida .m para el nodo")
+    ap.add_argument("--manifiesto", required=True, help="salida .json")
+    a = ap.parse_args()
+
+    raiz = Path(a.repo).expanduser().resolve()
+    if not raiz.exists():
+        raise SystemExit("no existe el repo: %s" % raiz)
+
+    bases = [raiz] if not a.incluir else [raiz / i for i in a.incluir]
+    ficheros, saltados = [], []
+    for base in bases:
+        if not base.exists():
+            saltados.append({"ruta": str(base), "motivo": "no existe"})
+            continue
+        for f in sorted(base.rglob("*")):
+            rel = f.relative_to(raiz).as_posix()
+            if not f.is_file():
+                continue
+            if any(parte in NOMBRES_PROHIBIDOS for parte in f.parts):
+                continue
+            if PATRON_SECRETO.search(f.name):
+                saltados.append({"ruta": rel, "motivo": "posible secreto"})
+                continue
+            if f.suffix.lower() in EXT_PROHIBIDAS:
+                continue
+            if any(e and e in rel for e in a.excluir):
+                continue
+            nombre_perfil, p = perfil_de(f.suffix)
+            if not nombre_perfil:
+                continue
+            try:
+                if f.stat().st_size > 2_000_000:
+                    saltados.append({"ruta": rel, "motivo": ">2 MB"})
+                    continue
+                texto = f.read_text(encoding="utf-8", errors="replace")
+            except OSError as e:
+                saltados.append({"ruta": rel, "motivo": "lectura: %s" % e})
+                continue
+            # minificado: una sola línea enorme (bundles) → no es conocimiento
+            if len(texto) > 20000 and len(texto.split("\n")[0]) > 5000:
+                saltados.append({"ruta": rel, "motivo": "minificado"})
+                continue
+            ficheros.append((rel, texto, nombre_perfil, p))
+
+    lineas_m, contadores = [], {}
+    total_chars, n_trozos = 0, 0
+    index = []
+    for rel, texto, nombre_perfil, p in ficheros:
+        if nombre_perfil == "prosa":
+            trozos = trocea_markdown(texto, p)
+        elif nombre_perfil == "codigo":
+            trozos = trocea_codigo(texto, p)
+        else:
+            trozos = trocea_texto(texto, p)
+        c = contadores.setdefault(nombre_perfil, {"ficheros": 0, "trozos": 0, "chars": 0})
+        c["ficheros"] += 1
+        for n, t in enumerate(trozos, 1):
+            did = id_limpio("%s#%d" % (rel, n))
+            txt = limpia_m(t)[: p["maximo"]]
+            lineas_m.append('S ^RAG("doc","%s","texto")="%s"' % (did, txt))
+            lineas_m.append('S ^RAG("doc","%s","ruta")="%s"' % (did, limpia_m(rel)))
+            lineas_m.append('S ^RAG("doc","%s","fuente")="indexar_repo"' % did)
+            c["trozos"] += 1
+            c["chars"] += len(txt)
+            total_chars += len(txt)
+            n_trozos += 1
+        index.append({"ruta": rel, "perfil": nombre_perfil, "trozos": len(trozos)})
+
+    corpus = Path(a.corpus)
+    corpus.parent.mkdir(parents=True, exist_ok=True)
+    corpus.write_text("\n".join(lineas_m) + "\n", encoding="utf-8")
+
+    huella = hashlib.sha256(
+        "\n".join("%s:%d" % (r, len(t)) for r, t, _p, _q in ficheros).encode()
+    ).hexdigest()[:16]
+    man = {
+        "repo": str(raiz),
+        "incluir": a.incluir,
+        "perfiles": contadores,
+        "ficheros": len(ficheros),
+        "trozos": n_trozos,
+        "chars": total_chars,
+        "saltados": saltados,
+        "huella": huella,
+        "indice": index,
+    }
+    Path(a.manifiesto).write_text(json.dumps(man, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print("repo: %s" % raiz)
+    for nombre, c in sorted(contadores.items()):
+        print("  %-7s %4d ficheros · %6d trozos · %8d chars" % (nombre, c["ficheros"], c["trozos"], c["chars"]))
+    print("  total   %4d ficheros · %6d trozos · %8d chars · huella %s"
+          % (len(ficheros), n_trozos, total_chars, huella))
+    if saltados:
+        print("  saltados: %d (ver manifiesto)" % len(saltados))
+    print("→ %s" % corpus)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

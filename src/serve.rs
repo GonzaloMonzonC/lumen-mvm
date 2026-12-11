@@ -557,6 +557,10 @@ fn handle_conn(
     let mut nodo_firma = String::new();
     let mut nodo_ts = String::new();
     let mut nodo_seq = String::new();
+    // Nombre declarado del nodo. Es una ETIQUETA, no la identidad: la identidad
+    // es la clave, y solo se usa para que el receptor vea de quién viene. Un
+    // emisor podría poner otro nombre; por eso el buzón filtra por CLAVE.
+    let mut nodo_nombre = String::new();
     loop {
         let mut hl = String::new();
         if reader.read_line(&mut hl)? == 0 {
@@ -633,6 +637,15 @@ fn handle_conn(
                 .chars()
                 .take(24)
                 .collect();
+        } else if lower.starts_with("x-lumen-nodo:") {
+            nodo_nombre = t
+                .splitn(2, ':')
+                .nth(1)
+                .unwrap_or("")
+                .trim()
+                .chars()
+                .take(64)
+                .collect();
         }
     }
 
@@ -644,11 +657,17 @@ fn handle_conn(
         return Ok(());
     }
 
-    // Auth: /health y /panel abiertos; el resto exige una key LUMEN, un token
-    // legacy o, si no hay ninguna identidad configurada, funciona en modo dev.
+    // Auth: /health, /panel y /relay abiertos; el resto exige una key LUMEN, un
+    // token legacy o, si no hay ninguna identidad configurada, funciona en modo dev.
+    //
+    // /relay va abierto a propósito: su credencial es la firma ed25519 del nodo
+    // (la misma pieza que `mcp:call`), no una API key. Si cayera detrás de esta
+    // puerta, un nodo de la flota tendría que tener además una key LUMEN para
+    // recoger su correo, y el buzón dejaría de servir para lo único que existe.
     let auth_info = resolve_auth(&auth, host, tokens);
     let auth_required = !tokens.is_empty() || has_llmkeys(host);
-    if path != "/health" && path != "/panel" && auth_required && auth_info.is_none() {
+    let ruta_abierta = path == "/health" || path == "/panel" || path == "/relay";
+    if !ruta_abierta && auth_required && auth_info.is_none() {
         return respond(
             &mut w,
             401,
@@ -775,6 +794,27 @@ fn handle_conn(
                 seq: nodo_seq,
             };
             let (code, out) = mcp_rpc(host, &body, &prueba);
+            respond(&mut w, code, "application/json", &out)
+        }
+        // ── El faro del relay: buzón de sobres entre nodos (ADR-005) ──────────
+        ("POST", "/relay") => {
+            let prueba = FirmaNodo {
+                clave: nodo_clave,
+                firma: nodo_firma,
+                ts: nodo_ts,
+                seq: nodo_seq,
+            };
+            let (code, out) = relay_escribe(host, &body, &prueba, &nodo_nombre);
+            respond(&mut w, code, "application/json", &out)
+        }
+        ("GET", "/relay") => {
+            let prueba = FirmaNodo {
+                clave: nodo_clave,
+                firma: nodo_firma,
+                ts: nodo_ts,
+                seq: nodo_seq,
+            };
+            let (code, out) = relay_lee(host, relay_desde(&target), &prueba);
             respond(&mut w, code, "application/json", &out)
         }
         ("GET", "/panel") => {
@@ -2694,6 +2734,318 @@ fn uso_bump(host: &Arc<Mutex<MemoryHost>>, client: &str, model: &str, prompt: &s
 }
 
 // ── Respuestas ────────────────────────────────────────────────────────
+
+// ── El faro del relay: buzón de sobres entre nodos (ADR-005) ──────────────
+//
+// Un nodo detrás de NAT solo puede SALIR. Para que tenga correo sin abrir un
+// puerto, el faro guarda sobres en un buzón y se los da a quien los pida
+// firmando con la clave a la que van dirigidos. Tres propiedades sostienen
+// todo lo demás:
+//
+//   1. La identidad va en la firma ed25519, NO en un parámetro: no existe la
+//      forma de pedir el correo de otro, ni la de enviar sin ser de la flota.
+//   2. El buzón se indexa por la CLAVE del destinatario (resuelta desde
+//      ^FLOTA), no por el nombre que declare el emisor. Suplantar un nombre
+//      no da acceso a un buzón.
+//   3. El faro no puede leer: el sobre llega ya cifrado por el cliente y aquí
+//      se trata como hex opaco.
+//
+// Los sobres caducan (7 días) y hay tope por buzón (200): el correo no se
+// acumula para siempre en la PDB.
+
+const RELAY_MAX_SOBRES: i64 = 200;
+const RELAY_TTL_S: i64 = 7 * 86_400;
+
+fn sha256_hex(datos: &[u8]) -> String {
+    use sha2::Digest;
+    let mut h = Sha256::new();
+    h.update(datos);
+    hex::encode(h.finalize())
+}
+
+/// Nombre de nodo → clave pública, leyendo `^FLOTA`. `None` si no está.
+fn relay_clave_de(host: &Arc<Mutex<MemoryHost>>, nombre: &str) -> Option<String> {
+    let n = nombre.trim();
+    if n.is_empty() {
+        return None;
+    }
+    let h = host.lock().ok()?;
+    let reg = lumen_nodo_lib::host_mvm::registro_de_flota(&h);
+    reg.barcos()
+        .iter()
+        .find(|(k, _)| k.trim().eq_ignore_ascii_case(n))
+        .map(|(_, b)| b.clave.trim().to_ascii_lowercase())
+        .filter(|c| !c.is_empty())
+}
+
+/// Clave pública → nombre de nodo. Cadena vacía si no está en `^FLOTA`.
+fn relay_nombre_de(host: &Arc<Mutex<MemoryHost>>, clave: &str) -> String {
+    let c = clave.trim().to_ascii_lowercase();
+    if c.is_empty() {
+        return String::new();
+    }
+    let h = match host.lock() {
+        Ok(h) => h,
+        Err(_) => return String::new(),
+    };
+    let reg = lumen_nodo_lib::host_mvm::registro_de_flota(&h);
+    for (nombre, b) in reg.barcos().iter() {
+        if b.clave.trim().to_ascii_lowercase() == c {
+            return nombre.clone();
+        }
+    }
+    String::new()
+}
+
+/// Valida firma, ventana temporal y `seq` monótono; devuelve el NOMBRE del
+/// remitente resuelto en `^FLOTA` (nunca el que declare la cabecera).
+///
+/// El `seq` se guarda en `RELAYSEQ`, separado de `MCPSEQ`: el cliente usa el
+/// reloj en milisegundos y ese valor, metido en el contador de `mcp_run`,
+/// dejaría al nodo sin poder ejecutar rutinas remotas para siempre.
+fn relay_identidad(
+    host: &Arc<Mutex<MemoryHost>>,
+    prueba: &FirmaNodo,
+    mensaje: &str,
+) -> Result<String, (u16, String)> {
+    if prueba.clave.is_empty()
+        || prueba.firma.is_empty()
+        || prueba.ts.is_empty()
+        || prueba.seq.is_empty()
+    {
+        return Err((
+            401,
+            err_json("el relay exige firma de nodo (X-Lumen-Clave, -Firma, -Ts, -Seq)"),
+        ));
+    }
+    let ts: i64 = prueba.ts.trim().parse().unwrap_or(0);
+    let seq: u64 = prueba.seq.trim().parse().unwrap_or(0);
+    let ahora = epoch_secs() as i64;
+    let firma_ok = match (hex_bytes(&prueba.clave), hex_bytes(&prueba.firma)) {
+        (Some(k), Some(f)) if k.len() == 32 && f.len() == 64 => {
+            lumen_nodo_lib::identidad::verificar(&k, mensaje.as_bytes(), &f).is_ok()
+        }
+        _ => false,
+    };
+    if !firma_ok {
+        return Err((401, err_json("firma invalida para la clave declarada")));
+    }
+    if (ahora - ts).abs() > 300 {
+        return Err((
+            401,
+            err_json(&format!("fuera de ventana temporal ({ts} vs {ahora})")),
+        ));
+    }
+    // Confianza: la clave tiene que estar en la flota. Se resuelve el nombre
+    // aquí porque el buzón y el remitente se marcan por identidad, no por lo
+    // que el emisor diga de sí mismo.
+    let nombre = relay_nombre_de(host, &prueba.clave);
+    if nombre.is_empty() {
+        return Err((
+            401,
+            err_json(&format!(
+                "la clave {} no esta en ^FLOTA (confianza no)",
+                prueba.clave.trim()
+            )),
+        ));
+    }
+    let ultimo: u64 = get_str(host, "RELAYSEQ", &[prueba.clave.trim()])
+        .trim()
+        .parse()
+        .unwrap_or(0);
+    if seq <= ultimo {
+        return Err((
+            401,
+            err_json(&format!("seq repetido o retrocedido ({seq} <= {ultimo})")),
+        ));
+    }
+    // Solo se consume el seq cuando la petición pasa: un envío rechazado no
+    // quema el contador del nodo.
+    set_str(host, "RELAYSEQ", &[prueba.clave.trim()], &seq.to_string());
+    Ok(nombre)
+}
+
+/// `POST /relay` — deja un sobre en el buzón del destinatario.
+fn relay_escribe(
+    host: &Arc<Mutex<MemoryHost>>,
+    body: &[u8],
+    prueba: &FirmaNodo,
+    declarado: &str,
+) -> (u16, String) {
+    // Se parsea con tolerancia: un cuerpo inválido no puede saltarse el 401.
+    // Si el JSON viene roto, `para`/`sobre` quedan vacíos y la firma falla
+    // igual — identidad primero, mundo después.
+    let req: J = serde_json::from_slice(body).unwrap_or(J::Null);
+    let para = req
+        .get("para")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let sobre = req
+        .get("sobre")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let digest = sha256_hex(sobre.as_bytes());
+    let mensaje = format!(
+        "RELAY-ENVIO/v1\n{}\n{}\n{}\n{}\n{}",
+        prueba.clave.trim().to_ascii_lowercase(),
+        para,
+        digest,
+        prueba.ts.trim(),
+        prueba.seq.trim()
+    );
+    // Autenticar ANTES de mirar forma o mundo: así el buzón no se convierte
+    // en un oráculo con el que un anónimo distinga 400 de 404.
+    let de = match relay_identidad(host, prueba, &mensaje) {
+        Ok(n) => n,
+        Err(e) => return e,
+    };
+    if para.is_empty() {
+        return (400, err_json("falta `para` (nodo destinatario)"));
+    }
+    // El sobre se valida DESPUÉS de autenticar: si no, un anónimo podría usar
+    // el 400 para distinguir «sobre mal formado» de «destinatario inexistente»
+    // y censar la flota.
+    if sobre.is_empty() || sobre.len() % 2 != 0 || hex_bytes(&sobre).is_none() {
+        return (
+            400,
+            err_json("el sobre tiene que ser hexadecimal (la carga ya cifrada por el cliente)"),
+        );
+    }
+    let destino = match relay_clave_de(host, &para) {
+        Some(k) => k,
+        None => {
+            return (
+                404,
+                err_json(&format!("el nodo {para} no esta en ^FLOTA")),
+            )
+        }
+    };
+    let id = get_i(host, "RELAYN", &[&destino]) + 1;
+    let ahora = epoch_secs() as i64;
+    let entrada = json!({
+        "id": id,
+        "de": de,
+        "para": para,
+        "sobre": sobre,
+        "ts": ahora,
+        // Etiqueta que declaró el emisor. No es la identidad (esa es `de`,
+        // resuelta en ^FLOTA); se guarda solo para poder auditar después.
+        "declarado": declarado.trim(),
+    })
+    .to_string();
+    set_str(host, "RELAY", &[&destino, &id.to_string()], &entrada);
+    set_str(host, "RELAYN", &[&destino], &id.to_string());
+    relay_poda(host, &destino, id);
+    (
+        200,
+        json!({"ok": true, "id": id, "para": para}).to_string(),
+    )
+}
+
+/// `GET /relay?desde=N` — devuelve los sobres del PROPIO buzón del firmante.
+fn relay_lee(
+    host: &Arc<Mutex<MemoryHost>>,
+    desde: Option<i64>,
+    prueba: &FirmaNodo,
+) -> (u16, String) {
+    let desde = desde.unwrap_or(0).max(0);
+    let mensaje = format!(
+        "RELAY-LECTURA/v1\n{}\n{}\n{}\n{}",
+        prueba.clave.trim().to_ascii_lowercase(),
+        desde,
+        prueba.ts.trim(),
+        prueba.seq.trim()
+    );
+    let yo = match relay_identidad(host, prueba, &mensaje) {
+        Ok(n) => n,
+        Err(e) => return e,
+    };
+    // El buzón es la clave del firmante. No hay parámetro que lo cambie.
+    let buzon = prueba.clave.trim().to_ascii_lowercase();
+    let mut mensajes: Vec<J> = Vec::new();
+    if let Ok(h) = host.lock() {
+        let raiz = vec![Subscript::String(buzon.clone())];
+        let mut cur: Option<Subscript> = None;
+        while let Ok(Some(s)) = h.order("RELAY", &raiz, cur.as_ref(), 1) {
+            let k = sub_to_string(&s);
+            cur = Some(s);
+            let id = k.parse::<i64>().unwrap_or(0);
+            if id <= desde {
+                continue;
+            }
+            if let Ok(Some(v)) = h.get(
+                "RELAY",
+                &[Subscript::String(buzon.clone()), Subscript::String(k)],
+            ) {
+                if let Ok(j) = serde_json::from_str::<J>(&v.as_string()) {
+                    mensajes.push(j);
+                }
+            }
+        }
+    }
+    (
+        200,
+        json!({"ok": true, "nodo": yo, "desde": desde, "mensajes": mensajes}).to_string(),
+    )
+}
+
+/// Poda del buzón: lo que pasa del tope o de 7 días se borra. Se hace al
+/// escribir (no en un cron) para que un buzón que nadie toca no crezca.
+fn relay_poda(host: &Arc<Mutex<MemoryHost>>, destino: &str, ultimo_id: i64) {
+    let corte_id = ultimo_id - RELAY_MAX_SOBRES;
+    let corte_ts = epoch_secs() as i64 - RELAY_TTL_S;
+    let mut caducados: Vec<String> = Vec::new();
+    if let Ok(h) = host.lock() {
+        let raiz = vec![Subscript::String(destino.to_string())];
+        let mut cur: Option<Subscript> = None;
+        while let Ok(Some(s)) = h.order("RELAY", &raiz, cur.as_ref(), 1) {
+            let k = sub_to_string(&s);
+            cur = Some(s);
+            let por_id = k.parse::<i64>().map(|n| n <= corte_id).unwrap_or(false);
+            let por_ts = h
+                .get(
+                    "RELAY",
+                    &[Subscript::String(destino.to_string()), Subscript::String(k.clone())],
+                )
+                .ok()
+                .flatten()
+                .and_then(|v| serde_json::from_str::<J>(&v.as_string()).ok())
+                .and_then(|j| j.get("ts").and_then(|t| t.as_i64()))
+                .map(|t| t < corte_ts)
+                .unwrap_or(false);
+            if por_id || por_ts {
+                caducados.push(k);
+            }
+        }
+    }
+    for k in caducados {
+        if let Ok(mut h) = host.lock() {
+            let _ = h.kill(
+                "RELAY",
+                &[Subscript::String(destino.to_string()), Subscript::String(k)],
+            );
+        }
+    }
+}
+
+/// Lee `desde=N` de la query. Sin query o sin número, `None`.
+fn relay_desde(target: &str) -> Option<i64> {
+    let q = target.split_once('?')?.1;
+    for par in q.split('&') {
+        let (k, v) = match par.split_once('=') {
+            Some(x) => x,
+            None => continue,
+        };
+        if k.eq_ignore_ascii_case("desde") {
+            return v.trim().parse::<i64>().ok();
+        }
+    }
+    None
+}
 
 fn err_json(msg: &str) -> String {
     json!({"error": {"message": msg, "type": "invalid_request_error"}}).to_string()

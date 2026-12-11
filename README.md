@@ -244,15 +244,25 @@ camino de los datos.
 
 **Lo que falta, dicho claro:**
 
-- **Relay de datos — construido el buzón; falta desplegarlo y cifrarlo.** El
-  nodo que solo puede salir ya tiene buzón de sobres firmado (`src/relay.rs`,
-  ADR-005 opción C paso A): autentica **antes** de mirar el cuerpo, así que un
-  anónimo recibe 401 y no puede censar la flota; el buzón va indexado por clave,
-  el cursor es por buzón, el sobre tiene tope de 64 KB (413) y el lote de arranque
-  son los últimos 200. Medido en nodo local: **10/10 negativas** y entrega real
-  maat→seshat con aislamiento (seshat ve 2, maat ve 0). Falta: desplegarlo en un
-  nodo (el binario de neferu todavía lo tiene detrás del gate de API key) y el
-  cifrado del sobre (ADR-007, X25519 pendiente).
+- **Relay de datos — buzón construido y desplegado; falta el cifrado del
+  sobre.** El nodo que solo puede salir ya tiene buzón de sobres firmado
+  (`src/relay.rs`, ADR-005 opción C paso A): autentica **antes** de mirar el
+  cuerpo, así que un anónimo recibe 401 y no puede censar la flota; el buzón va
+  indexado por clave, el cursor es por buzón, el sobre tiene tope de 64 KB (413)
+  y el lote de arranque son los últimos 200. Medido en nodo local: **10/10
+  negativas** y entrega real maat→seshat con aislamiento (seshat ve 2, maat ve
+  0). **En producción desde el 2026-12-11** (neferu, ARMv7, :8140): un
+  `POST /relay` anónimo devuelve el **401 del sobre** —ya no el del gate de API
+  key— y un sobre firmado cruzó internet desde L13:
+  `{"de":"maat","id":1,"ok":true,"para":"neferu"}`. Falta el cifrado del sobre
+  (ADR-007, X25519 pendiente).
+- **El nodo de la NAS no se relanza solo**: `crontab` vacío y sin claves en el
+  entorno del proceso, así que un reinicio de la máquina deja el nodo parado
+  hasta que alguien lanza `llmsrv_launch.sh`. Abierto.
+- **`LUMEN_KEY_PEPPER` no está definida en producción**: el nodo arranca con el
+  pepper de desarrollo y lo avisa en `serve.log`. Definirla invalidaría las API
+  keys ya emitidas, así que es una decisión de operación, no un descuido.
+
 - **Un directorio con una URL muerta corta la sincronización**: sigue abierto.
   `%FARO.m` llama a `$DEVICE("http:get")` sin red de error —si el nodo no
   responde, el recorrido muere ahí— y `^FARO("_lista")` solo añade, nunca poda:

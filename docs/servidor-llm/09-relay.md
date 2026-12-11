@@ -131,6 +131,26 @@ Las diez negativas se ejecutan solas:
 python tools/prueba_relay.py --url http://127.0.0.1:8199    →    10/10
 ```
 
+## Estado, medido
+
+**Desplegado y funcionando en producción desde el 2026-12-11** (nodo `neferu`,
+NAS DS216se, ARMv7 soft-float, puerto 8140):
+
+| Sonda | Resultado |
+|---|---|
+| `POST /relay` anónimo, por internet | **401 del sobre** (`exige firma de nodo`) — no el 401 del gate de API key, que era el síntoma de que el binario aún no tenía la exención |
+| sobre firmado L13 → neferu | `{"de":"maat","id":1,"ok":true,"para":"neferu"}` |
+| `GET /relay?desde=N` firmado como `maat` | devuelve solo lo suyo (`n:1`), no lo dirigido a neferu |
+| `^RELAY("seq")` en la PDB del faro | 2 |
+
+El envío de `maat` cruzó internet con el cliente del propio repo:
+`python tools/relay.py --dir ../expertos-demo/maat --nodo maat --url https://neferu-llm.cadences.app envia neferu <hex>`.
+
+Lo que **no** está verificado: la lectura firmada **como `neferu` desde la
+propia NAS**, porque su `python3` (3.8) no trae `cryptography` y en esa máquina
+no se instala nada. El aislamiento del buzón se comprobó por el lado de `maat`
+(ve lo suyo, no lo ajeno) y leyendo `^RELAY` en la PDB.
+
 ## Lo que el relay no promete
 
 - **No hay cifrado de extremo a extremo todavía.** El faro transporta bytes

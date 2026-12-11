@@ -53,7 +53,20 @@ responder. Con el umbral del nodo, un resultado vacío es una respuesta legítim
 parar la tarea antes: el `.exe` en ejecución no se puede sobrescribir (`os error 5`).
 
 **ARMv7 (NAS)** — compilación cruzada con `musl-cross` en Docker y copia por SSH.
-El binario resultante es estático; no necesita librerías en destino.
+El binario resultante es estático; no necesita librerías en destino. La receta
+exacta, con el coste medido (10 m 32 s) y la verificación del ELF, está en
+[`../caso-nas-ds216se.md`](../caso-nas-ds216se.md) §6.
+
+Tres cosas que se aprenden a golpes en esa máquina:
+
+- **No hay sftp**: `scp` muere con `subsystem request failed on channel 0`. Se
+  envía con `cat binario | ssh host 'cat > destino'` y se comparan los `sha256`.
+- **El binario migra la base al arrancar** (`migra_subindices`): reescribe los
+  subíndices que son números canónicos. Antes de sustituirlo, **copia la PDB** y
+  prueba el binario nuevo contra la copia en otro puerto.
+- **No hay autostart**: `crontab` está vacío y el proceso no lleva claves en el
+  entorno. Si la máquina reinicia, el nodo no vuelve solo; hay que lanzar
+  `llmsrv_launch.sh` a mano.
 
 **Cualquier sitio** — un contenedor con el binario y la base basta. El nodo no
 necesita Python, ni servicio de base de datos, ni dependencias del sistema.

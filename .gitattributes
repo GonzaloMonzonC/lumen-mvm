@@ -1,0 +1,9 @@
+# EOL: los ficheros que se ejecutan EN LA NAS van siempre con LF.
+# Con CRLF, /bin/sh muere con "/bin/sh^M: bad interpreter" y la MVM lee
+# basura al final de cada línea de rutina. Windows (core.autocrlf=true)
+# no debe meter \r en estos.
+*.m      text eol=lf
+*.sh     text eol=lf
+*.init   text eol=lf
+*.run    text eol=lf
+*.service text eol=lf

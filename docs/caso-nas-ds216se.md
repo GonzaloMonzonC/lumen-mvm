@@ -34,8 +34,11 @@ sobre la API directa del crate) y con features mínimas (`sqlite` sí;
   `RESUMEN^NAS`; el heartbeat persiste en SQLite).
 - Medición instrumentada en el propio binario (`--mem`): `VmHWM` en Linux,
   `PeakWorkingSet` en Windows — el proceso **se mide a sí mismo**.
-- Cross-compile: `cargo zigbuild` (zig 0.16.0 + cargo-zigbuild 0.23.4, sin WSL/Docker).
-  Target final: **`armv7-unknown-linux-musleabi`** (soft-float, static).
+- Cross-compile: **Docker** con `messense/rust-musl-cross:armv7-musleabi` (rustc +
+  musl-cross, gcc 12.4.0 soft-float). La vía `cargo zigbuild` se probó y **no es
+  utilizable** en la máquina de desarrollo: zig no está instalado y el
+  `cargo zigbuild` falla con `Failed to find zig`. Target final:
+  **`armv7-unknown-linux-musleabi`** (soft-float, static).
 
 ## 4. Resultados
 
@@ -374,13 +377,29 @@ python seed_mini.py --db mini-pdb-10k.db --extra-rows 10000
 cargo build --release
 
 # 3. Cross para la NAS (SOFT-FLOAT obligatorio)
-rustup target add armv7-unknown-linux-musleabi
-cargo zigbuild --release --target armv7-unknown-linux-musleabi --bin mvm-nas
-python check_elf.py target/armv7-unknown-linux-musleabi/release/mvm-nas
+#    Por Docker: la vía `cargo zigbuild` NO está disponible en la máquina de
+#    desarrollo (zig no instalado) y se abandonó tras comprobarlo. La imagen
+#    messense/rust-musl-cross trae rustc + musl-cross con gcc soft-float.
+#    Target dir FUERA del repo para no ensuciarlo.
+MSYS_NO_PATHCONV=1 docker run --rm \
+  -v "$PWD":/home/rust/src \
+  -v C:/Users/gonzalo/ct-build-armv7:/home/rust/target \
+  -e CARGO_TARGET_DIR=/home/rust/target \
+  -w /home/rust/src \
+  messense/rust-musl-cross:armv7-musleabi \
+  cargo build --release --target armv7-unknown-linux-musleabi
+# coste medido: 10 m 32 s (2026-12-11, L13)
 
-# 4. Despliegue y medición (SSH; contraseña por env)
-SSH_PASS='...' python nas_preflight.py
-SSH_PASS='...' python nas_measure.py
+# 4. Verificar el ELF antes de enviarlo: EM_ARM, flags 0x5000200 (soft-float),
+#    estático, 32 bits. Un hard-float muere con SIGILL en la primera operación.
+python C:/Users/gonzalo/elfcheck.py \
+  C:/Users/gonzalo/ct-build-armv7/armv7-unknown-linux-musleabi/release/lumen-mvm
+
+# 5. Despliegue (SSH). La NAS NO tiene subsistema sftp: `scp` falla con
+#    "subsystem request failed on channel 0". Se envía por tubería y se
+#    comprueba el hash en destino.
+cat lumen-mvm | ssh nasdedavid@192.168.1.14 'cat > /volume1/backup/neferu/lumen-mvm.new'
+ssh nasdedavid@192.168.1.14 'chmod +x /volume1/backup/neferu/lumen-mvm.new && sha256sum /volume1/backup/neferu/lumen-mvm.new'
 ```
 
 ## 7. Trazabilidad

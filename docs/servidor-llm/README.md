@@ -23,6 +23,7 @@ no responde de memoria; recupera de su propia base, cita lo que usa y dice
 | [`06-operacion.md`](06-operacion.md) | arrancar, exponer, `--ro`, y qué mirar cuando algo falla |
 | [`07-foro.md`](07-foro.md) | el foro: presencia, salas, mensajes, cursor, privadas y escritura web |
 | [`08-rutas-dinamicas.md`](08-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
+| [`09-relay.md`](09-relay.md) | el nodo detrás de NAT: buzón de sobres firmado, y qué no promete |
 
 ## En una frase
 

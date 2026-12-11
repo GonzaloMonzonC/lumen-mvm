@@ -12,6 +12,7 @@
 //! La salida de M va a stdout; banner/prompt/diagnóstico a stderr (pipeable).
 
 mod net;
+mod relay;
 mod serve;
 mod time_shim;
 
@@ -351,6 +352,8 @@ fn seed_sysinfo(host: &mut MemoryHost, cfg: &Config, arranque: &str) {
 
 struct Config {
     pdb: Option<String>,
+    /// Abre la base en solo lectura (MDB_RDONLY): nada puede escribirla.
+    ro: bool,
     routines: Vec<PathBuf>,
     exec: Option<String>,
     gas: u64,
@@ -371,6 +374,7 @@ struct Config {
 fn parse_args() -> Result<(Config, Option<PathBuf>), String> {
     let mut cfg = Config {
         pdb: None,
+        ro: false,
         routines: Vec::new(),
         exec: None,
         gas: DEFAULT_GAS,
@@ -393,6 +397,8 @@ fn parse_args() -> Result<(Config, Option<PathBuf>), String> {
                 std::process::exit(0);
             }
             "-p" | "--pdb" => cfg.pdb = Some(args.next().ok_or("-p requiere ruta")?),
+            // Solo lectura: sandbox y auditoria entre nodos.
+            "--ro" | "--solo-lectura" => cfg.ro = true,
             "-r" | "--routines" => cfg
                 .routines
                 .push(PathBuf::from(args.next().ok_or("-r requiere directorio")?)),
@@ -529,13 +535,36 @@ fn load_host(cfg: &Config) -> Result<MemoryHost, String> {
                     "· store LMDB directo (sin precarga): {p} · durabilidad={}",
                     if nosync { "nosync" } else { "sync" }
                 );
-                MemoryHost::from_lmdb_con_durabilidad(p, nosync)?
+                if cfg.ro {
+                    eprintln!("· store LMDB SOLO LECTURA: {p} (ninguna escritura es posible)");
+                    MemoryHost::from_lmdb_ro(p)?
+                } else {
+                    MemoryHost::from_lmdb_con_durabilidad(p, nosync)?
+                }
             } else {
-                MemoryHost::from_sqlite(p)?
+                if cfg.ro {
+                    eprintln!("· PDB SOLO LECTURA {p}: se lee todo, no se persiste nada");
+                    MemoryHost::from_sqlite_ro(p)?
+                } else {
+                    MemoryHost::from_sqlite(p)?
+                }
             }
         }
         None => MemoryHost::default(),
     };
+    // Canonicalización de subíndices (11-dic-2026): un subíndice es un NODO, no
+    // un valor con tipo, así que `^X("14")` y `^X(14)` tienen que ser la misma
+    // fila. Las escritas por el motor viejo como texto se reescriben aquí una
+    // vez; es idempotente (la segunda vez migra 0) y no toca el índice del RAG.
+    if !cfg.ro {
+        match host.migra_subindices() {
+            Ok((0, 0)) => {}
+            Ok((m, c)) => eprintln!(
+                "[pdb] subindices canonicalizados: {m} migrados, {c} colapsados (eran el mismo nodo)"
+            ),
+            Err(e) => eprintln!("[pdb] migracion de subindices FALLIDA: {e}"),
+        }
+    }
     for dir in &cfg.routines {
         load_routines(&mut host, dir)?;
     }

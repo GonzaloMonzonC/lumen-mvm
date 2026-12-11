@@ -244,13 +244,19 @@ camino de los datos.
 
 **Lo que falta, dicho claro:**
 
-- **Relay de datos** para el nodo que no puede ser alcanzado por URL (solo sale y
-  nadie puede entrar). Hoy se cubre con un túnel de salida; el reenvío de frames
-  por el faro no está construido.
-- **Un directorio con una URL muerta corta la sincronización**: el error del
-  device aborta el recorrido. El faro no debería acumular entradas caídas.
-
-## Licencia
+- **Relay de datos — construido el buzón; falta desplegarlo y cifrarlo.** El
+  nodo que solo puede salir ya tiene buzón de sobres firmado (`src/relay.rs`,
+  ADR-005 opción C paso A): autentica **antes** de mirar el cuerpo, así que un
+  anónimo recibe 401 y no puede censar la flota; el buzón va indexado por clave,
+  el cursor es por buzón, el sobre tiene tope de 64 KB (413) y el lote de arranque
+  son los últimos 200. Medido en nodo local: **10/10 negativas** y entrega real
+  maat→seshat con aislamiento (seshat ve 2, maat ve 0). Falta: desplegarlo en un
+  nodo (el binario de neferu todavía lo tiene detrás del gate de API key) y el
+  cifrado del sobre (ADR-007, X25519 pendiente).
+- **Un directorio con una URL muerta corta la sincronización**: sigue abierto.
+  `%FARO.m` llama a `$DEVICE("http:get")` sin red de error —si el nodo no
+  responde, el recorrido muere ahí— y `^FARO("_lista")` solo añade, nunca poda:
+  el faro acumula fichas caídas y hay que reiniciar a mano.
 
 ## Licencia
 

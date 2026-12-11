@@ -1,0 +1,13 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# runit script para termux-services — lumen-mvm --cron en Android (Termux)
+# Rescatado del kit de mvm-nas (2026-12): binario renombrado a lumen-mvm y
+# fichero en LF (en mvm-nas estaba en CRLF).
+# instalación:
+#   pkg install termux-services
+#   mkdir -p $PREFIX/var/service/lumen-mvm
+#   cp este fichero a $PREFIX/var/service/lumen-mvm/run && chmod +x
+#   ln -sf $PREFIX/share/termux-services/svlogger $PREFIX/var/service/lumen-mvm/log
+#   sv up lumen-mvm
+# Aviso honesto: Android aplica Doze → los ticks pueden llegar tarde o
+# agruparse; para puntualidad real, mantener Termux despierto (wake-lock).
+exec $HOME/mvm/lumen-mvm -p $HOME/mvm/mini-pdb.db -r $HOME/mvm/routines --cron

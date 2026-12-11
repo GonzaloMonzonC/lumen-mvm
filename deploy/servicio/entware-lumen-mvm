@@ -1,0 +1,29 @@
+#!/bin/sh
+# lumen-mvm --cron como servicio init.d (Entware / busybox / NAS con init.d)
+# Rescatado del kit de mvm-nas (2026-12). Cambios al traerlo aquí:
+#   - el binario se llama lumen-mvm, no mvm-nas
+#   - el fichero va en LF (en mvm-nas estaba en CRLF y habría muerto en el
+#     router con "/bin/sh^M: bad interpreter")
+# instalación: copiar a /opt/etc/init.d/S99lumen-mvm (Entware) o /etc/init.d/
+#              chmod +x · para arrancar: S99lumen-mvm start
+DIR=/opt/mvm
+BIN="$DIR/lumen-mvm"
+
+case "$1" in
+  start)
+    if start-stop-daemon -S -q -b -x "$BIN" -- -p "$DIR/mini-pdb.db" -r "$DIR/routines" --cron; then
+      echo "lumen-mvm --cron arrancado"
+    else
+      echo "lumen-mvm ya estaba corriendo o fallo al arrancar"
+    fi
+    ;;
+  stop)
+    start-stop-daemon -K -q -x "$BIN" && echo "lumen-mvm parado" || echo "no estaba corriendo"
+    ;;
+  restart)
+    "$0" stop; sleep 1; "$0" start
+    ;;
+  *)
+    echo "uso: $0 start|stop|restart"; exit 1
+    ;;
+esac

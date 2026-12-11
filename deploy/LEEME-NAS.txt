@@ -1,0 +1,188 @@
+################################################################################
+# ESTADO (2026-12-11) — este texto es el LEEME del paquete **mvm-nas v0.2.0**
+# (sep-2026). Se conserva porque sus medidas y sus trampas siguen siendo
+# ciertas, pero NO es la guía del nodo de hoy. Lo que cambió:
+#
+#   - El binario se llama **lumen-mvm**, no `mvm-nas` (fusión de los dos repos).
+#   - El nodo de producción es **/volume1/backup/neferu** (no .../mvm-nas) y
+#     corre `lumen-mvm 0.3.1` con `--serve --port 8140`, no `--cron` a secas.
+#   - La receta de compilación es **Docker** (messense/rust-musl-cross:
+#     armv7-musleabi). `cargo zigbuild` NO es utilizable en la máquina de
+#     desarrollo: zig no está instalado. Ver docs/servidor-llm/06-operacion.md.
+#   - El nodo **no se relanza solo**: `crontab` vacío. Hay que arrancarlo a mano.
+#   - Dentro de ese directorio viven ahora también el foro, las salas, el faro,
+#     el modo `--ro` y el relay (docs/servidor-llm/07-foro.md y 09-relay.md).
+#
+# Lo que sigue vigente y hay que leer: SOFT-FLOAT obligatorio (0x05000200), el
+# PJ4B no ejecuta hard-float (SIGILL), y los picos de RSS medidos.
+################################################################################
+
+MVM-NAS v0.2.0 — paquete para la NAS02 (DS216se, ARMv7, DSM 7.1.1) — 14-sep-2026
+   (LUMEN · consola MVM (M-Light) mínima, sin Python)
+================================================================================
+Estado: EN PRODUCCIÓN EXPERIMENTAL en /volume1/backup/mvm-nas/
+Binario: 3.804.944 B (armv7-unknown-linux-musleabi, SOFT-FLOAT)
+Resultados medidos (pico VmHWM real): 15 filas → 1,3 MB · 2k → 2,1 MB · 10k → 5,1 MB.
+Detalle completo: ../docs/caso-nas-ds216se.md
+
+IMPORTANTE — el binario de este paquete es SOFT-FLOAT (armv7-unknown-linux-musleabi).
+El PJ4B de la DS216se NO ejecuta el codegen hard-float de Rust (SIGILL). NO sustituir
+por un build musleabihf.
+
+NOVEDADES v0.2.0 (14-sep-2026)
+------------------------------
+- Branding LUMEN: banner «mvm-nas — LUMEN M-Light 3.0.0-rust · v0.2.0» y
+  ^SYSINFO("version") = "LUMEN M-Light … · mvm-nas 0.2.0".
+- CLI: -? / /? / --help muestran ayuda; errores de parámetros muestran ayuda;
+  una .db pasada sin -p da el hint correcto.
+- HTTP/TLS DIRECTO en el nodo (minreq+rustls; medido: HTTPS OK, cero SIGILL).
+  LAN bajo allowlist:  S ^CONFIG("http_allow")="192.168.1.10"
+- DDP por REFERENCIA (montajes): el nodo lee nss del hub bajo demanda sin
+  materializar.  %DM (montajes) + $DEVICE("ddp:cache") (stats/clear).
+- LLM directo: `$DEVICE("llm:call", prompt, [system], [provider], [model])` —
+  verificado en este hardware (703 ms). Key en `^CONFIG("llm_key_deepseek")`
+  (o por env; el env gana).
+- JIT sigue desactivado por defecto (--jit solo pruebas).
+
+UTILIDADES %G (estilo MSM, M puro)
+----------------------------------
+  D ^%G              menú de utilidades
+  D ^%SS             estado del sistema (nodo/versión/PDB/$H/pico RSS)
+  D ^%GD             directorio de globals (namespaces + rutinas)
+  D ^%GL("KANBAN")   listado de un global (subárbol recursivo)
+  D ^%GS("KANBAN")   volcar global como sentencias M (export/replay)
+  D ^%E("NAS")       editor de líneas (^EDIT) — guardar con  :save NAS
+  D ^%DS             sync DDP (estado / pull / push)
+  D ^%DM             refs DDP (listar / montar / desmontar nss)
+
+AGENTES (F5) — el nodo crea agentes y habla con otras MVM
+--------------------------------------------------------
+  D ^%AG                    roster: agentes del nodo + del ecosistema
+  D ^%AG("R")               refrescar registro desde el hub (pull ^AGENTES)
+  D ^%NA("slug","brief")    crear agente nativo (identidad via %MR gratis)
+  D ^%NA("slug")            ficha del agente
+  D ^%AV("slug","mensaje")  VOZ PRESTADA: hablar con un agente de otra MVM
+  --chat vigia              arrancar el chat YA en modo agente (--chat <slug>)
+  --chat:  /ag · /ag slug · /nuevo slug: brief · /voz slug: msg
+           AGENCIA: el chat ve su contexto vivo y, si falta un dato, propone
+           «§HACER: …» — responde «si» y LO EJECUTA el (ya no dicta recetas M).
+
+%SS (F6) — el top del nodo (estilo MSM)
+---------------------------------------
+  D ^%SS                    proceso (pid/uptime/RSS/CPU/threads/fds), RAM/load,
+                            PDB, jobs (%WD/%SY/%HB), DDP, router y agentes
+  en el chat: /top [n]      la misma vista VIVA (refresco 2 s)
+  DEFAULTS: ./mvm-nas sin -p/-r ya carga mini-pdb.db + routines/
+
+%RAG (F7) — memoria recuperable (TF-IDF local, sin deps externas)
+---------------------------------------------------------------
+  D RAGIDX^%RAG("CRONICA")  indexa la crónica → ^RAG("doc",…)
+  D ^%RAG("pregunta")       recupera top-k y responde citando [id] (via %MR gratis)
+  D ^%RAG("stats")          docs/chars del corpus
+  en el chat: /rag <pregunta> · /ragidx
+  el corpus ^RAG viaja solo:  D ^%DS("RAG","U")  (push DDP)
+  CORPUS ACTUAL: 575 docs (12 libros + crónica) · regenerar: python build_books_rag.py
+                 (PC) e importar en la NAS: ./mvm-nas corpus_rag.m (~130 s)
+
+ACCESO SSH DESDE FUERA (14-sep-2026) — túnel cloudflared `vm-nas02` (corre en el PC)
+-----------------------------------------------------------------------------------
+  host:  vm-nas02.cadences.app   (CNAME → túnel a63a9910; TCP → 192.168.1.14:22)
+  desde un PC con cloudflared instalado:
+     ssh -o ProxyCommand="cloudflared access ssh --hostname %h" nasdedavid@vm-nas02.cadences.app
+   o en dos pasos:
+     cloudflared access tcp --hostname vm-nas02.cadences.app --url 127.0.0.1:2222
+     ssh -p 2222 nasdedavid@127.0.0.1
+  arranque del túnel (PC): doble clic ~\.cloudflared\vm-nas02-start.bat
+  config: ~\.cloudflared\vm-nas02.yml · log: ~\.cloudflared\vm-nas02.log
+  nota: los clientes SSH "planos" (p.ej. móvil/redock) no hablan el protocolo
+        cloudflared → usarán la consola web del nodo (F8d) o Tailscale/ngrok.
+
+CONSOLA EN VIVO (F8d, 14-sep-2026) — el nodo asomado a la web
+-------------------------------------------------------------
+  nas_bridge.py (Python 3.8 stdlib) en la NAS, puerto 8123:
+    GET  /health             → {ok, host, uptime_s}
+    POST /run   {cmd}        → ./mvm-nas -e '<cmd>'      (X-Bridge-Key obligatoria)
+    POST /rag   {p, filtro}  → D ^%RAG("<p>","RAG",4,"<filtro>")
+    POST /term  {sid, cmd}   → SESIÓN VIVA del REPL (pty): estado entre comandos y
+                               R/READ vivo (la máquina pregunta y el usuario responde)
+    POST /term/kill {sid}    → cierra la sesión
+  READ vivo (14-sep-2026): el REPL coge el lock de stdin POR ITERACIÓN para que R
+  pueda bloquear y leer la línea del usuario (Stdin NO es reentrante: mantener el
+  lock = deadlock del hilo).
+  clave: /volume1/backup/mvm-nas/bridge.key (600) — la misma en Pages «libros» (MAQUINA_BRIDGE_KEY)
+  relanzar tras reinicio de la NAS:
+    cd /volume1/backup/mvm-nas && setsid nohup python3 nas_bridge.py 8123 > bridge.log 2>&1 < /dev/null &
+  túnel (en vm-nas02.yml): nas-console.cadences.app → http://192.168.1.14:8123
+  web: libros.cadenceslab.com/maquina/<libro>/ → panel «🖥 Consola»
+  PENDIENTE: autostart del bridge (tarea DSM) tras reboot de la NAS.
+
+DDP (F2/F2c) — el nodo habla con el hub del PC (192.168.1.10:8081)
+------------------------------------------------------------------
+  (una vez)  S ^CONFIG("ddp_peer")="http://192.168.1.10:8081"
+  (una vez)  S ^CONFIG("ddp_hmac_key")="<clave del hub>"
+  (una vez)  S ^CONFIG("http_allow")="192.168.1.10"      ; LAN permitida
+  D ^%DS              estado (peer + health)
+  D ^%DS("KANBAN")    pull: trae del hub y aplica en local
+  D ^%DS("NS","U")    push: sube el subárbol local al hub
+  ; REFS (sin materializar, caché acotada):
+  S ^CONFIG("mount","KANBAN")="KANBAN"
+  W $G(^KANBAN("niche","niche_4","name"))    ; fetch bajo demanda
+  D ^%DM("KANBAN",0)                          ; desmontar
+  ; WEB (Jina):  W $DEVICE("http:get","https://r.jina.ai/https://example.com","{""User-Agent"":""curl/8.5.0""}"),!
+
+COMANDOS ÚTILES (por SSH, usuario nasdedavid)
+---------------------------------------------
+  cd /volume1/backup/mvm-nas
+  free -m                                        # RAM libre
+  ./mvm-nas -?                                   # ayuda CLI
+  ./mvm-nas -p mini-pdb.db -r routines --mem     # REPL interactivo
+  ./mvm-nas -p mini-pdb.db -r routines --mem -e 'D RESUMEN^NAS'
+  ./mvm-nas -p mini-pdb-10k.db --mem -e 'S c=0,k="" F  S k=$O(^BUF(k)) Q:k=""  S c=c+1 W "filas=",c,!'
+
+REPL: mvm> D SALUDO^NAS · D HB^NAS · D ^%G · :mem · :info · :vars · ? · :q
+
+TAREAS PROGRAMADAS (F4)
+----------------------
+  f4/run.sh hb    latido al hub            (DSM: cada 15 min)
+  f4/run.sh sy    sync TNODO+CRONICA       (DSM: cada hora)
+  f4/run.sh wd    watchdog salud -> ^SALUD (DSM: cada hora)
+  Logs: f4/hb.log · f4/sy.log · f4/wd.log
+  Tareas DSM: ids 4/5/6 = LUMEN heartbeat/sync/watchdog
+              (listar: sudo /usr/syno/bin/synoschedtask --get)
+  Registrar:  python nas_f4_tasks.py  (desde el PC; --sync ya incluido)
+
+CHAT CON LUMEN (lenguaje natural, router gratis $0)
+---------------------------------------------------
+  ./mvm-nas -p mini-pdb.db -r routines --chat
+  (rutas gratis: ^LLMFREE(1..N) · stats: ^ROUTER("stats") · DS solo excepcional)
+
+MANOS SSH (device ssh:exec — 16-sep-2026)
+-----------------------------------------
+  D ^%SH                          ayuda + allowlist (^CONFIG("ssh_allow"))
+  D TOP^%SH                       demo: uptime via ssh localhost
+  D ^%SH("user@host","comando")   ejecuta y devuelve la salida
+  Auth: claves de ~/.ssh del usuario (nunca passwords) · localhost siempre permitido
+
+NEFERU (instancia aislada de los libros — 16-sep-2026)
+------------------------------------------------------
+  Dir: /volume1/backup/neferu/ (binario + mini-pdb.db + routines/ + bridge :8124)
+  Operar: cd /volume1/backup/neferu && ./mvm-nas -p mini-pdb.db -r routines -e '...'
+  Consola web: neferu-console.cadences.app (bridge :8124) — la usa /maquina
+  Aislada por construcción: SIN ddp, SIN ssh, SIN agentes externos (no está en su BD).
+  Detalle: docs/neferu.md  ·  Re-crear: nas_neferu_setup.py
+  Personalidades: D SEED^%F4 (16 canon) + D SEED^%F5 (la ciudad; 48 totales)
+  Voces: voces_rag.m → import/%VOCES.m (1.275 frases citables) · hablar: /ag <slug>
+  Web /consola: pantalla completa (selector de voces + lentes) · bridge: GET /roster
+
+RE-MEDICIÓN Y BATERÍA (desde el PC, con el repo mvm-nas)
+--------------------------------------------------------
+  SSH_PASS='...' python nas_measure.py    # 3 tiers de memoria
+  SSH_PASS='...' python nas_battery.py    # batería v7: 37 casos → tests/battery_report.txt
+  SSH_PASS='...' python tests/run_suite.py  # suite M narrativa (8 rutinas) → tests/evidence/
+                                            #   (requiere tests/ desplegado: cp tests/routines/*.m /z/mvm-nas/tests/)
+
+CRITERIOS / PLAN B
+------------------
+- OK: pico < 25 MB (cumplido ×5-20) · sin SIGILL (soft-float) · sin errores de exec.
+- Si algún día falla el reloj (EINVAL/time panic): verificar que src/time_shim.rs está
+  en el build (se incluye solo para linux+arm).

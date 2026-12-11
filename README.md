@@ -107,6 +107,11 @@ El hierro viejo no es el destino: es el **banco de pruebas**. Una DS216se de
 Si un nodo entero funciona ahí, en un contenedor de 64 MB sobra sitio. Ese es el
 criterio: no «funciona en mi portátil», sino «funciona donde no debería».
 
+Para llevarlo a ese hierro hay kit en [`deploy/`](deploy/): arranques de servicio
+para **Entware/init.d, OpenWrt (procd) y Termux**, y los dos LEEME del paquete
+histórico —soft-float obligatorio, `e_flags` antes de desplegar, LMDB no
+portátil entre 32 y 64 bits— con cabecera de qué sigue siendo cierto y qué no.
+
 ## La red
 
 Un nodo no necesita un directorio central: anuncia sus capacidades **firmadas**

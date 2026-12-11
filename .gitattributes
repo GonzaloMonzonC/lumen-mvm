@@ -7,3 +7,6 @@
 *.init   text eol=lf
 *.run    text eol=lf
 *.service text eol=lf
+# Los scripts de servicio no llevan extensión y también se ejecutan tal cual
+# en el router / el móvil: LF obligatorio.
+deploy/servicio/* text eol=lf

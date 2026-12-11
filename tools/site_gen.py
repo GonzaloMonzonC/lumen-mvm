@@ -376,7 +376,7 @@ def main() -> int:
             sub=html.escape(titulo), nav=nav_html(slugs, slugs[ruta]),
             cuerpo="<h1>%s</h1>%s" % (html.escape(titulo), cuerpo),
             url=url, pie_sitio=pie_sitio(url, titulo), og_image=og_image, tarjeta=tarjeta,
-            pie="\n".join(pie)), encoding="utf-8")
+            pie="\n".join(pie)), encoding="utf-8", newline="\n")
 
     # portada
     tarjetas = []
@@ -407,7 +407,7 @@ lo hace todo en el navegador.</p>
         css=CSS, sub="", nav=nav_html(slugs), cuerpo=portada, pie="",
         url=BASE + "/", pie_sitio=pie_sitio(BASE + "/", "Documentación de LUMEN"),
         og_image=og_image, tarjeta=tarjeta),
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir
     rutas = [""] + [slugs[r] for r in orden]
@@ -415,9 +415,9 @@ lo hace todo en el navegador.</p>
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join('  <url><loc>%s/%s</loc></url>\n' % (BASE, r) for r in rutas)
-        + "</urlset>\n", encoding="utf-8")
+        + "</urlset>\n", encoding="utf-8", newline="\n")
     (out / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8")
+        "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8", newline="\n")
 
     print("sitio: %d documentos + portada -> %s" % (len(orden), out))
     if faltan:

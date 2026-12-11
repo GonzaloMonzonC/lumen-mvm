@@ -1,7 +1,7 @@
 # Caso de estudio — Nodo mínimo MVM en Synology DS216se (NAS02)
 
 **Fecha:** 12–13 sep 2026 · **Estado:** ✅ **DESPLEGADO Y MEDIDO en la NAS**
-**Componente:** **lumen-mvm** (este repo, binario `mvm-nas`) · **Hardware:** Synology DS216se — Marvell PJ4B
+**Componente:** **lumen-mvm** (este repo; el binario se llamó `mvm-nas` antes de la fusión) · **Hardware:** Synology DS216se — Marvell PJ4B
 (ARMv7, 800 MHz, 1 núcleo), 256 MB RAM, DSM 7.1.1-42962, **kernel 3.2.101**, solo LAN.
 
 ---
@@ -28,7 +28,7 @@ sobre la API directa del crate) y con features mínimas (`sqlite` sí;
 
 ## 3. Método
 
-- CLI `mvm-nas`: REPL/one-shot sobre `Compiler` / `MemoryHost` / `Vm` (API Rust directa,
+- CLI `lumen-mvm` (entonces `mvm-nas`): REPL/one-shot sobre `Compiler` / `MemoryHost` / `Vm` (API Rust directa,
   sin FFI/ctypes/Python). Salida M → stdout; diagnóstico → stderr.
 - PDB mínima: 15 filas (SYS/POLI/AGENTES/KANBAN) + 3 rutinas M (`SALUDO^NAS`, `HB^NAS`,
   `RESUMEN^NAS`; el heartbeat persiste en SQLite).

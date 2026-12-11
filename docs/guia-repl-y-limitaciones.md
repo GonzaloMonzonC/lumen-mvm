@@ -67,7 +67,7 @@ Salida M → **stdout**; banner/prompt/diagnóstico → **stderr** (pipeable).
 ### JIT (M→Rust) — desactivado en el nodo
 
 El core trae un JIT experimental que transpila rutinas "calientes" y las compila
-con `cargo` en un workspace externo. En la NAS no hay toolchain → `mvm-nas` lo
+con `cargo` en un workspace externo. En la NAS no hay toolchain → `lumen-mvm` lo
 desactiva por defecto (`MVM_NO_JIT=1`); `--jit` lo reactiva solo para pruebas.
 Con JIT activo sin workspace: avisa una vez, no reintenta y sigue interpretando.
 
@@ -119,7 +119,7 @@ stats en `^ROUTER("stats")`; `^QUIET("mr")=1` lo silencia.
 
 **`--chat`**: consola conversacional — hablas en lenguaje natural y responde
 **LUMEN** (persona de los libros + contexto vivo del nodo), ruteando por `%MR`:
-`mvm-nas -p mini-pdb.db -r routines --chat` · `/m <cmd>` M directo · `/salir`.
+`lumen-mvm -p mini-pdb.db -r routines --chat` · `/m <cmd>` M directo · `/salir`.
 Orden gratis probado (14-sep): nemotron-3-super-120b → ultra-550b →
 nex-n2.5-pro → lightning → gemma. `minimax-m3:free` ya no existe (confirmado).
 
@@ -197,7 +197,7 @@ ignora — usar una de las dos formas de arriba.
 ## R/READ
 
 - **One-shot** (`-e` / fichero): si stdin NO es terminal, sus líneas se precargan
-  como entrada → `echo HOLA | mvm-nas -e 'R X W "["_X_"]",!'` → `[HOLA]` ✔
+  como entrada → `echo HOLA | lumen-mvm -e 'R X W "["_X_"]",!'` → `[HOLA]` ✔
 - **REPL interactivo**: `R` lee de un buffer interno (vacío sin precarga) →
   devuelve `""`. Para leer de verdad, usa one-shot con pipe.
 

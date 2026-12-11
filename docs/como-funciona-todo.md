@@ -60,7 +60,7 @@ propósito:
                              │  se compila dentro
                              ▼
      ┌─────────────────────────────────────────────────┐
-     │  EL METAL               mvm-nas / LUMEN OS      │
+     │  EL METAL           lumen-mvm / LUMEN OS        │
      │  la ISO · el init · los drivers · los agentes   │
      │  privado · hardware real                        │
      └─────────────────────────────────────────────────┘

@@ -8,17 +8,17 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 **Cobertura: 37 de 37 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
 
-- [`$G`](#g) — intrinseca, 852 usos
-- [`$L`](#l) — intrinseca, 254 usos
-- [`$E`](#e) — intrinseca, 240 usos
+- [`$G`](#g) — intrinseca, 885 usos
+- [`$L`](#l) — intrinseca, 261 usos
+- [`$E`](#e) — intrinseca, 241 usos
+- [`$P`](#p) — intrinseca, 234 usos
 - [`$F`](#f) — intrinseca, 232 usos
-- [`$P`](#p) — intrinseca, 219 usos
-- [`$C`](#c) — intrinseca, 203 usos
-- [`$O`](#o) — intrinseca, 99 usos
+- [`$C`](#c) — intrinseca, 205 usos
+- [`$O`](#o) — intrinseca, 105 usos
 - [`$TR`](#tr) — intrinseca, 74 usos
-- [`$H`](#h) — intrinseca, 61 usos
-- [`$D`](#d) — intrinseca, 41 usos
-- [`$S`](#s) — intrinseca, 38 usos
+- [`$H`](#h) — intrinseca, 66 usos
+- [`$D`](#d) — intrinseca, 52 usos
+- [`$S`](#s) — intrinseca, 41 usos
 - [`$A`](#a) — intrinseca, 7 usos
 - [`$DEVICE("llm:call")`](#devicellmcall) — device, 102 usos
 - [`$DEVICE("llm:probe")`](#devicellmprobe) — device, 15 usos
@@ -50,39 +50,37 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$G`
 
-**Intrinseca del nodo** · 852 usos en las rutinas del repo.
+**Intrinseca del nodo** · 885 usos en las rutinas del repo.
 
 **Qué hace.** Lee un global y devuelve un **valor por defecto** si no existe.
 
 *`$G(^CONFIG("x"),0)`. 40 usos*
 
 ```m
-%AG.m:2  I $G(NS)="R" D REFRESCA^%AG Q
-%AG.m:5  W "===== AGENTES — ",$G(^SYSINFO("nodo"))," =====",!
-%AG.m:9  . S v=$G(^AGENTES("routing",k))
+%ADMIN.m:16  S R=R_"<header><h1>panel del foro · "_$G(^SYSINFO("nodo"))_"</h1></header><main>"
+%ADMIN.m:22  S REDS=$G(^FORO("redes","_lista")),TODAS=""
+%ADMIN.m:28  S R=R_"<h2>Rutas registradas</h2>",V=$G(^RUTA("_lista"))
 ```
 
 > - **Refs DDP (montajes)**: `^CONFIG("mount",NS)=NS_remoto` → `$G/$O/$D` del ns se…
 
 ## `$L`
 
-**Intrinseca del nodo** · 254 usos en las rutinas del repo.
+**Intrinseca del nodo** · 261 usos en las rutinas del repo.
 
 **Qué hace.** **Longitud**: de una cadena, o número de elementos de una lista.
 
 *`$L(txt)` / `$L(lista,",")`*
 
 ```m
-%ARB.m:26  .. S lr=$L(r)
-%ARB.m:43  .. S lr=$L(r)
-%ARB.m:119  W "  seg ",CAM," (",$L(t)," ch)",!
+%ADMIN.m:23  F I=1:1:$L(REDS,",") S RED=$P(REDS,",",I) I RED'="" S V=$G(^FORO("red",RED,"salas","_lista")) F J=1:1:$L(V,",") S S=$P(V,",",J) I S'="" S TODAS=TODAS_
+%ADMIN.m:25  F I=1:1:$L(TODAS,",") S V=$P(TODAS,",",I) I V'="" S S=$P(V,":",1),RED=$P(V,":",2),ULT=+$G(^FORO("sala",S,"ult")),N=N+1,R=R_"<div class=""f""><b><a hre
+%ADMIN.m:30  F I=1:1:$L(V,",") S S=$P(V,",",I) I S'="" S R=R_"<div class=""f""><b class=""n"">"_S_"</b><span class=""n"">%"_$G(^RUTA(S,"rutina"))_"</span><span>"_$
 ```
-
-> - **Quircs M-Light cazados** (para futuras rutinas): `$L(str,",")` devuelve…
 
 ## `$E`
 
-**Intrinseca del nodo** · 240 usos en las rutinas del repo.
+**Intrinseca del nodo** · 241 usos en las rutinas del repo.
 
 **Qué hace.** **Extrae** una subcadena por posición: `$E(txt,1,9)`.
 
@@ -91,6 +89,20 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:30  ... I lr=-1 W "  X ",id,": ",$E(r,1,60),!
 %ARB.m:44  .. I $E(r,1,9)="LLM_ERROR" S lr=-1
 ```
+
+## `$P`
+
+**Intrinseca del nodo** · 234 usos en las rutinas del repo.
+
+**Qué hace.** Devuelve un **trozo** entre separadores: `$P(h,",",2)`.
+
+```m
+%ADMIN.m:18  S R=R_"<h2>Ahora en la red</h2>",AH=$P($H,",",1)*86400+$P($H,",",2),N="",H=0
+%AG.m:38  I $P(V,P1,1)=V Q V
+%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
+```
+
+> >>>   12:  S TX=$P(RES,CQ_"text"_CQ_":"_CQ,2)
 
 ## `$F`
 
@@ -106,23 +118,9 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:18  I $F(fase,"A")>0 S na=+$G(^ARBX("_n")) F i=1:1:na D
 ```
 
-## `$P`
-
-**Intrinseca del nodo** · 219 usos en las rutinas del repo.
-
-**Qué hace.** Devuelve un **trozo** entre separadores: `$P(h,",",2)`.
-
-```m
-%AG.m:38  I $P(V,P1,1)=V Q V
-%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
-%AG.m:42  S de=$P(V,P2,2)
-```
-
-> longitud, no piezas; `$P` fuera de rango **repite** la última pieza (no…
-
 ## `$C`
 
-**Intrinseca del nodo** · 203 usos en las rutinas del repo.
+**Intrinseca del nodo** · 205 usos en las rutinas del repo.
 
 **Qué hace.** **Carácter** a partir de su código.
 
@@ -132,18 +130,20 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %AG.m:40  S P3=$C(34)_"url"_$C(34)_":"_$C(34)
 ```
 
+> Construir las cadenas con `$C(34)` en vez de comillas escapadas:
+
 ## `$O`
 
-**Intrinseca del nodo** · 99 usos en las rutinas del repo.
+**Intrinseca del nodo** · 105 usos en las rutinas del repo.
 
 **Qué hace.** Devuelve el **siguiente subíndice** de un global (o el anterior con `-1`).
 
 *Recorrido: `S k=$O(^X(k)) Q:k=""`. 96 usos medidos*
 
 ```m
+%ADMIN.m:19  F  S N=$O(^FORO("presencia",N)) Q:N=""  S T=+$G(^FORO("presencia",N,"ts")),K=+$G(^FORO("presencia",N,"ttl")) I T>0,K<1 S K=120 I AH-T<=K S H=H+1,R=R_"
 %AG.m:8  F  S k=$O(^AGENTES("routing",k)) Q:k=""  D
 %AG.m:15  F  S k=$O(^AGENTES("routing",k)) Q:k=""  D
-%ARB.m:91  S k="" F  S k=$O(@R(k)) Q:k=""  D
 ```
 
 > - `$O` en modo directo: **~15,5 ms/fila** en la NAS (1.000 filas = 15,5 s).
@@ -162,7 +162,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$H`
 
-**Intrinseca del nodo** · 61 usos en las rutinas del repo.
+**Intrinseca del nodo** · 66 usos en las rutinas del repo.
 
 **Qué hace.** **Fecha y hora** interna del sistema (horolog).
 
@@ -176,7 +176,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$D`
 
-**Intrinseca del nodo** · 41 usos en las rutinas del repo.
+**Intrinseca del nodo** · 52 usos en las rutinas del repo.
 
 **Qué hace.** Dice si un nodo **existe**: `0` no existe, `1` existe sin descendientes, **`10` si tiene descendientes**.
 
@@ -184,22 +184,22 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ```m
 %B5SEED.m:25  I $D(^LCOG("b5","t",2,"q")) W "B5SEED: ya sembrada",! Q
-%CONF.m:32  D T^%CONF("$D(nx)=0",$D(^ZZT(9)),0)
-%CONF.m:33  D T^%CONF("$D(valor)=1",$D(^ZZT(1)),1)
+%CANON.m:7  W "$D(1)=",$D(^T(1))," $D(""1"")=",$D(^T("1"))," val=",$G(^T(1)),!
+%CANON.m:11  W "$D(14)=",$D(^T(14))," val=",$G(^T(14)),!
 ```
 
 > `has_value`/`has_children` reales → **`$D` exacto** sin segunda llamada.
 
 ## `$S`
 
-**Intrinseca del nodo** · 38 usos en las rutinas del repo.
+**Intrinseca del nodo** · 41 usos en las rutinas del repo.
 
 **Qué hace.** **Select**: devuelve el valor del primer par condición:valor que se cumpla.
 
 ```m
+%ADMIN.m:29  S R=R_$S(V="":"<div class=""v"">ninguna</div>",1:"")
 %ARB.m:92  . S C2=CAM_$S(CAM="":"",1:">")_k
 %ARB.m:111  . S C2=CAM_$S(CAM="":"",1:">")_k
-%LJV.m:37  . S LSTA=LSTA_$S(LI>1:",",1:"")_LQT_"C"_LI_LQT_":{"_LQT_"tarea"_LQT_":"_LQT_LQ_LQT_","_LQT_"respuesta"_LQT_":"_LQT_LR_LQT_"}"
 ```
 
 ## `$A`
@@ -271,7 +271,7 @@ COLAB1.m:12  S resp=$DEVICE("mcp:call","asus","llm_chat","{""prompt"":"""_preg_"
 ```m
 %FARO.m:41  S HD=$DEVICE("http:get",FARO_"/flota",TOK)
 %FARO.m:62  S HD=$DEVICE("http:get",URL_"/health","")
-%LATIDO.m:9  S R=$DEVICE("http:get","https://neferu-llm.cadences.app/foro.json?desde="_C)
+%LATIDO.m:16  S R=$DEVICE("http:get",U_"/foro.json?desde="_C)
 ```
 
 > `ddp:push`/`%DS`, `http:get` (LAN + Jina), `llm:call` y escala (2.000 filas +…

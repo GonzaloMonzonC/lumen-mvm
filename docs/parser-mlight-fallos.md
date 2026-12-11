@@ -1,39 +1,49 @@
 # Los cuatro fallos del intérprete que hay que conocer
 
-Cuatro comportamientos de M-Light que **no son MUMPS estándar**, medidos con
-sondas reproducibles. Los tres primeros no dan error: dan un resultado vacío o
-una rutina que desaparece, y eso cuesta horas.
+Cuatro comportamientos de M-Light, medidos con sondas reproducibles. Tres de
+ellos **no son MUMPS estándar** y no dan error: dan un resultado vacío o una
+rutina que desaparece, y eso cuesta horas. El primero es el caso contrario —
+ya **es** MUMPS estándar desde el 11-dic-2026, y se documenta aquí precisamente
+porque el error que sustituyó costó sesiones.
 
 ---
 
-## 1. `^X(14)` y `^X("14")` son DOS nodos distintos
+## 1. El subíndice es el NOMBRE del nodo, no un valor con tipo
 
-El más grave. En MUMPS los subíndices son cadenas y `^X(14)` escribe en el nodo
-`"14"`. En M-Light, un subíndice **numérico** y su forma en **texto** son
-almacenamientos separados.
+**Esto cambió el 11-dic-2026** (commit `c2213a4`, «pdb: el subindice es el
+NOMBRE del nodo, no un valor con tipo — X11.1 §3.1»). Antes de ese día, `^X(14)`
+y `^X("14")` eran **dos nodos distintos** y `$O` los listaba duplicados. Ya no.
 
-```
-S ^ZZ(1)="NUM"  S ^ZZ("1")="STR"
-$G(^ZZ(1))    → NUM
-$G(^ZZ("1"))  → STR
-$O(^ZZ(K))    → [1]=NUM  [1]=STR     ← dos nodos con la MISMA etiqueta
-```
+Se deja escrito el error a propósito: costó horas, y explica por qué el binario
+reescribe la base al arrancar.
 
-Una global puede contener **nodos duplicados**. Los bucles de `$ORDER` los
-listan dos veces y la mitad de las lecturas devuelven vacío.
+Hoy el texto numérico **se pliega a número al entrar**, así que el tipo no decide
+a dónde apunta. Medido con `D ^%CANON` sobre el binario actual
+(`LUMEN M-Light 3.0.0-rust · lumen-mvm 0.3.1`):
 
-**Cuándo muerde:** siempre que una capa escribe con cadena (el servidor Rust, que
-serializa `"14"`) y la capa M lee con una expresión numérica
-(`$G(^FORO("msg",+$G(^FORO("seq")),...))`).
+| Sonda | Resultado |
+|---|---|
+| `S ^T(1)="num"` y luego `S ^T("1")="str"` | `$D(^T(1))=1`, `$D(^T("1"))=1`, valor `str` → **un solo nodo, gana el último** |
+| `S ^T("014")="cero"` | `$D(^T(14))=1` → los ceros a la izquierda pliegan |
+| `S ^T("+14")="mas"` | `$G(^T(14))` = `mas` |
+| `S ^T("1.0")="uno"` | `$G(^T(1))` = `uno` |
+| `$O` sobre `2, 10, "1", "014", "alfa", "-3"` | `-3 1 2 10 14 alfa` → orden numérico, **sin duplicados** |
+| `"1,5"`, `"14a"`, `"1e"`, `"2026-12-10"` | se quedan texto; `^N(14)` y `^N(1)` dan `0` → no colisionan |
+| `S ^N("15")="quince"` | `$D(^N(15))=1` → `"15"` sí pliega a `15` |
 
-**Arreglo:** forzar texto en el subíndice.
+La causa está en `value.rs` y no en un parche: `canonizado()` («la forma que se
+guarda y se ordena: texto numérico → `Number`»), y `Eq`/`Hash` por **nombre
+canónico**, para que `Number(14)` y `String("14")` caigan en la misma cubeta.
 
-```mumps
- S MID=""_MSG          ; prefijo de cadena → subíndice de texto
- ... $G(^FORO("msg",MID,"autor"))
-```
+**Consecuencia práctica:** sigue siendo buena costumbre escribir `""_N` cuando
+el subíndice es un id, pero ya **no es obligatorio para evitar duplicados** —
+lo que evita es que un id con forma rara se te cuele como número donde no
+quieres.
 
-`$E(N_"",1,50)` también sirve. **`N_""` NO sirve**: el sufijo no cambia el tipo.
+**Lo que sí sigue mordiendo:** una base escrita por un binario anterior a
+`c2213a4` puede tener los dos nodos duplicados. Por eso el arranque migra
+(medido en producción: **40.635 nodos migrados, 98 colapsados**). Y por eso,
+antes de estrenar binario sobre una base viva, se copia la base.
 
 ---
 
@@ -138,7 +148,7 @@ $$ESCAPA^%FORO("a""b")  →  a\"b
 
 | Regla | Por qué |
 |---|---|
-| Subíndices siempre como texto (`""_N`) | `^X(14)` y `^X("14")` son nodos distintos y `$O` los duplica |
+| Subíndices con forma de número: se pliegan al entrar (`^X(14)` ≡ `^X("14")`) | no hay duplicados desde `c2213a4`, pero una base vieja puede tenerlos: el arranque migra |
 | Inicializar las variables antes de leerlas | una variable indefinida aborta la línea |
 | Sentencias cortas (< 255 caracteres) | el corte es silencioso: la línea deja de ejecutarse |
 | Cadenas JSON con `$C(34)`, no con `""` | las secuencias de comillas encadenadas pueden borrar la rutina entera |

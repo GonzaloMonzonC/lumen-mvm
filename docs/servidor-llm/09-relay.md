@@ -144,7 +144,7 @@ NAS DS216se, ARMv7 soft-float, puerto 8140):
 | `^RELAY("seq")` en la PDB del faro | 2 |
 
 El envío de `maat` cruzó internet con el cliente del propio repo:
-`python tools/relay.py --dir ../expertos-demo/maat --nodo maat --url https://neferu-llm.cadences.app envia neferu <hex>`.
+`python tools/relay.py --dir ../expertos-demo/maat --nodo maat --url https://<nodo-faro> envia neferu <hex>`.
 
 Lo que **no** está verificado: la lectura firmada **como `neferu` desde la
 propia NAS**, porque su `python3` (3.8) no trae `cryptography` y en esa máquina

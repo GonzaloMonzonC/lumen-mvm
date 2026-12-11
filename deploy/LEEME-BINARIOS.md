@@ -57,12 +57,16 @@
 > El 24-sep-2026 se perdio una tarde entera persiguiendo un "bug de enlace" que
 > era solo arquitectura equivocada.
 
-## Receta de compilación (la que FUNCIONA)
+## Receta con zigbuild (probada y DESCARTADA en esta máquina)
 
 ```bash
 export PATH="$PATH:/c/Users/gonzalo/tools/zig-x86_64-windows-0.16.0"
-cargo zigbuild --release --target armv7-unknown-linux-musleabi --bin mvm-nas
+cargo zigbuild --release --target armv7-unknown-linux-musleabi --bin lumen-mvm
 ```
+
+> **No es la receta vigente.** El 2026-12-11 falló con `Failed to find zig` en
+> esta máquina; lo que funcionó fue Docker, en **10 m 32 s**. Se conserva el
+> razonamiento, que sigue siendo cierto.
 
 - Se usa **`cargo zigbuild`** (plugin `cargo-zigbuild`), NO `zig` a mano.
   Intentar hacer de wrapper cc-rs->zig a mano (`CC_aarch64_...="zig cc ..."`)
@@ -71,24 +75,25 @@ cargo zigbuild --release --target armv7-unknown-linux-musleabi --bin mvm-nas
 - zig **0.16.0** para armv7/x86_64/aarch64; **0.14.1** SOLO para mips.
 - El binario bueno lleva las cadenas `zig` y `LLD` dentro (firma de zigbuild).
 
-### Ruta alternativa: Docker (cuando no hay zig a mano)
+### Receta vigente: Docker
 
 `cargo build --target armv7-unknown-linux-musleabi` a secas **falla en este Windows**:
 `ring v0.17.14` necesita un compilador C para su asm y no hay `cc`/gcc/mingw
-(`ToolNotFound: failed to find tool "cc"`). Con Docker (verificado 6-dic-2026):
+(`ToolNotFound: failed to find tool "cc"`). Con Docker (verificado 6-dic-2026,
+medido en 10 m 32 s el 11-dic-2026):
 
 ```bash
 docker volume create lumen-arm
 docker run --name mk_arm -v C:/Users/gonzalo/Documents/GitHub:/gh \
   -v C:/Users/gonzalo/.cargo/registry:/usr/local/cargo/registry -v lumen-arm:/target \
-  -w /gh/mvm-nas \
+  -w /gh/lumen-mvm \
   -e CC_armv7_unknown_linux_musleabi=armv7-unknown-linux-musleabi-gcc \
   -e AR_armv7_unknown_linux_musleabi=armv7-unknown-linux-musleabi-ar \
   -e CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABI_LINKER=armv7-unknown-linux-musleabi-gcc \
   -e CARGO_TARGET_DIR=/target \
   messense/rust-musl-cross:armv7-musleabi \
-  cargo build --release --bin mvm-nas
-docker cp mk_arm:/target/armv7-unknown-linux-musleabi/release/mvm-nas ./mvm-nas-armv7
+  cargo build --release --bin lumen-mvm
+docker cp mk_arm:/target/armv7-unknown-linux-musleabi/release/lumen-mvm ./lumen-mvm-armv7
 ```
 
 - **NUNCA `--rm`** en ese `docker run`: borra el artefacto con el contenedor
@@ -99,7 +104,7 @@ docker cp mk_arm:/target/armv7-unknown-linux-musleabi/release/mvm-nas ./mvm-nas-
   (`EF_ARM_ABI_FLOAT_SOFT`). Hard-float (`0x…400`) muere con SIGILL en el NAS.
 - Se puede PROBAR el binario ARM en este PC sin NAS: qemu vía binfmt
   (`docker run --rm --privileged multiarch/qemu-user-static --reset -p yes`, una vez)
-  y luego `docker run --rm -v <dir>:/m alpine:3 /m/mvm-nas-armv7 …`.
+  y luego `docker run --rm -v <dir>:/m alpine:3 /m/lumen-mvm-armv7 …`.
 
 ## La PDB: tamaño del mapa y compactación (medido en el NAS, 7-dic-2026)
 
@@ -131,9 +136,9 @@ guardarrail (sube como `.new`, prueba `21*2`, y solo entonces backup+reemplazo):
 
 ```bash
 # Linux (PC / router / NAS con SSH):
-scp mvm-nas-<plataforma> usuario@host:/opt/mvm/    # + routines/ y mini-pdb.db
-cd /opt/mvm && chmod +x mvm-nas-<plataforma>
-./mvm-nas-<plataforma> -p mini-pdb.db -r routines -e 'W 21*2'   # → 42
+scp lumen-mvm-<plataforma> usuario@host:/opt/mvm/    # + routines/ y mini-pdb.db
+cd /opt/mvm && chmod +x lumen-mvm-<plataforma>
+./lumen-mvm-<plataforma> -p mini-pdb.db -r routines -e 'W 21*2'   # → 42
 
 # Móvil Android: ver deploy/movil/LEEME-MOVIL.txt (Termux)
 ```

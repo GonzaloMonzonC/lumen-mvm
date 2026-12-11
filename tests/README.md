@@ -38,10 +38,10 @@ python tests/dryrun_local.py
 SSH_PASS='...' python tests/run_suite.py
 ```
 
-Requisitos en la NAS: `^CONFIG` configurado (`ddp_peer`, `ddp_hmac_key`,
+Requisitos en la máquina: `^CONFIG` configurado (`ddp_peer`, `ddp_hmac_key`,
 `http_allow`, `llm_key_deepseek`) + rutinas desplegadas en `tests/`
-(`cp tests/routines/*.m /z/mvm-nas/tests/`). El binario necesita `-r routines -r tests`
-(multi-`-r`, v0.2.0+).
+(`cp tests/routines/*.m <nodo>/tests/`). El binario necesita `-r routines -r tests`
+(multi-`-r`, admitido desde la 0.2.0; el binario actual es 0.3.1).
 
 ## Evidencia
 

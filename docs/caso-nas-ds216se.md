@@ -332,8 +332,9 @@ trocea 3.200 chars (solape 200) → `corpus_rag.m` (**12 libros, 189 caps, 570 d
 completo: 192 ms (PC) · **820 ms (NAS)**. Preguntas verificadas: *«Smith… router
 destinado a enlazar con otra PDB… [V10-LA-MAQUINA:c13:p2]»* · *«La octava capa…
 insinuada por el modelo de Marina… [V10-LA-MAQUINA:c18:p1]»*. ⚠️ Lección paramiko:
-los procesos largos en la NAS mueren al desconectar → `setsid nohup … </dev/null &`
-+ poll in-session (reanudar es idempotente).
+los procesos largos en la NAS mueren al desconectar. Se lanzan con `setsid nohup`,
+la entrada desde `/dev/null` y en segundo plano; el avance se sigue por polling en
+la misma sesión (reanudar es idempotente).
 
 ### 5.14 F8 — Device SSH: el nodo tiene manos (16-sep-2026)
 
@@ -407,7 +408,9 @@ ssh nasdedavid@192.168.1.14 'chmod +x /volume1/backup/neferu/lumen-mvm.new && sh
 - Decisión: thinking server (nodo mínimo sujeto a medición → **medido y aceptado**).
 - Kanban: `task_133` (nicho «Consola MVM») · `task_141` (F2c + hub SQL-directo).
 - Skill: `mvm-rust-dev` §«CLI mínimo» + `references/cli-minimo-nas.md`.
-- Repo: `github.com/GonzaloMonzonC/mvm-nas` (privado).
+- Repo: `github.com/GonzaloMonzonC/lumen-mvm` (privado). El histórico
+  `github.com/GonzaloMonzonC/mvm-nas` quedó **archivado en solo lectura** el
+  2026-12-11: no mandar ahí a nadie, era el mismo servidor con otro nombre.
 
 ## 8. Próximos pasos (opcionales)
 

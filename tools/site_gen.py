@@ -22,6 +22,7 @@ import html
 import pathlib
 import posixpath
 import re
+from urllib.parse import quote
 
 import markdown
 
@@ -30,6 +31,7 @@ BLOQUES = [
     ("Empezar", [
         ("docs/empezar.md", "De cero a un nodo"),
         ("docs/como-funciona-todo.md", "Cómo funciona todo"),
+        ("docs/indexar-tu-corpus.md", "Indexar tu corpus"),
     ]),
     ("El lenguaje", [
         ("docs/manual-mvm.md", "Manual del MVM"),
@@ -104,12 +106,15 @@ header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
  text-transform:uppercase;color:var(--faint)}
 nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
  overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
-nav.side h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
  letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-nav.side a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
  padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
-nav.side a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
-nav.side a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
 main{padding:1.7rem 0 6rem;min-width:0}
 main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
 main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
@@ -149,28 +154,122 @@ footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
 .card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
 .card span{color:var(--faint);font-size:.85rem;line-height:1.5}
 details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
 @media(max-width:880px){
  .wrap{grid-template-columns:1fr;gap:0}
  nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
  nav.side.open{display:block}
  details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
  .hero h1{font-size:2rem}
  main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
 }
 """
+
+BASE = "https://lumen-mvm.pages.dev"
+CONTACTO = "gonzalo@cadenceslab.com"
+REPO = "https://github.com/GonzaloMonzonC/lumen-mvm"
 
 PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titulo} · LUMEN</title>
 <meta name="description" content="{desc}">
-<style>{css}</style></head><body><div class="wrap">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="{titulo} · LUMEN">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta name="twitter:card" content="{tarjeta}">
+<meta name="twitter:title" content="{titulo} · LUMEN">
+<meta name="twitter:description" content="{desc}">
+{og_image}
+<style>{css}</style></head><body><div class="wrap" id="top">
 <header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
 <div class="sub">{sub}</div></header>
-<details class="mob"><summary>Índice</summary>{nav}</details>
-<nav class="side">{nav}</nav>
+<details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
+<nav class="side"><div class="idx">{nav}</div></nav>
 <main>{cuerpo}</main>
 {pie}
+{pie_sitio}
 </div></body></html>"""
+
+
+def pie_sitio(url: str, titulo: str) -> str:
+    """Pie común: procedencia, contacto y acciones de compartir."""
+    texto = quote("%s · documentación de LUMEN" % titulo)
+    enlace = quote(url, safe="")
+    return ('<footer class="site">'
+            '<div class="quien">LUMEN es un proyecto de Cadences Lab. '
+            '¿Dudas, ideas o algo que no cuadra? '
+            '<a href="mailto:%s">%s</a></div>'
+            '<div class="acciones">'
+            '<a href="https://x.com/intent/post?text=%s&amp;url=%s" '
+            'target="_blank" rel="noopener">Compartir en X</a>'
+            '<a href="%s" target="_blank" rel="noopener">Código en GitHub</a>'
+            '<a href="#top">Volver arriba</a>'
+            '</div></footer>') % (CONTACTO, CONTACTO, texto, enlace, REPO)
+
+
+def genera_og(out: pathlib.Path) -> bool:
+    """Tarjeta 1200x630 para cuando alguien comparte un enlace.
+
+    Opcional a propósito: si no hay Pillow, el sitio se genera igual y sin
+    og:image. El binario no arrastra la dependencia sólo por una imagen.
+    """
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception:
+        return False
+
+    def fuente(px):
+        for ruta in ("C:/Windows/Fonts/arialbd.ttf",
+                     "C:/Windows/Fonts/seguisb.ttf",
+                     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                     "/System/Library/Fonts/Supplemental/Arial Bold.ttf"):
+            try:
+                return ImageFont.truetype(ruta, px)
+            except Exception:
+                continue
+        return ImageFont.load_default()
+
+    W, H = 1200, 630
+    im = Image.new("RGB", (W, H), "#0a0a0f")
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 64):
+        d.line([(x, 0), (x, H)], fill="#111119")
+    for y in range(0, H, 64):
+        d.line([(0, y), (W, y)], fill="#111119")
+    for i in range(W):                                   # barra cian -> morado
+        t = i / (W - 1)
+        d.line([(i, 0), (i, 6)],
+               fill=(int(34 + 134 * t), int(211 - 126 * t), int(238 + 9 * t)))
+    d.text((80, 120), "LUMEN", font=fuente(104), fill="#f3f4f6")
+    d.text((80, 250), "· documentación", font=fuente(64), fill="#22d3ee")
+    d.text((80, 370), "Un nodo que sabe cosas: intérprete M, base jerárquica,",
+           font=fuente(36), fill="#9ca3af")
+    d.text((80, 420), "gateway compatible con OpenAI y respuestas con cita.",
+           font=fuente(36), fill="#9ca3af")
+    d.text((80, 526), "lumen-mvm.pages.dev  ·  Cadences Lab",
+           font=fuente(34), fill="#7b8494")
+    im.save(out / "og.png", optimize=True)
+    return True
 
 
 def nav_html(slugs, actual=None):
@@ -203,6 +302,14 @@ def main() -> int:
     slugs = {r: slug_de(r) for _, items in BLOQUES for r, _ in items if (src / r).exists()}
     titulos = {r: t for _, items in BLOQUES for r, t in items}
     descs = {}
+
+    hay_og = genera_og(out)
+    og_image = ("" if not hay_og else
+                '<meta property="og:image" content="%s/og.png">\n'
+                '<meta property="og:image:width" content="1200">\n'
+                '<meta property="og:image:height" content="630">\n'
+                '<meta name="twitter:image" content="%s/og.png">' % (BASE, BASE))
+    tarjeta = "summary_large_image" if hay_og else "summary"
 
     orden = [r for _, items in BLOQUES for r, _ in items if r in slugs]
     faltan = []
@@ -261,10 +368,14 @@ def main() -> int:
         pie.append('<a href="/%s.html">%s →</a>' % (slugs[next_r], html.escape(titulos[next_r])) if next_r else "<span></span>")
         pie.append("</footer>")
 
+        # canonical sin .html: Pages redirige .html -> ruta limpia (308), y la
+        # URL canonica debe ser la final, no la que redirige.
+        url = "%s/%s" % (BASE, slugs[ruta])
         (out / (slugs[ruta] + ".html")).write_text(PLANTILLA.format(
             titulo=html.escape(titulo), desc=html.escape(descs[ruta]), css=CSS,
             sub=html.escape(titulo), nav=nav_html(slugs, slugs[ruta]),
             cuerpo="<h1>%s</h1>%s" % (html.escape(titulo), cuerpo),
+            url=url, pie_sitio=pie_sitio(url, titulo), og_image=og_image, tarjeta=tarjeta,
             pie="\n".join(pie)), encoding="utf-8")
 
     # portada
@@ -293,7 +404,20 @@ lo hace todo en el navegador.</p>
 """ % "\n".join(tarjetas)
     (out / "index.html").write_text(PLANTILLA.format(
         titulo="Documentación", desc="Documentación de LUMEN: el nodo, el lenguaje, el gateway y la red.",
-        css=CSS, sub="", nav=nav_html(slugs), cuerpo=portada, pie=""), encoding="utf-8")
+        css=CSS, sub="", nav=nav_html(slugs), cuerpo=portada, pie="",
+        url=BASE + "/", pie_sitio=pie_sitio(BASE + "/", "Documentación de LUMEN"),
+        og_image=og_image, tarjeta=tarjeta),
+        encoding="utf-8")
+
+    # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir
+    rutas = [""] + [slugs[r] for r in orden]
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join('  <url><loc>%s/%s</loc></url>\n' % (BASE, r) for r in rutas)
+        + "</urlset>\n", encoding="utf-8")
+    (out / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8")
 
     print("sitio: %d documentos + portada -> %s" % (len(orden), out))
     if faltan:

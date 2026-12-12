@@ -3936,11 +3936,19 @@ fn mcp_call_firmada(
     // nodos que se anuncian como `L13`. Sin esto el nodo no se encuentra a si
     // mismo en el registro y la llamada cae como si no fuera de la flota.
     let nodo_n = nodo.trim().to_ascii_lowercase();
-    let en_flota = get_str(host, "FLOTA", &[nodo_n.as_str(), "clave"])
-        .trim()
-        .eq_ignore_ascii_case(clave.trim());
+    let registrada = get_str(host, "FLOTA", &[nodo_n.as_str(), "clave"]);
+    let en_flota = registrada.trim().eq_ignore_ascii_case(clave.trim());
     if !en_flota {
-        return Err(format!("la clave no esta en ^FLOTA para el nodo {nodo_n}"));
+        // Se registra lo que VE el proceso, no solo el veredicto: sin esto no se
+        // distingue "no hay entrada" de "hay otra clave" de "lee otro registro".
+        let corto = |s: &str| s.trim().chars().take(12).collect::<String>();
+        return Err(format!(
+            "la clave no esta en ^FLOTA para el nodo {nodo_n} (registro=[{}] len={}, recibida=[{}] len={})",
+            corto(&registrada),
+            registrada.trim().len(),
+            corto(clave),
+            clave.trim().len()
+        ));
     }
     // Anti-replay, con el MISMO contador que `mcp:run` (^MCPSEQ): una secuencia
     // por clave publica, no una por ruta. Sin esto, una llamada firmada

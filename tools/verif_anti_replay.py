@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives.serialization import (
     PublicFormat,
 )
 
-CLAVE = os.environ.get("CLAVE_FILE", "target/zzprobe.key")
+CLAVE = os.environ.get("CLAVE_FILE", "clave.key")
 NODO = os.environ.get("NODO", "zzprobe")
 NODO_URL = sys.argv[1] if len(sys.argv) > 1 else "http://192.168.1.14:8140"
 TOOL = os.environ.get("TOOL", "foro_vivos")

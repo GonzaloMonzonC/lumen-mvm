@@ -32,7 +32,7 @@ N R,REDS,V,I,J,RED,S,T,K,N,H,AH,ULT,TODAS,AUT
  S R=R_"<h1>Panel del <b>foro</b></h1><p class=""s"">nodo <span class=""n"">"_$G(^SYSINFO("nodo"))_"</span> · lo que este nodo sirve</p>"
  ; ── presencia
  S R=R_"<h2>Ahora en la red</h2><div class=""c"">",N="",H=0
- F  S N=$O(^FORO("presencia",N)) Q:N=""  S T=+$G(^FORO("presencia",N,"ts")),K=+$G(^FORO("presencia",N,"ttl")) I T>0,K<1 S K=120 I AH-T<=K S H=H+1,R=R_"<div class=""r""><span class=""k""><span class=""dot""></span>"_N_"</span><span class=""v"">hace "_(AH-T)_" s</span></div>"
+ F  S N=$O(^FORO("presencia",N)) Q:N=""  S T=+$G(^FORO("presencia",N,"ts")),K=+$G(^FORO("presencia",N,"ttl")) S:K<1 K=120 I T>0,AH-T<=K S H=H+1,R=R_"<div class=""r""><span class=""k""><span class=""dot""></span>"_N_"</span><span class=""v"">hace "_(AH-T)_" s</span></div>"
  I H=0 S R=R_"<div class=""r""><span class=""k""><span class=""dot off""></span>nadie late ahora mismo</span><span class=""v"">el faro sigue en pie</span></div>"
  S R=R_"</div>"
  ; ── salas: lista plana "sala:red," y luego se pinta

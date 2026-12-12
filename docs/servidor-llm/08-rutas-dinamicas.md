@@ -70,6 +70,27 @@ rutina que se cuelga **agota su presupuesto y se corta**.
   antes de comparar. Sin eso, las presencias salen a 0 y las edades a «hace 55
   años». Las demás trampas de M-Light (`$$` con `^`, `$E` con dos índices) están
   en [`07-foro.md`](07-foro.md), sobre las rutinas que ya pintan HTML.
+- **Un `I` a mitad de línea condiciona TODO lo que queda de línea**, y esa fue
+  la causa de que `/red` y `/admin` dijeran «nadie late» incluso con latidos
+  frescos. La presencia se contaba así:
+
+  ```
+  F  S N=$O(^FORO("presencia",N)) Q:N=""  S T=...,K=... I T>0,K<1 S K=120 I AH-T<=K S H=H+1,...
+  ```
+
+  El binario escribe `ttl=120`, así que `K<1` era falso: el primer `I` se comía
+  el resto de la línea —incluido el `I AH-T<=K S H=H+1`— y el contador quedaba
+  en 0 siempre. La forma correcta usa postcondicional para el valor por defecto
+  y deja el `I` como última condición:
+
+  ```
+  F  S N=$O(...) Q:N=""  S T=...,K=... S:K<1 K=120 I T>0,AH-T<=K S H=H+1,...
+  ```
+
+  Medido en neferu con `%RED` real y un latido sintético: forma desplegada
+  `H=0`, forma corregida `H=1`. Tras el fix, `/red` y `/admin` pintan
+  «neferu hace 2 s», y un latido de 600 s con `ttl=120` no aparece.
+
 - **El gate de autenticación consulta `^RUTA`.** Si no, una ruta marcada
   `abierto` daba 401 antes de llegar a mirarse.
 - **Una ruta desconocida responde 401, no 404**, cuando el nodo tiene

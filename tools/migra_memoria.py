@@ -67,9 +67,12 @@ def hijos(subs):
     """
     todo, cursor, vueltas = [], None, 0
     while True:
-        args = {"ns": "SESSION", "subs": subs}
+        args = {"ns": "SESSION", "subs": subs, "limit": 1000}
         if cursor:
-            args["desde"] = cursor
+            # El parametro de paginacion es `from` (no `desde`): con el nombre
+            # equivocado el servidor ignora el cursor y devuelve SIEMPRE la
+            # primera pagina (medido 12-dic: 490 de 1.881 mensajes).
+            args["from"] = cursor
         d = llamar("pdb_order", args)
         pagina = d.get("subs_hijos") or []
         todo += pagina

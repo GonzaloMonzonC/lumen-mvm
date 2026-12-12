@@ -119,10 +119,17 @@ def corre(url, token, banco, docs):
         # las citas pueden venir como "ruta#1147" dentro del corchete
         citas = {c.rsplit("#", 1)[0] for c in citas}
         acierto = bool(citas & vd) if vd else None
+        # Abstencion OBJETIVA: una respuesta sin ninguna cita verificable no esta
+        # fundada, la formule como la formule el modelo. Antes solo se buscaba
+        # "NO_CONSTA" y el nodo contesta igual de bien "No puedo determinarlo con
+        # la documentacion disponible" (medido 12-dic: 0 marcas en la muestra
+        # cruda). Se mantiene el marcador por compatibilidad con runs viejos.
+        sin_cita = not citas
         res.append({
             "pregunta": p["pregunta"], "clave": p.get("clave", ""), "tipo": p["tipo"],
             "esperado": sorted(vd)[:4], "citas": sorted(citas)[:4],
-            "acierto": acierto, "abstuvo": "NO_CONSTA" in texto, "ms": ms, "error": err,
+            "acierto": acierto, "abstuvo": ("NO_CONSTA" in texto) or sin_cita,
+            "sin_cita": sin_cita, "ms": ms, "error": err,
         })
         print(("[OK]  " if acierto else ("[N/C] " if acierto is None else "[FALLO]"))
               + " " + p["pregunta"][:70] + " · " + str(ms) + " ms", flush=True)

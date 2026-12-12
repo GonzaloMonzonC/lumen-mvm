@@ -84,7 +84,7 @@ DESDE(N) ; cursor: todo lo nuevo desde un id global
  ;
 LATE ; latido periodico (para un cron): maximo una vez por minuto
  N ULT,AH
- S ULT=+$G(^FORO("ultimo")) S AH=$P($H,",",1)*86400+$P($H,",",2)
+ S ULT=+$G(^FORO("ultimo")) S AH=($P($H,",",1)-47117)*86400+$P($H,",",2)
  I ULT>0,AH-ULT<60 Q
  S ^FORO("ultimo")=AH
  D ANUNCIA^%FORO

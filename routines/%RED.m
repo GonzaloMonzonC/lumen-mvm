@@ -5,7 +5,9 @@
  N CQ,R,I,J,S,N,T,K,AH,REDS,V,TODAS,RED,H,EDAD,ULT,AUT,EST,TXT,MSG
  S CQ=$C(34)
  S ^HTTP("res","tipo")="text/html; charset=utf-8"
- S AH=$P($H,",",1)*86400+$P($H,",",2)
+ ; $H son DIAS desde 1840-12-31; los ts de ^FORO son epoch Unix (los escribe el
+; binario). Sin las 47117 jornadas de diferencia, la presencia sale siempre 0.
+S AH=($P($H,",",1)-47117)*86400+$P($H,",",2)
  ; ── cabecera
  S R="<!doctype html><html lang=""es""><head><meta charset=""utf-8"">"
  S R=R_"<meta name=""viewport"" content=""width=device-width,initial-scale=1"">"

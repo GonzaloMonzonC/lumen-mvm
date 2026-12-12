@@ -667,7 +667,15 @@ fn handle_conn(
     // sin secretos repartidos, la identidad es la clave y ^FLOTA.
     let firmada_ok = auth_info.is_none()
         && path.starts_with("/mcp")
-        && mcp_call_firmada(host, &nodo_clave, &nodo_nodo, &nodo_firma, &nodo_ts, &nodo_seq, &body);
+        && match mcp_call_firmada(host, &nodo_clave, &nodo_nodo, &nodo_firma, &nodo_ts, &nodo_seq, &body) {
+            Ok(()) => true,
+            Err(motivo) => {
+                // Sin esto, todo fallo de firma se ve igual: "no autorizado".
+                // Y detras pueden estar el reloj, la clave, ^FLOTA o el seq.
+                eprintln!("[llmsrv] firma de nodo rechazada en {path}: {motivo}");
+                false
+            }
+        };
     // /foro es LECTURA ABIERTA por diseño (ADR-006): un foro público que no
     // se puede leer sin permiso no es público. La escritura sigue exigiendo
     // firma, y las salas con clave exigen además su clave.
@@ -3884,23 +3892,26 @@ fn clave_publica_hex(host: &std::sync::Arc<std::sync::Mutex<MemoryHost>>) -> Str
 fn mcp_call_firmada(
     host: &Arc<Mutex<MemoryHost>>,
     clave: &str, nodo: &str, firma: &str, ts: &str, seq: &str, body: &[u8],
-) -> bool {
+) -> Result<(), String> {
     if clave.is_empty() || nodo.is_empty() || firma.is_empty() || ts.is_empty() || seq.is_empty() {
-        return false;
+        return Err("faltan cabeceras de firma (Clave/Nodo/Firma/Ts/Seq)".to_string());
     }
     let v: serde_json::Value = match serde_json::from_slice(body) {
         Ok(x) => x,
-        Err(_) => return false,
+        Err(_) => return Err("el cuerpo no es JSON".to_string()),
     };
     let tool = v["params"]["name"].as_str().unwrap_or("");
     if tool.is_empty() {
-        return false;
+        return Err("el cuerpo no dice que herramienta se llama".to_string());
     }
     // anti-replay: la marca de tiempo no puede ser vieja ni del futuro
     let ts_n: i64 = ts.trim().parse().unwrap_or(0);
     let ahora = epoch_secs() as i64;
     if ts_n <= 0 || (ahora - ts_n).abs() > 120 {
-        return false;
+        return Err(format!(
+            "fuera de ventana temporal: ts={ts_n} ahora={ahora} desfase={} s (max 120)",
+            ahora - ts_n
+        ));
     }
     let canon = serde_json::to_string(&v["params"]["arguments"]).unwrap_or_default();
     let mensaje = format!(
@@ -3916,16 +3927,20 @@ fn mcp_call_firmada(
     );
     let (k, f) = match (hex_bytes(clave), hex_bytes(firma)) {
         (Some(k), Some(f)) if k.len() == 32 && f.len() == 64 => (k, f),
-        _ => return false,
+        _ => return Err("clave o firma con longitud incorrecta".to_string()),
     };
     if lumen_nodo_lib::identidad::verificar(&k, mensaje.as_bytes(), &f).is_err() {
-        return false;
+        return Err("la firma no verifica para la clave declarada".to_string());
     }
-    let en_flota = get_str(host, "FLOTA", &[nodo.trim(), "clave"])
+    // El nombre del nodo se normaliza a minusculas: `^FLOTA` guarda `l13` y hay
+    // nodos que se anuncian como `L13`. Sin esto el nodo no se encuentra a si
+    // mismo en el registro y la llamada cae como si no fuera de la flota.
+    let nodo_n = nodo.trim().to_ascii_lowercase();
+    let en_flota = get_str(host, "FLOTA", &[nodo_n.as_str(), "clave"])
         .trim()
         .eq_ignore_ascii_case(clave.trim());
     if !en_flota {
-        return false;
+        return Err(format!("la clave no esta en ^FLOTA para el nodo {nodo_n}"));
     }
     // Anti-replay, con el MISMO contador que `mcp:run` (^MCPSEQ): una secuencia
     // por clave publica, no una por ruta. Sin esto, una llamada firmada
@@ -3940,7 +3955,7 @@ fn mcp_call_firmada(
         .unwrap_or(0);
     let s: i64 = seq.trim().parse().unwrap_or(0);
     if s <= ultimo {
-        return false;
+        return Err(format!("seq repetido o retrocedido ({s} <= {ultimo})"));
     }
     set_str(
         host,
@@ -3948,7 +3963,7 @@ fn mcp_call_firmada(
         &[clave.trim().to_ascii_lowercase().as_str()],
         &s.to_string(),
     );
-    true
+    Ok(())
 }
 
 #[cfg(test)]
@@ -3986,21 +4001,21 @@ mod anti_replay_mcp {
 
         let (body, firma) = firmar(&id, "foro_escribir", "{\"sala\":\"s\",\"texto\":\"hola\"}", ts.parse().unwrap(), seq);
         assert!(
-            mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body),
+            mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body).is_ok(),
             "la primera llamada debe pasar"
         );
         assert!(
-            !mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body),
+            mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body).is_err(),
             "la MISMA llamada repetida debe rechazarse"
         );
 
         let (body2, firma2) = firmar(&id, "foro_escribir", "{\"sala\":\"s\",\"texto\":\"adios\"}", ts.parse().unwrap(), seq + 1);
         assert!(
-            mcp_call_firmada(&host, &pub_hex, "zztest", &firma2, &ts, &(seq + 1).to_string(), &body2),
+            mcp_call_firmada(&host, &pub_hex, "zztest", &firma2, &ts, &(seq + 1).to_string(), &body2).is_ok(),
             "un seq mayor debe pasar"
         );
         assert!(
-            !mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body),
+            mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body).is_err(),
             "un seq retrocedido debe rechazarse"
         );
     }

@@ -612,6 +612,48 @@ pub(crate) fn importar_rutinas_a_pdb(host: &mut MemoryHost) -> usize {
     pares.len()
 }
 
+/// Relee los `.m` de disco y los vuelca a `^RUTINAS`: el FICHERO gana.
+///
+/// `--recargar-rutinas` no puede limitarse a volcar `host.routines`, porque al
+/// arrancar `cargar_rutinas_pdb` sobrescribe en memoria la version del fichero
+/// con la de la PDB. Medido el 12-dic-2026 con %DOCTOR: el `.m` ya arreglado no
+/// llegaba a la PDB, el flag reescribia la version VIEJA y el nodo seguia dando
+/// «unknown label V» aunque el fichero en disco estuviera bien.
+pub(crate) fn volcar_ficheros_a_pdb(host: &mut MemoryHost, dirs: &[PathBuf]) -> usize {
+    let mut n = 0usize;
+    for dir in dirs {
+        let Ok(rd) = std::fs::read_dir(dir) else { continue };
+        for entry in rd.flatten() {
+            let path = entry.path();
+            let es_m = path
+                .extension()
+                .and_then(|s| s.to_str())
+                .map(|s| s.eq_ignore_ascii_case("m"))
+                .unwrap_or(false);
+            if !es_m {
+                continue;
+            }
+            let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            let Ok(bytes) = std::fs::read(&path) else { continue };
+            // Misma tolerancia que `load_routines`: Latin-1 antes que abortar.
+            let src = match String::from_utf8(bytes) {
+                Ok(s) => s,
+                Err(e) => e.into_bytes().iter().map(|&b| b as char).collect::<String>(),
+            };
+            let nombre = stem.to_uppercase();
+            if host
+                .set("RUTINAS", &[Subscript::String(nombre)], Value::String(src))
+                .is_ok()
+            {
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
 /// Carga en memoria las rutinas guardadas en `^RUTINAS(nombre)=fuente`.
 pub(crate) fn cargar_rutinas_pdb(host: &mut MemoryHost) -> usize {
     let mut n = 0usize;
@@ -2975,12 +3017,13 @@ fn main() {
         std::env::set_var("LUMEN_PDB_ABIERTO", &canon);
     }
 
-    // --recargar-rutinas: `load_host` ya volcó los `.m` a ^RUTINAS (upsert).
+    // --recargar-rutinas: relee los `.m` de DISCO y los vuelca a ^RUTINAS
+    // (upsert). No basta con volcar memoria: la PDB ya tapó los ficheros.
     // Solo hay que decirlo y salir: no arranca servidor ni intérprete.
     if cfg.recargar_rutinas {
-        let n = host.routines.len();
+        let n = volcar_ficheros_a_pdb(&mut host, &cfg.routines);
         match &cfg.pdb {
-            Some(p) => println!("[{n} rutina(s) de fichero volcadas a ^RUTINAS · {p}]"),
+            Some(p) => println!("[{n} rutina(s) de FICHERO volcadas a ^RUTINAS · {p}]"),
             None => println!("[sin -p: las rutinas no se han guardado en ninguna PDB]"),
         }
         std::process::exit(0);

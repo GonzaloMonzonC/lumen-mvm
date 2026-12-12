@@ -49,3 +49,5 @@ secrets/*.pem
 
 # Corpus generados por tools/indexar_repo.py (12,5 MB): se reconstruyen, no son fuente.
 corpus/
+# Artefactos de compilacion ARMv7 (se regeneran; no se commitean)
+lumen-mvm-armv7-*

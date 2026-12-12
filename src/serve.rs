@@ -802,11 +802,15 @@ fn handle_conn(
             let clave_ok = !autor.is_empty();
             let existe = !get_str(host, "FORO", &["sala", &sala, "titulo"]).is_empty();
             let acceso = acceso_sala(host, &sala, &clave);
-            if !clave_ok || !existe || !acceso || texto.trim().is_empty() || texto.chars().count() > 4000 {
-                let aviso = if !clave_ok {
-                    "clave de cortesía incorrecta"
-                } else if !existe {
+            let politica = get_str(host, "FORO", &["sala", &sala, "politica"]);
+            let politica_ok = politica_admite_cortesia(&politica);
+            if !clave_ok || !existe || !acceso || !politica_ok || texto.trim().is_empty() || texto.chars().count() > 4000 {
+                let aviso = if !existe {
                     "esa sala no existe"
+                } else if !politica_ok {
+                    "esta sala es de la flota: se escribe con firma de nodo (herramienta foro_escribir), no con clave de cortesia"
+                } else if !clave_ok {
+                    "clave de cortesía incorrecta"
                 } else if !acceso {
                     "sala privada: falta la clave de la sala"
                 } else {
@@ -2431,7 +2435,13 @@ fn foro_html(host: &Arc<Mutex<MemoryHost>>, sala: Option<&str>, clave: &str) -> 
                     let autor = get_str(host, "FORO", &["sala", sid, "autor"]);
                     let pol = get_str(host, "FORO", &["sala", sid, "politica"]);
                     let n: i64 = get_str(host, "FORO", &["sala", sid, "ult"]).trim().parse().unwrap_or(0);
-                    let candado = if pol == "clave" { "<span class=\"candado\">con clave</span>" } else { "" };
+                    let candado = if pol == "clave" {
+                        "<span class=\"candado\">con clave</span>"
+                    } else if pol.eq_ignore_ascii_case("flota") {
+                        "<span class=\"candado\">sólo nodos</span>"
+                    } else {
+                        ""
+                    };
                     cuerpo.push_str(&format!(
                         "<div class=\"sala\"><h3><a href=\"/foro/{}\">{}</a></h3>\
                          <div class=\"meta\">red {} · {} · {}{}</div></div>",
@@ -2603,6 +2613,16 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> 
 /// Límite de escritura por IP: 10 mensajes por hora. En memoria y por proceso,
 /// que es suficiente para frenar un script; un ataque distribuido se frena en
 /// Cloudflare, no aquí.
+/// ¿Admite esta sala que se escriba con la clave de cortesia (navegador)?
+///
+/// `flota` = **solo firma de nodo**. Hasta ahora `politica` se guardaba y se
+/// pintaba, pero no se comprobaba en ninguna puerta: la etiqueta mentia. En
+/// `clave` y `publica` la cortesia vale; en `clave` la clave de la sala se sigue
+/// exigiendo aparte, en `acceso_sala`, para leer y para escribir.
+fn politica_admite_cortesia(politica: &str) -> bool {
+    !politica.trim().eq_ignore_ascii_case("flota")
+}
+
 /// Titular de una clave de cortesia, o `None` si la clave no vale.
 ///
 /// Puede haber VARIAS claves, una por persona, cada una con su nombre: asi el
@@ -4168,6 +4188,16 @@ mod claves_con_nombre {
     fn el_id_se_deriva_del_nombre() {
         assert_eq!(cortesia_id("Gonzalo Monzon"), "gonzalo-monzon");
         assert_eq!(cortesia_id("  auditor  "), "auditor");
+    }
+
+    /// `flota` cierra la escritura por cortesia: la etiqueta deja de ser decorativa.
+    #[test]
+    fn la_politica_flota_cierra_la_cortesia() {
+        assert!(politica_admite_cortesia("publica"));
+        assert!(politica_admite_cortesia(""));
+        assert!(politica_admite_cortesia("clave"));
+        assert!(!politica_admite_cortesia("flota"));
+        assert!(!politica_admite_cortesia(" FLOTA "));
     }
 }
 

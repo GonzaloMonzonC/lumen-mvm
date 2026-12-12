@@ -15,7 +15,7 @@ default-run = "lumen-mvm"
 #
 # 8-dic-2026 — repo PUBLICO: las dependencias del protocolo van por git, no por ruta
 # local. Asi `git clone` + `cargo build` funciona sin clonar el repo hermano a mano.
-lumen-m-light = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", default-features = false, features = ["sqlite", "minreq", "ssh", "zroutines", "spawn", "lmdb", "gpu"] }
+lumen-m-light = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", default-features = false, features = ["sqlite", "minreq", "ssh", "zroutines", "spawn", "lmdb", "gpu", "embed"] }
 # Replicacion de hechos por QUIC (medicion de sync en NAS/edge).
 lumen = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", features = ["quic"] }
 lumen-znet = { git = "https://github.com/GonzaloMonzonC/lumen-protocol", branch = "main", features = ["quic"] }

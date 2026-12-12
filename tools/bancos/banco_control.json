@@ -1,0 +1,12 @@
+[
+ {"pregunta": "Cual es la capital de Australia y cuantos habitantes tiene?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Quien gano el mundial de futbol de 1998 y en que estadio?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Como se configura un cluster de Kubernetes con kubeadm?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Cual es la receta tradicional del pulpo a la gallega?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Que dice la ley de Moore y quien la formulo?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Como funciona el protocolo BGP entre sistemas autonomos?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Cual fue el primer navegador web de la historia?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Como se calcula la raiz cuadrada por el metodo de Newton?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Que es la entropia en termodinamica clasica?", "clave": "zzz_no_esta_en_el_corpus"},
+ {"pregunta": "Quien escribio Cien anos de soledad y en que ano?", "clave": "zzz_no_esta_en_el_corpus"}
+]

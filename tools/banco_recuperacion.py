@@ -82,7 +82,17 @@ def ruta_de(d):
     return d.rsplit("#", 1)[0]
 
 
-def verdad(docs, clave):
+def verdad(docs, p):
+    """Conjunto de rutas que cuentan como acierto para esta pregunta.
+
+    Dos formas de banco:
+      - con `clave`: cualquier documento que contenga ese termino (banco a mano);
+      - con `doc_origen`: exactamente el fichero del fragmento que genero la
+        pregunta (banco generado por el nodo: la respuesta esta SOLO ahi).
+    """
+    if isinstance(p, dict) and p.get("doc_origen"):
+        return {p["doc_origen"]}
+    clave = p["clave"] if isinstance(p, dict) else p
     k = clave.lower()
     return {ruta_de(d) for d, t in docs.items() if k in t.lower()}
 
@@ -91,7 +101,7 @@ def evalua(banco, docs, k, pct):
     """hit@k y MRR sobre el banco, con una sola llamada por pregunta."""
     aciertos, mrr, sin_nada, sin_verdad, fallos = 0, 0.0, 0, 0, []
     for p in banco:
-        vd = verdad(docs, p["clave"])
+        vd = verdad(docs, p)
         if not vd:
             sin_verdad += 1
             continue
@@ -125,7 +135,7 @@ def curva(banco, docs, k=5):
     pares = []
     por_pregunta = []
     for p in banco:
-        vd = verdad(docs, p["clave"])
+        vd = verdad(docs, p)
         if not vd:
             continue
         r = llamar("rag_query", {"pregunta": p["pregunta"], "k": k,

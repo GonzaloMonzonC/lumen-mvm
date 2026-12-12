@@ -2760,6 +2760,9 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                 {"name": "pdb_censo",
                  "description": "Censo de la PDB de este nodo: espacios, nº de claves, profundidad y bytes. Solo agregados; los espacios de sistema no publican sus claves",
                  "inputSchema": {"type": "object", "properties": {}}},
+                {"name": "rag_query",
+                 "description": "Recupera documentos del corpus sin LLM: devuelve ids y puntuaciones. Sirve para medir la recuperacion (hit@k) de forma determinista.",
+                 "inputSchema": {"type": "object", "properties": {"pregunta": {"type": "string"}, "k": {"type": "integer"}, "min_pct": {"type": "number"}, "filtro": {"type": "string"}, "debug": {"type": "integer"}}, "required": ["pregunta"]}},
                 {"name": "pdb_stat",
                  "description": "Diagnostico de caliente: que base tiene abierta el proceso, cuanta verdad sirve desde RAM y con que nombre de nodo se identifica.",
                  "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
@@ -3251,6 +3254,56 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                     }
                     let n = msgs.len();
                     Ok(json!({"desde": desde, "hasta": hasta, "seq": seq, "mensajes": msgs, "n": n}))
+                }
+                "rag_query" => {
+                    // MEDIR EL RECUPERADOR SIN EL MODELO. Es el mismo camino que
+                    // usa la memoria (device rag:query con rag_scope y min_score),
+                    // pero devuelve los ids recuperados: deterministico, sin LLM
+                    // y en milisegundos. Medir hit@k por el chat mete la varianza
+                    // del modelo en un numero que es del indice (12-dic: dos
+                    // pasadas identicas dieron 69% y 55%).
+                    let pregunta = args
+                        .get("pregunta")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    if pregunta.trim().is_empty() {
+                        Err("pregunta es obligatoria".to_string())
+                    } else {
+                        let k = args.get("k").and_then(|v| v.as_i64()).unwrap_or(2);
+                        let pct = args.get("min_pct").and_then(|v| v.as_f64()).unwrap_or(70.0);
+                        let filtro = match args.get("filtro").and_then(|v| v.as_str()) {
+                            Some(f) => f.to_string(),
+                            None => filtro_de_scope(&rag_scope(host)),
+                        };
+                        let debug = args.get("debug").and_then(|v| v.as_i64()).unwrap_or(0);
+                        let mut a = vec![
+                            Value::String(pregunta.clone()),
+                            Value::String("RAG".to_string()),
+                            Value::Number(k as f64),
+                            Value::String(filtro.clone()),
+                            Value::Number(pct / 100.0),
+                        ];
+                        if debug > 0 {
+                            a.push(Value::Number(debug as f64));
+                        }
+                        let raw = host
+                            .lock()
+                            .ok()
+                            .and_then(|mut h| h.device_call("rag", "query", &a).ok())
+                            .map(|v| v.as_string())
+                            .unwrap_or_default();
+                        let ids: Vec<String> = raw
+                            .lines()
+                            .filter_map(|l| l.trim().strip_prefix("— ["))
+                            .filter_map(|r| r.split(']').next())
+                            .map(|s| s.trim().to_string())
+                            .collect();
+                        Ok(json!({
+                            "pregunta": pregunta, "k": k, "min_pct": pct,
+                            "filtro": filtro, "n": ids.len(), "ids": ids, "raw": raw
+                        }))
+                    }
                 }
                 "pdb_stat" => {
                     // Diagnostico de CALIENTE: que base tiene abierta el proceso y

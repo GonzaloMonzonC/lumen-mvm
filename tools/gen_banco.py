@@ -100,7 +100,7 @@ def main():
                 print("   (fallo intento %d: %s)" % (intento, str(e)[:60]), flush=True)
         if len(p) < 15:
             continue
-        banco.append({"tipo": "generada", "pregunta": p, "clave": "",
+        banco.append({"tipo": "generada", "pregunta": p, "clave": did,
                       "doc_origen": did.rsplit("#", 1)[0]})
         print("%3d/%d  %s" % (i, len(muestra), p[:88]), flush=True)
 

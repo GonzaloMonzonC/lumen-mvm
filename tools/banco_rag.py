@@ -42,15 +42,31 @@ def ruta_de(doc_id):
     return doc_id.rsplit("#", 1)[0]
 
 
-def verdad(docs, clave):
-    """Rutas de los documentos que contienen el termino clave."""
-    k = clave.lower()
-    return {ruta_de(d) for d, t in docs.items() if k in t.lower()}
+def verdad(docs, p):
+    """Rutas que pueden responder a la pregunta `p`.
+
+    Tres formas, en orden de precision:
+      1. `clave` = "<ruta>#<n>"  → SOLO ese trozo (verdad exacta).
+      2. `clave` = una palabra   → ficheros que la contienen (banco ident).
+      3. `clave` vacia + `doc_origen` → ese fichero (banco generado).
+
+    Antes esto recibia solo `clave` y con "" hacia `"" in t.lower()`, que es
+    True SIEMPRE: la verdad era "todos los ficheros" y cualquier cita contaba
+    como acierto. El banco generado (que nace con clave="") daba 100% falso.
+    """
+    clave = (p.get("clave") or "").strip()
+    if "#" in clave:
+        return {ruta_de(clave)}
+    if clave:
+        k = clave.lower()
+        return {ruta_de(d) for d, t in docs.items() if k in t.lower()}
+    origen = (p.get("doc_origen") or "").strip()
+    return {origen} if origen else set()
 
 
 def pregunta(url, token, texto, timeout=120):
     cuerpo = json.dumps({
-        "model": "lumen-memory",
+        "model": os.environ.get("MODEL", "lumen-memory"),
         "memory": True,
         "messages": [{"role": "user", "content": texto}],
         "max_tokens": 400,
@@ -97,14 +113,14 @@ def banco_ident(docs, n):
 def corre(url, token, banco, docs):
     res = []
     for p in banco:
-        vd = verdad(docs, p["clave"])
+        vd = verdad(docs, p)
         texto, ms, err = pregunta(url, token, p["pregunta"])
         citas = {c.split("#")[0] if "#" in c else c for c in CITA.findall(texto)}
         # las citas pueden venir como "ruta#1147" dentro del corchete
         citas = {c.rsplit("#", 1)[0] for c in citas}
         acierto = bool(citas & vd) if vd else None
         res.append({
-            "pregunta": p["pregunta"], "clave": p["clave"], "tipo": p["tipo"],
+            "pregunta": p["pregunta"], "clave": p.get("clave", ""), "tipo": p["tipo"],
             "esperado": sorted(vd)[:4], "citas": sorted(citas)[:4],
             "acierto": acierto, "abstuvo": "NO_CONSTA" in texto, "ms": ms, "error": err,
         })
@@ -134,7 +150,8 @@ def resume(res, etiqueta):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", action="append", required=True)
-    ap.add_argument("--conceptual", required=True)
+    ap.add_argument("--conceptual")
+    ap.add_argument("--generado", help="banco de gen_banco.py (verdad = doc_origen)")
     ap.add_argument("--ident", type=int, default=22)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -145,20 +162,33 @@ def main():
         raise SystemExit("faltan URL y TOKEN en el entorno")
 
     docs = carga_corpus(a.corpus)
-    print("corpus: %d trozos, %d documentos" % (len(docs), len({ruta_de(d) for d in docs})))
+    rutas = {ruta_de(d) for d in docs}
+    print("corpus: %d trozos, %d documentos" % (len(docs), len(rutas)))
 
-    conc = json.load(open(a.conceptual, encoding="utf-8"))
-    for p in conc:
-        p["tipo"] = "conceptual"
-    ident = banco_ident(docs, a.ident)
+    res = {}
+    if a.conceptual:
+        conc = json.load(open(a.conceptual, encoding="utf-8"))
+        for p in conc:
+            p.setdefault("tipo", "conceptual")
+        res["conceptual"] = corre(url, token, conc, docs)
+        resume(res["conceptual"], "conceptual")
+    if a.generado:
+        gen = json.load(open(a.generado, encoding="utf-8"))
+        # Aviso de corpus: si el fichero de origen no esta en el dump, la
+        # pregunta se evalua contra un corpus que no es el suyo (medido 12-dic:
+        # dump local 25.227 trozos vs 31.971 del Asus). Se informa, no se oculta.
+        faltan = [p for p in gen
+                  if p.get("doc_origen") and p["doc_origen"] not in rutas]
+        print("generado: %d preguntas · origen AUSENTE del corpus: %d (%.0f%%)"
+              % (len(gen), len(faltan), 100.0 * len(faltan) / max(1, len(gen))))
+        res["generado"] = corre(url, token, gen, docs)
+        resume(res["generado"], "generado")
+    if a.ident:
+        ident = banco_ident(docs, a.ident)
+        res["ident"] = corre(url, token, ident, docs)
+        resume(res["ident"], "identificacion")
 
-    res_c = corre(url, token, conc, docs)
-    res_i = corre(url, token, ident, docs)
-    resume(res_c, "conceptual")
-    resume(res_i, "identificacion")
-
-    json.dump({"conceptual": res_c, "ident": res_i}, open(a.out, "w", encoding="utf-8"),
-              ensure_ascii=False, indent=1)
+    json.dump(res, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("detalle:", a.out)
 
 

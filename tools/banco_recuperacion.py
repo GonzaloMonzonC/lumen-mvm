@@ -114,6 +114,55 @@ def evalua(banco, docs, k, pct):
             "vacio": sin_nada, "fallos": fallos}
 
 
+def curva(banco, docs, k=5):
+    """Curva precision/recall por umbral: para cada doc recuperado guarda
+    (puntuacion, es_correcto) y luego barre umbrales.
+
+    Es lo que decide `min_pct`: el umbral no sube el acierto (solo quita), lo
+    que hace es comprar PRECISION a costa de RECALL. Sin esta curva, elegirlo
+    mirando hit@k es elegirlo al reves.
+    """
+    pares = []
+    por_pregunta = []
+    for p in banco:
+        vd = verdad(docs, p["clave"])
+        if not vd:
+            continue
+        r = llamar("rag_query", {"pregunta": p["pregunta"], "k": k,
+                                 "min_pct": 0, "debug": 2})
+        raw = r.get("raw") or ""
+        # Dos formatos: con debug el device devuelve "1.179 ruta#trozo" (y ademas
+        # deja de marcar con "— ["); sin debug, "— [id] (s=1.07)". Se aceptan los
+        # dos: el instrumento no debe depender de cual eligio el motor.
+        con_score = re.findall(r"^([0-9.]+)\s+(\S+)$", raw, re.M)
+        if con_score:
+            fila = [(float(s), (i.rsplit("#", 1)[0] if "#" in i else i) in vd)
+                    for s, i in con_score]
+        else:
+            ids = r.get("ids") or []
+            punt = [float(x) for x in re.findall(r"\(s=([0-9.]+)\)", raw)]
+            fila = [((punt[n] if n < len(punt) else 0.0),
+                     (i.rsplit("#", 1)[0] if "#" in i else i) in vd)
+                    for n, i in enumerate(ids)]
+        pares.extend(fila)
+        por_pregunta.append(fila)
+    preguntas = len(por_pregunta)
+    print("pares evaluados: %d · preguntas: %d" % (len(pares), preguntas), flush=True)
+    print("\numbral  precision  recall   devueltos  abstiene", flush=True)
+    filas = []
+    for t in [x / 100 for x in range(0, 101, 5)]:
+        sel = [c for s, c in pares if s >= t]
+        dev = len(sel)
+        prec = sum(sel) / dev if dev else 0.0
+        preguntas_con = sum(1 for f in por_pregunta if any(c and s >= t for s, c in f))
+        rec = preguntas_con / preguntas if preguntas else 0.0
+        filas.append({"umbral": t, "precision": prec, "recall": rec,
+                      "devueltos": dev, "abstiene": preguntas - preguntas_con})
+        print("%5.2f   %7.1f%%  %6.1f%%  %9d  %8d"
+              % (t, 100 * prec, 100 * rec, dev, preguntas - preguntas_con), flush=True)
+    return filas
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", action="append", required=True)
@@ -121,6 +170,8 @@ def main():
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--min-pct", type=float, default=50)
     ap.add_argument("--barrer", action="store_true")
+    ap.add_argument("--curva", action="store_true",
+                    help="curva precision/recall por umbral (decide min_pct)")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
 
@@ -130,6 +181,12 @@ def main():
     banco = json.load(open(a.banco, encoding="utf-8"))
     print("corpus %d trozos · banco %d preguntas · destino %s"
           % (len(docs), len(banco), URL), flush=True)
+
+    if a.curva:
+        filas = curva(banco, docs)
+        if a.out:
+            json.dump(filas, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return
 
     if not a.barrer:
         r = evalua(banco, docs, a.k, a.min_pct)

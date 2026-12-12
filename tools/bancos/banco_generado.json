@@ -1,0 +1,422 @@
+[
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos condiciones cumplen los binomios que se entregan al considerar únicamente la combinación de un vértice con su serie asociada, sin examinar cadenas ni objetos individuales?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_store.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué llamada obligatoria debe efectuar quien invoca la aceptación cuando esta devuelve éxito tras detectar el final del flujo, para que este no quede dado de alta?",
+  "clave": "",
+  "doc_origen": "implementations/rust/src/stream.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué número exacto se espera que detecte la copia tras las grabaciones que la instancia original realiza luego de duplicarla?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/lmdb_multihilo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En la duplicación de este objeto, ¿qué parte del estado se inicializa de cero en lugar de copiarse, y por qué no se replica el almacenamiento residente en la GPU?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cómo se inicializa el indicador de flota y qué limitación existe para modificarlo de forma remota?",
+  "clave": "",
+  "doc_origen": "docs/adr/ADR-004-descubrimiento.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué identificador de error se devuelve cuando la firma del programa no coincide con la registrada en el estado de la máquina virtual?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué corrección permite que una llamada con valores, cuando no se indica un punto de entrada concreto, los asocie por orden al primero del módulo?",
+  "clave": "",
+  "doc_origen": "docs/caso-nas-ds216se.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Durante la traducción al lenguaje destino, ¿qué se hace con los marcadores de salto en lugar de generar instrucciones ejecutables para ellos?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/transpiler.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué contador del resultado se incrementa cuando la revisión del límite determina que el elemento debe aislarse?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_wire.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué se imprime en consola cuando falla la ejecución de un escenario durante el recorrido de la colección de pruebas?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/bench_latencia.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Se espera que falle la construcción de una serie a partir de una etiqueta de flota cuando la colección de componentes está vacía o ninguno de sus elementos aporta un valor numérico?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/cadena.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿En el medidor del escenario s6 del binario shootout, qué dos conversiones opuestas de JSON se cronometran y qué constante fija el número de repeticiones de cada una?",
+  "clave": "",
+  "doc_origen": "implementations/rust/src/bin/shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué función se invoca justo después de que el análisis de un marco devuelve un resultado completo y antes de descartar del búfer la porción ya consumida?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-znet/tests/quic_e2e.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos segmentos se le asignan a la página del manual de semántica en la documentación del proyecto?",
+  "clave": "",
+  "doc_origen": "corpus/lumen-mvm.json"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Dónde reside la normativa que regula publicar: en el conjunto del foro o en cada espacio que además permite mostrar quién está conectado en él?",
+  "clave": "",
+  "doc_origen": "docs/adr/ADR-006-faro-foro.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos escenarios de validación creados con Python debe reproducir exactamente la versión en Rust de la función que codifica subclaves?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-pdb/README.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de retorno declara el método público que convierte la salida a JSON separado por líneas?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/smith.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué elementos incorpora la capa más alta del diseño de tres niveles, marcada como nueva en esa propuesta?",
+  "clave": "",
+  "doc_origen": "docs/architecture/PROPUESTA-MVM-host-agentico.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué resultado entrega la llamada al dispositivo si falta el componente intermedio, y ese resultado debe tratarse como una falla o como parte del comportamiento acordado?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué propiedad económica define al entramado de inferencia cuya arquitectura y evaluación empírica se presentan?",
+  "clave": "",
+  "doc_origen": "docs/research/papers/PAPER-CURACION-DISTRIBUIDA-LLM-FREE.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor de clasificación se asigna cuando el mensaje contiene un fallo de servicio con código 404?",
+  "clave": "",
+  "doc_origen": "routines/%LVPRB.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué organización de hashes dentro de cada eslabón de una cadena se plantea para certificar que un elemento pertenece al conjunto de datos de ese eslabón?",
+  "clave": "",
+  "doc_origen": "docs/research/DDP-ESCENARIOS-PAPERS.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué comando de consola se indica para ejecutar el servicio con acceso restringido al mismo equipo durante las pruebas y escuch",
+  "clave": "",
+  "doc_origen": "site/exponer-un-nodo.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué se pretende demostrar con una prueba integral que, usando un almacén real, inserta N elementos enlazados?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/cadena_lmdb.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es el tipo de retorno declarado para la función cuyo primer argumento es una referencia a texto y cuyo segundo argumento es una porción de subíndices?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué mensaje de aserción y qué dos consecuencias se describen si un identificador no figura en el listado de dispositivos del entorno anfitrión?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué modalidad de acceso, basada en mapeo de memoria y sin carga anticipada, se indica para el motor de base de datos embebida cuando la configuración incluye una ruta opcional, según la anotación fechada en septiembre de 2026?",
+  "clave": "",
+  "doc_origen": "src/main.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué pieza del proyecto se materializa como un programa ejecutable que, al iniciarse, permite usar una computadora antigua como participante de la red?",
+  "clave": "",
+  "doc_origen": "docs/lumen-mvm-y-lumen-protocol.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Mediante qué llamada se da de alta un representante propio del nodo con un identificador y una descripción corta, y en qué estructuras queda su ficha y la asociación de enrutamiento con dicho nodo?",
+  "clave": "",
+  "doc_origen": "routines/%NA.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor numérico se guarda como instante del registro que después se firma y se valida con la clave pública?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/replicacion.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dirección local y qué número, obtenido al sumar uno a la constante de puerto, emplea el servidor antes de admitir una conexión entrante?",
+  "clave": "",
+  "doc_origen": "implementations/rust/src/bin/ipc-shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué texto completo se incluía antes en las instrucciones de todos los modelos y agentes integrados, sin distinguir entre ellos, lo que gastaba tokens en cada interacción y otorgaba capacidades innecesarias?",
+  "clave": "",
+  "doc_origen": "src/main.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas veces por actualización de pantalla se invoca el ejecutable de simulación desde el cliente, pasándole el estado en cada llamada?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/fixtures/sim_visor_tick.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En la rutina que revierte cambios, ¿qué se hace con la clave cuando existe un valor anterior y qué se hace cuando no existe, y cómo se convierte cualquier fallo de esa operación?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-pdb/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué requisito de ubicación se indica para la credencial en la anotación del tercer control de acceso?",
+  "clave": "",
+  "doc_origen": "src/serve.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué número de repeticiones se configura para la prueba de rendimiento del motor nativo?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/bench_nativo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuáles son los nombres de directorios que la herramienta de indexación de repositorios omite de forma permanente por no contener conocimiento y poder albergar información secreta?",
+  "clave": "",
+  "doc_origen": "tools/indexar_repo.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué retorna la función si el entero de 32 bits leído con los bytes más significativos primero desde las posiciones 4 a 7 no supera la comprobación de validez?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-flota/src/anuncio.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es la firma y el tipo de retorno de la función Rust que, según la documentación del archivo host.rs, actúa como una variante de una llamada JSON sincrónica pero muestra los reintentos para poder contarlos?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué debe hacerse con los datos recibidos antes de modificar el arreglo de bytes, dado que la vista que se construye después toma prestada una referencia de ese arreglo?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-znet/tests/quic_e2e.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Si en una máquina virtual Linux nativa el componente que convierte datos en vectores se ejecuta dentro del proceso principal, ¿qué le ocurre al componente independiente que realizaba esa función?",
+  "clave": "",
+  "doc_origen": "docs/architecture/RAG-EMBEDDINGS.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos campos de configuración, además del identificador del modelo, se recuperan y se separan con barras verticales en la instrucción de escritura?",
+  "clave": "",
+  "doc_origen": "routines/%LFT.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor hexadecimal se asigna al primer octeto del arreglo en la prueba del backend de red antes de inicializar la instancia y crear el flujo simulado?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-znet/src/quic_backend.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué archivo de la sección de documentos enumera las bajas de contenido efectuadas en la carpeta de documentación?",
+  "clave": "",
+  "doc_origen": "docs/history/README.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor del tipo de hecho indica que una discrepancia debe resolverla una persona y no el orden temporal?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/replicacion.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de reloj alternativo se emplea para cronometrar cuando la vía monotónica devuelve un error de entrada inválida en la versión 3.2 del núcleo del dispositivo de almacenamiento en red?",
+  "clave": "",
+  "doc_origen": "src/bin/bench_replicacion.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor se retorna de inmediato si la porción interior entre delimitadores, tras eliminar espacios en los extremos, no contiene ningún carácter?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué método se invoca sobre el objeto de depuración en cada iteración para registrar un espacio de nombres, una lista de subelementos y un valor?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/test_expediente_origen.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipos tiene el parámetro que fija el límite de época y el valor que devuelve la función de comprobación?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/epoch.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cadena literal se asigna a la constante interna de la función que construye el mensaje de un hecho?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_wire.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Cuando el intérprete atiende una instrucción de rama alternativa y la evaluación del condicional previo dio verdadero, ¿qué se indica sobre la ubicación del bloque de código correspondiente a esa rama?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor se fija en el límite de propagación de los mensajes de grupo para evitar que salgan del segmento de red local?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-flota/src/descubrir.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor de procedencia queda registrado para el nodo de documentación asociado al almacenamiento temporal del dispositivo?",
+  "clave": "",
+  "doc_origen": "manual.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué verbo y ruta usa un emisor para depositar un mensaje firmado en el servidor público, y qué verbo, ruta y parámetro usa el destinatario para pedir los suyos desde un número determinado?",
+  "clave": "",
+  "doc_origen": "site/servidor-llm-09-relay.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿En qué ubicación debe residir el valor de compromiso del árbol para que quien valida no tenga que confiar en el sistema que se lo proporciona?",
+  "clave": "",
+  "doc_origen": "docs/protocol/MERKLE-PRUEBA-INCLUSION.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué consecuencia provoca en un intercambio de consulta y respuesta que el extremo que recibe no obtenga información hasta",
+  "clave": "",
+  "doc_origen": "implementations/rust/src/quic.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es el límite superior, en MiB, del tamaño del mapa cuando se compila para una arquitectura con punteros de 32 bits?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/lmdb_store.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué resultados booleanos se esperan en la prueba unitaria para dos arreglos idénticos de tres bytes, dos que difieren en el último byte y uno más corto?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/mcp_auth.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué requisito de longitud y de contenido se exige cuando el primer elemento de una cadena es el símbolo de porcentaje, y qué condición deben cumplir los elementos posteriores tanto en ese caso como cuando el inicial es una letra?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es el tipo de retorno de la función que vacía el estado compartido y entrega sus elementos como una secuencia?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué código numérico de error se devuelve al alcanzar el tope mensual de tokens de salida?",
+  "clave": "",
+  "doc_origen": "src/serve.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es la ruta del archivo Rust que contiene una prueba que recorre los valores 64, 255, 1000 y el máximo valor de 16 bits sin signo?",
+  "clave": "",
+  "doc_origen": "implementations/rust/src/hyb128.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿A qué tipo concreto se convierten las dos cadenas de entrada y qué categoría de error de E/S se usa cuando alguna de esas conversiones falla?",
+  "clave": "",
+  "doc_origen": "implementations/rust/src/datagram.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo concreto se declara para la colección que almacenará las tuplas obtenidas de la consulta?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué resultado debe arrojar la comprobación al reutilizar en una llamada posterior el mismo identificador de un solo uso?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/mcp_auth.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cadena exacta debe figurar como motivo del estado de error después de iniciar y luego anular una bifurcación de pensamiento en esa prueba de Rust?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-m-light/src/smith.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En la prueba que comprueba que el concentrador rechaza un registro firmado por alguien no autorizado, ¿qué se instancia para representar a ese firmante falso?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/banco_barco.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas instancias de identidad se crean en la prueba que verifica el rechazo de una credencial emitida por una autoridad distinta a la de la flota?",
+  "clave": "",
+  "doc_origen": "implementations/rust/lumen-nodo/src/nodo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué componente del sistema operativo debe estar actualizado para la funcionalidad de comunicaciones si se pretende desplegar el servicio en un dispositivo de almacenamiento en red de generación anterior?",
+  "clave": "",
+  "doc_origen": "docs/operations/NAS-LOTE-Y-QUIC-MEDIDO.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué nombre recibe la función definida en el script de Python mostrado y qué dos parámetros aparecen en su firma?",
+  "clave": "",
+  "doc_origen": "examples/expertos/herramientas/trocear.py"
+ }
+]

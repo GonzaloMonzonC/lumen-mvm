@@ -47,7 +47,11 @@ def pregunta(url, token, texto):
     cuerpo = json.dumps({
         "model": "lumen-ds",
         "messages": [{"role": "user", "content": PROMPT % texto}],
-        "max_tokens": 120,
+        # 800 y no 120: deepseek-flash GASTA TOKENS DE RAZONAMIENTO. Con un tope
+        # bajo el razonamiento se lo come entero y el nodo responde 502
+        # "el razonamiento agotó el tope de salida y no quedó texto" (medido
+        # 12-dic: era el 50% de los fallos del generador, no el proveedor).
+        "max_tokens": 800,
     }).encode()
     req = urllib.request.Request(url, data=cuerpo, method="POST", headers={
         "Content-Type": "application/json", "Authorization": "Bearer " + token})
@@ -67,6 +71,8 @@ def main():
     ap.add_argument("--n", type=int, default=70)
     ap.add_argument("--min-chars", type=int, default=220)
     ap.add_argument("--semilla", type=int, default=12)
+    ap.add_argument("--pausa", type=float, default=0.0,
+                    help="segundos entre llamadas: el proveedor da 502 si se le acosa")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 

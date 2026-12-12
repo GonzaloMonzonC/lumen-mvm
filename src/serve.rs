@@ -4070,7 +4070,9 @@ fn mcp_call_firmada(
         Err(_) => return Err("el cuerpo no es JSON".to_string()),
     };
     let tool = v["params"]["name"].as_str().unwrap_or("");
-    if tool.is_empty() {
+    // `tools/list` no lleva herramienta: es descubrimiento, no una llamada.
+    let es_lista = v["method"].as_str() == Some("tools/list");
+    if tool.is_empty() && !es_lista {
         return Err("el cuerpo no dice que herramienta se llama".to_string());
     }
     // anti-replay: la marca de tiempo no puede ser vieja ni del futuro
@@ -4082,18 +4084,26 @@ fn mcp_call_firmada(
             ahora - ts_n
         ));
     }
-    let canon = serde_json::to_string(&v["params"]["arguments"]).unwrap_or_default();
-    let mensaje = format!(
-        "MCP-CALL/v1
-{}
-{tool}
-{canon}
-{}
-{}",
-        clave.trim().to_ascii_lowercase(),
-        ts.trim(),
-        seq.trim()
-    );
+    // Descubrimiento firmado: `tools/list` no lleva herramienta ni argumentos, asi
+    // que su canon es propio (MCP-LIST/v1). Una firma de lista NO vale como
+    // llamada, ni al reves: el prefijo del canon es distinto, y esa diferencia es
+    // justo lo que impide reutilizar una firma de un tipo para el otro.
+    let mensaje = if es_lista {
+        format!(
+            "MCP-LIST/v1\n{}\n{}\n{}",
+            clave.trim().to_ascii_lowercase(),
+            ts.trim(),
+            seq.trim()
+        )
+    } else {
+        let canon = serde_json::to_string(&v["params"]["arguments"]).unwrap_or_default();
+        format!(
+            "MCP-CALL/v1\n{}\n{tool}\n{canon}\n{}\n{}",
+            clave.trim().to_ascii_lowercase(),
+            ts.trim(),
+            seq.trim()
+        )
+    };
     let (k, f) = match (hex_bytes(clave), hex_bytes(firma)) {
         (Some(k), Some(f)) if k.len() == 32 && f.len() == 64 => (k, f),
         _ => return Err("clave o firma con longitud incorrecta".to_string()),
@@ -5216,5 +5226,60 @@ mod memory_tests {
         assert!(mem_get(&host, "tester", "long", &["hist", "18"]).is_empty());
         assert!(!mem_get(&host, "tester", "long", &["hist", "19"]).is_empty());
         assert!(!mem_get(&host, "tester", "long", &["hist", "42"]).is_empty());
+    }
+}
+#[cfg(test)]
+mod descubrimiento_firmado {
+    use super::*;
+    use lumen_nodo_lib::identidad::Identidad;
+
+    fn cuerpo(metodo: &str, tool: &str) -> Vec<u8> {
+        let v = if metodo == "tools/list" {
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        } else {
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                   "params": {"name": tool, "arguments": {}}})
+        };
+        serde_json::to_vec(&v).unwrap()
+    }
+
+    /// El descubrimiento tiene canon propio y no se puede confundir con una
+    /// llamada: una firma de lista no autoriza a ejecutar nada, y una de llamada
+    /// no autoriza a descubrir. Eso es lo que lo hace seguro sin API key.
+    #[test]
+    fn la_firma_de_lista_no_vale_como_llamada_ni_al_reves() {
+        let id = Identidad::generar();
+        let pub_hex = id.clave_publica_hex();
+        let host = Arc::new(Mutex::new(MemoryHost::default()));
+        set_str(&host, "FLOTA", &["zzlist", "clave"], &pub_hex);
+        let ts = epoch_secs().to_string();
+        let firma_de = |canon: &str| id.firmar_hex(canon.as_bytes());
+
+        let canon_lista = format!("MCP-LIST/v1\n{}\n{ts}\n1700000000500", pub_hex.to_ascii_lowercase());
+        let cuerpo_lista = cuerpo("tools/list", "");
+        let cuerpo_call = cuerpo("tools/call", "foro_vivos");
+
+        // 1. La firma de lista vale para descubrir.
+        assert!(
+            mcp_call_firmada(&host, &pub_hex, "zzlist", &firma_de(&canon_lista), &ts,
+                             "1700000000500", &cuerpo_lista).is_ok(),
+            "una firma de lista debe valer para tools/list"
+        );
+        // 2. ...y NO para ejecutar.
+        assert!(
+            mcp_call_firmada(&host, &pub_hex, "zzlist", &firma_de(&canon_lista), &ts,
+                             "1700000000501", &cuerpo_call).is_err(),
+            "una firma de lista NO debe autorizar una llamada"
+        );
+        // 3. Una firma de llamada NO vale para descubrir.
+        let canon_call = format!(
+            "MCP-CALL/v1\n{}\nforo_vivos\n{{}}\n{ts}\n1700000000502",
+            pub_hex.to_ascii_lowercase()
+        );
+        assert!(
+            mcp_call_firmada(&host, &pub_hex, "zzlist", &firma_de(&canon_call), &ts,
+                             "1700000000502", &cuerpo_lista).is_err(),
+            "una firma de llamada NO debe autorizar el descubrimiento"
+        );
     }
 }

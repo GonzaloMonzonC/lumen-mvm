@@ -46,3 +46,6 @@ lumen-mvm-armv7-linux-musleabi
 secrets/*.env
 secrets/*.key
 secrets/*.pem
+
+# Corpus generados por tools/indexar_repo.py (12,5 MB): se reconstruyen, no son fuente.
+corpus/

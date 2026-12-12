@@ -64,24 +64,35 @@ def verdad(docs, p):
     return {origen} if origen else set()
 
 
-def pregunta(url, token, texto, timeout=120):
+def pregunta(url, token, texto, timeout=180):
     cuerpo = json.dumps({
         "model": os.environ.get("MODEL", "lumen-memory"),
         "memory": True,
         "messages": [{"role": "user", "content": texto}],
-        "max_tokens": 400,
+        # deepseek-flash GASTA TOKENS DE RAZONAMIENTO: con un tope bajo el nodo
+        # devuelve 502 "el razonamiento agotó el tope" (medido 12-dic otra vez,
+        # con 250). 800 es el minimo utilizable.
+        "max_tokens": int(os.environ.get("MAXTOK", "800")),
     }).encode()
     req = urllib.request.Request(url, data=cuerpo, method="POST", headers={
         "Content-Type": "application/json",
         "Authorization": "Bearer " + token,
     })
     t0 = time.time()
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        d = json.loads(r.read().decode())
-    ms = int((time.time() - t0) * 1000)
-    if "choices" not in d:
-        return "", ms, str(d)[:120]
-    return d["choices"][0]["message"]["content"], ms, ""
+    # Un 502 del proveedor de turno no puede tumbar el barrido entero: se
+    # reintenta una vez y, si falla, se anota como error de esa pregunta.
+    ultimo = ""
+    for intento in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.loads(r.read().decode())
+            ms = int((time.time() - t0) * 1000)
+            if "choices" not in d:
+                return "", ms, str(d)[:120]
+            return d["choices"][0]["message"]["content"], ms, ""
+        except Exception as e:  # noqa: BLE001 — HTTPError, URLError, timeout
+            ultimo = "%s: %s" % (type(e).__name__, str(e)[:80])
+    return "", int((time.time() - t0) * 1000), ultimo
 
 
 def banco_ident(docs, n):
@@ -129,7 +140,8 @@ def corre(url, token, banco, docs):
             "pregunta": p["pregunta"], "clave": p.get("clave", ""), "tipo": p["tipo"],
             "esperado": sorted(vd)[:4], "citas": sorted(citas)[:4],
             "acierto": acierto, "abstuvo": ("NO_CONSTA" in texto) or sin_cita,
-            "sin_cita": sin_cita, "ms": ms, "error": err,
+            "no_consta": "NO_CONSTA" in texto, "sin_cita": sin_cita,
+            "ms": ms, "error": err,
         })
         print(("[OK]  " if acierto else ("[N/C] " if acierto is None else "[FALLO]"))
               + " " + p["pregunta"][:70] + " · " + str(ms) + " ms", flush=True)
@@ -159,6 +171,7 @@ def main():
     ap.add_argument("--corpus", action="append", required=True)
     ap.add_argument("--conceptual")
     ap.add_argument("--generado", help="banco de gen_banco.py (verdad = doc_origen)")
+    ap.add_argument("--control", help="banco de preguntas FUERA del corpus (mide abste.)")
     ap.add_argument("--ident", type=int, default=22)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -194,6 +207,13 @@ def main():
         ident = banco_ident(docs, a.ident)
         res["ident"] = corre(url, token, ident, docs)
         resume(res["ident"], "identificacion")
+    if a.control:
+        # CONTROL: preguntas cuya respuesta NO esta en el corpus. Lo que se mide
+        # es que SIGA sin citar. Si al bajar el umbral empieza a citar, el umbral
+        # esta comprando aciertos con invenciones y el barrido no vale.
+        ctl = json.load(open(a.control, encoding="utf-8"))
+        res["control"] = corre(url, token, ctl, docs)
+        resume(res["control"], "control")
 
     json.dump(res, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("detalle:", a.out)

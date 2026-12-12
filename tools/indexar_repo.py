@@ -285,12 +285,21 @@ def main() -> int:
             continue
         n_trozos += 1
         did = id_limpio("%s#%d" % (rel, n_trozos))
-        lineas_m.append('S ^RAG("doc","%s","texto")="%s"' % (did, txt[:mx]))
+        # Cabecera contextual: la RUTA va dentro del texto indexado. El indice del
+        # motor es LEXICO: un trozo de `07-foro.md` cuyo texto no dice "foro" no
+        # se encuentra preguntando por /foro (medido 12-dic-2026: el trozo que
+        # respondia existia y no salio). Se prefija AQUI, despues de la dedupe de
+        # boilerplate, para no romperla. Tope 510: el motor no carga >~520.
+        cab = "[%s] " % limpia_m(rel)
+        texto_idx = cab + txt[:mx]
+        if len(texto_idx) > 510:
+            texto_idx = texto_idx[:510]
+        lineas_m.append('S ^RAG("doc","%s","texto")="%s"' % (did, limpia_m(texto_idx)))
         lineas_m.append('S ^RAG("doc","%s","ruta")="%s"' % (did, limpia_m(rel)))
         lineas_m.append('S ^RAG("doc","%s","fuente")="%s"' % (did, a.fuente))
         contadores[perfil]["trozos"] += 1
-        contadores[perfil]["chars"] += len(txt[:mx])
-        total_chars += len(txt[:mx])
+        contadores[perfil]["chars"] += len(texto_idx)
+        total_chars += len(texto_idx)
 
     corpus = Path(a.corpus)
     corpus.parent.mkdir(parents=True, exist_ok=True)

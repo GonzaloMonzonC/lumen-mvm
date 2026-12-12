@@ -57,6 +57,10 @@ NOMBRES_PROHIBIDOS = {
     # `.wrangler` guarda cache de despliegue: account_id, correo y nombres de
     # proyecto. No es conocimiento y no debe entrar en un corpus que se cita.
     ".wrangler",
+    # `corpus` es la SALIDA de este mismo indexador: al reindexar el repo, los
+    # .m generados entraban como codigo (251 trozos del 12-dic), o sea el corpus
+    # indexandose a si mismo.
+    "corpus",
 }
 EXT_PROHIBIDAS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".pdf",
                   ".zip", ".gz", ".tar", ".mp3", ".mp4", ".woff", ".woff2", ".ttf",

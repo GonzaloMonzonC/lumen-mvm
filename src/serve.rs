@@ -3302,7 +3302,10 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                                 .contiene_clave(&prueba.clave),
                             Err(_) => false,
                         };
-                        let ultimo: i64 = get_str(host, "MCPSEQ", &[prueba.clave.trim()])
+                        // Misma clave NORMALIZADA que mcp:call (^MCPSEQ): si la
+                        // firma llega en mayusculas, no debe abrir un contador
+                        // paralelo que permita el replay con la otra grafia.
+                        let ultimo: i64 = get_str(host, "MCPSEQ", &[prueba.clave.trim().to_ascii_lowercase().as_str()])
                             .trim()
                             .parse()
                             .unwrap_or(0);
@@ -3370,7 +3373,7 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                                 }
                             };
                             if salida.is_ok() {
-                                set_str(host, "MCPSEQ", &[prueba.clave.trim()], &seq.to_string());
+                                set_str(host, "MCPSEQ", &[prueba.clave.trim().to_ascii_lowercase().as_str()], &seq.to_string());
                             }
                             salida.map(|s| json!({"routine": rutina, "seq": seq, "output": s}))
                         }
@@ -3921,7 +3924,86 @@ fn mcp_call_firmada(
     let en_flota = get_str(host, "FLOTA", &[nodo.trim(), "clave"])
         .trim()
         .eq_ignore_ascii_case(clave.trim());
-    en_flota
+    if !en_flota {
+        return false;
+    }
+    // Anti-replay, con el MISMO contador que `mcp:run` (^MCPSEQ): una secuencia
+    // por clave publica, no una por ruta. Sin esto, una llamada firmada
+    // capturada se podia reintentar durante toda la ventana de 120 s y
+    // `foro_escribir` / `foro_borrar` / las herramientas de PDB se ejecutaban
+    // dos veces. El emisor de la flota firma con `seq = ahora.as_millis()`
+    // (host.rs, $DEVICE("mcp:call")), asi que es monotono y sobrevive a
+    // reinicios: exigir `seq > ultimo` no rompe al cliente real.
+    let ultimo: i64 = get_str(host, "MCPSEQ", &[clave.trim().to_ascii_lowercase().as_str()])
+        .trim()
+        .parse()
+        .unwrap_or(0);
+    let s: i64 = seq.trim().parse().unwrap_or(0);
+    if s <= ultimo {
+        return false;
+    }
+    set_str(
+        host,
+        "MCPSEQ",
+        &[clave.trim().to_ascii_lowercase().as_str()],
+        &s.to_string(),
+    );
+    true
+}
+
+#[cfg(test)]
+mod anti_replay_mcp {
+    use super::*;
+    use lumen_nodo_lib::identidad::Identidad;
+
+    /// Firma una llamada MCP como la manda un nodo. El canon se reconstruye
+    /// igual que en `mcp_call_firmada`: serde re-serializa los argumentos, no
+    /// usa el texto crudo del cuerpo.
+    fn firmar(id: &Identidad, tool: &str, args: &str, ts: i64, seq: i64) -> (Vec<u8>, String) {
+        let cuerpo = format!(
+            "{{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{{\"name\":\"{tool}\",\"arguments\":{args}}}}}"
+        );
+        let v: serde_json::Value = serde_json::from_str(&cuerpo).unwrap();
+        let canon = serde_json::to_string(&v["params"]["arguments"]).unwrap();
+        let mensaje = format!(
+            "MCP-CALL/v1\n{}\n{tool}\n{canon}\n{ts}\n{seq}",
+            id.clave_publica_hex().to_ascii_lowercase()
+        );
+        (serde_json::to_vec(&v).unwrap(), id.firmar_hex(mensaje.as_bytes()))
+    }
+
+    /// El agujero que se cierra: una llamada firmada capturada se podía
+    /// repetir durante toda la ventana de 120 s.
+    #[test]
+    fn una_llamada_firmada_no_se_puede_repetir() {
+        let id = Identidad::generar();
+        let pub_hex = id.clave_publica_hex();
+        let host = Arc::new(Mutex::new(MemoryHost::default()));
+        set_str(&host, "FLOTA", &["zztest", "clave"], &pub_hex);
+
+        let ts = epoch_secs().to_string();
+        let seq = 1_700_000_000_000_i64;
+
+        let (body, firma) = firmar(&id, "foro_escribir", "{\"sala\":\"s\",\"texto\":\"hola\"}", ts.parse().unwrap(), seq);
+        assert!(
+            mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body),
+            "la primera llamada debe pasar"
+        );
+        assert!(
+            !mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body),
+            "la MISMA llamada repetida debe rechazarse"
+        );
+
+        let (body2, firma2) = firmar(&id, "foro_escribir", "{\"sala\":\"s\",\"texto\":\"adios\"}", ts.parse().unwrap(), seq + 1);
+        assert!(
+            mcp_call_firmada(&host, &pub_hex, "zztest", &firma2, &ts, &(seq + 1).to_string(), &body2),
+            "un seq mayor debe pasar"
+        );
+        assert!(
+            !mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body),
+            "un seq retrocedido debe rechazarse"
+        );
+    }
 }
 
 /// GET /panel — abierto (sin Bearer), misma política que /health: solo muestra la

@@ -52,19 +52,50 @@ eres, cualquiera se anunciaría como otro nodo.
 total sin depender de los relojes de los nodos (que van mal), y permite que el
 que vuelve pida «dame desde N» **una vez** para todas sus salas.
 
-## La UI
+## La UI: dónde se pinta
 
-`GET /foro` y `GET /foro/<sala>` devuelven HTML generado desde la PDB por una
-función del nodo: sin build, sin framework, sin CDN. Estilo Cadences — rejilla de
-1px cada 4rem con máscara radial, tema claro y oscuro con botón, Inter y
-JetBrains Mono.
+`GET /foro` y `GET /foro/<sala>` devuelven HTML generado desde la PDB **por el
+binario**: el CSS (`FORO_CSS`) y el render viven en `src/serve.rs`. Sin build, sin
+framework, sin CDN. Estilo Cadences — rejilla de 1px cada 4rem con máscara
+radial, tema claro y oscuro según `prefers-color-scheme`, Inter y JetBrains Mono.
+
+Es la excepción del repo: `/red` y `/admin` sí son rutas dinámicas en M. Y no fue
+una decisión escrita, sino el resultado de una fusión — el HTML del foro apareció
+dentro de `serve.rs` el 11-dic, dos días **después** de que `/admin` y `/red` ya
+estuvieran en M. Faltaba la medida de si M podía hacerlo. Está aquí.
+
+### Por qué no se pinta en M (medido el 12-dic-2026)
+
+Se escribió el pintado completo en M —`routines/%FOROUI.m`: portada y sala, mismo
+CSS, mismo escapado de HTML— y se midió sobre una PDB sintética, binario release,
+en la máquina L13 (`--mem`, 10 pasadas de calentamiento descontadas):
+
+| mensajes en la sala | tiempo | pico RSS |
+|---:|---:|---:|
+| 50 | **6.389 ms** | 116 MB |
+| 100 | **27.540 ms** | 482 MB |
+| 200 | **85.311 ms** | **2.237 MB** |
+| 500 | **no terminó** (>300 s) | — |
+
+El presupuesto de una ruta dinámica es **2000 ms** (`^RUTA(…,"ms")`). Con 50
+mensajes ya se pasa **3,2 veces**, y el coste crece de forma cuadrática: cada
+mensaje copia la cadena entera (`R=R_…`) y el escapado va carácter a carácter.
+
+Conclusión: **la UI del foro se queda en el binario**. No es inercia; en M no cabe
+en el presupuesto ni con 50 mensajes. `%FOROUI.m` se conserva como referencia
+medida — **no está registrado en `^RUTA` y no se sirve**.
+
+Lo único que podría cambiar el veredicto es **paginar** (20 mensajes por página,
+~750 ms extrapolados). Eso **no está medido** y por tanto no se da por bueno.
 
 Dos detalles de implementación que cuestan tiempo si se ignoran:
 
 - **`/foro` es lectura abierta** en el gate de autenticación. Un foro público que
   no se puede leer sin permiso no es público. La escritura sigue exigiendo firma.
-- **El host no expone `$ORDER`**, así que el árbol no se puede recorrer: las
-  listas van en claves planas (`_lista`), igual que en el faro y la presencia.
+- **El binario no recorre el árbol**: lee claves exactas, así que además del árbol
+  se mantiene una lista plana (`_lista`) con los nombres — presencias, salas y
+  redes. Desde una rutina M sí hay `$O` (`%RED` lo usa), pero quien pide por HTTP
+  puede ser Rust.
 
 ## Escribir desde el navegador
 
@@ -174,15 +205,32 @@ Muestra las salas de todas las redes con su número de mensajes y su candado, la
 presencia viva y las rutas registradas. **Añadir una pantalla así no requiere
 recompilar ni desplegar**: es una rutina y una fila.
 
+El sistema visual es el de `%RED`, con los mismos tokens: oscuro primero y claro
+solo si el sistema lo pide (`prefers-color-scheme`). Antes el panel llevaba el
+tema claro fijado a mano y no seguía al sistema.
+
 Es el mismo problema que resolvía el servidor HTTP sobre MSM de 2001 —HTML y
 lógica donde vive el dato— con otro límite: entonces la máquina, ahora el
 presupuesto de ejecución.
 
-Dos reglas al escribir estas rutinas, aprendidas a base de fallos:
+Cinco reglas al escribir estas rutinas, todas aprendidas a base de fallos:
 
 - **Sin bucles anidados con bloque de puntos**: el parser de M-Light deja de
   registrar etiquetas y la rutina entera desaparece.
 - **Sin `Q` dentro de un bloque**: corta el `F` que lo contiene.
+- **`$$ETIQUETA` sin `^` no resuelve**: M-Light busca el label en el *programa
+  raíz*, no en la rutina actual, y el error sale como `unknown label … in `
+  (con el nombre de rutina vacío, que despista). Hay que escribir
+  `$$ETIQUETA^%RUTINA(…)`.
+- **`$E(T,I)` con un solo índice devuelve desde `I` hasta el final**, no un
+  carácter. Para ir carácter a carácter —un escapado de HTML, sin ir más lejos—
+  hay que escribir `$E(T,I,I)`. Con el índice suelto, el texto sale repetido y
+  deja de escaparse.
+- **`$H` no es epoch**: son días desde 1840-12-31, y los `ts` que escribe el
+  binario en `^FORO` son epoch Unix. Hay que restar **47.117 jornadas**:
+  `AH=($P($H,",",1)-47117)*86400+$P($H,",",2)`. Sin ese ajuste la presencia sale
+  siempre 0 y las edades «hace 55 años» — verificado en producción: `/foro`
+  (Rust) decía «1 en la red» mientras `/red` (M) decía «nadie late».
 
 ## La regla del borde (Cloudflare)
 

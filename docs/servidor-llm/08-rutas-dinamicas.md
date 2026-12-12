@@ -60,6 +60,16 @@ rutina que se cuelga **agota su presupuesto y se corta**.
 
 - **La ruta se busca sin la query.** La query se pasa en `^HTTP("req","query")`.
   Antes de capturarla aparte, llegaba vacía.
+- **No hay tope de 255 caracteres por línea.** La herencia de MSM dice que sí,
+  pero `%RED` lleva en producción una línea de **372 caracteres**
+  (`routines/%RED.m:44`, la que pinta las salas) y el intérprete no la trunca:
+  `/red` devuelve «publico · 17 mensajes» desde ella. Partir las líneas ayuda a
+  leerlas; no es un requisito del motor.
+- **El reloj**: `$H` cuenta **días desde 1840-12-31**, no epoch. Todo `ts` que
+  escribe el binario es epoch Unix, así que hay que restar **47.117 jornadas**
+  antes de comparar. Sin eso, las presencias salen a 0 y las edades a «hace 55
+  años». Las demás trampas de M-Light (`$$` con `^`, `$E` con dos índices) están
+  en [`07-foro.md`](07-foro.md), sobre las rutinas que ya pintan HTML.
 - **El gate de autenticación consulta `^RUTA`.** Si no, una ruta marcada
   `abierto` daba 401 antes de llegar a mirarse.
 - **Una ruta desconocida responde 401, no 404**, cuando el nodo tiene

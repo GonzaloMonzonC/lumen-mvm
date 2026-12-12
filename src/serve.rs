@@ -796,14 +796,10 @@ fn handle_conn(
                      <p>Demasiados mensajes seguidos. Prueba más tarde.</p>\
                      <p><a href=\"/foro\">volver</a></p>");
             }
-            let guardado = get_str(host, "FORO", &["cortesia", "hash"]);
-            let autor = {
-                let n = get_str(host, "FORO", &["cortesia", "nombre"]);
-                if n.trim().is_empty() { "web".to_string() } else { n }
-            };
-            let clave_ok = !guardado.trim().is_empty()
-                && !clave.trim().is_empty()
-                && ct_eq(guardado.as_bytes(), hash_secret(&key_pepper(), clave.trim()).as_bytes());
+            // Clave de cortesia: puede haber VARIAS, cada una atada a un nombre.
+            // Vale tambien la clave unica antigua (compatibilidad).
+            let autor = cortesia_autor(host, clave.trim()).unwrap_or_default();
+            let clave_ok = !autor.is_empty();
             let existe = !get_str(host, "FORO", &["sala", &sala, "titulo"]).is_empty();
             let acceso = acceso_sala(host, &sala, &clave);
             if !clave_ok || !existe || !acceso || texto.trim().is_empty() || texto.chars().count() > 4000 {
@@ -2607,6 +2603,56 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> 
 /// Límite de escritura por IP: 10 mensajes por hora. En memoria y por proceso,
 /// que es suficiente para frenar un script; un ataque distribuido se frena en
 /// Cloudflare, no aquí.
+/// Titular de una clave de cortesia, o `None` si la clave no vale.
+///
+/// Puede haber VARIAS claves, una por persona, cada una con su nombre: asi el
+/// foro deja de firmar todo como «humano» y se puede revocar una sin tocar las
+/// demas. Se comparan TODAS sin cortar al primer acierto, para que el tiempo de
+/// respuesta no delate cual acerto. La clave unica antigua
+/// (`^FORO("cortesia","hash")`) sigue valiendo: nadie se queda fuera.
+fn cortesia_autor(host: &Arc<Mutex<MemoryHost>>, clave: &str) -> Option<String> {
+    if clave.trim().is_empty() {
+        return None;
+    }
+    let cand = hash_secret(&key_pepper(), clave.trim());
+    let lista = get_str(host, "FORO", &["cortesia", "_lista"]);
+    let mut hallado: Option<String> = None;
+    for id in lista.split(',').map(str::trim).filter(|x| !x.is_empty()) {
+        let h = get_str(host, "FORO", &["cortesia", id, "hash"]);
+        if h.trim().is_empty() {
+            continue;
+        }
+        // Sin `break`: se recorre la lista entera siempre.
+        if ct_eq(h.trim().as_bytes(), cand.as_bytes()) && hallado.is_none() {
+            let n = get_str(host, "FORO", &["cortesia", id, "nombre"]);
+            hallado = Some(if n.trim().is_empty() { id.to_string() } else { n });
+        }
+    }
+    if hallado.is_some() {
+        return hallado;
+    }
+    let viejo = get_str(host, "FORO", &["cortesia", "hash"]);
+    if !viejo.trim().is_empty() && ct_eq(viejo.trim().as_bytes(), cand.as_bytes()) {
+        let n = get_str(host, "FORO", &["cortesia", "nombre"]);
+        return Some(if n.trim().is_empty() { "web".to_string() } else { n });
+    }
+    None
+}
+
+/// Identificador estable de una clave de cortesia: minusculas, digitos y guiones.
+/// Se deriva del nombre para que la lista se lea de un vistazo.
+fn cortesia_id(nombre: &str) -> String {
+    let mut out = String::new();
+    for c in nombre.trim().to_lowercase().chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if c.is_ascii() && !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    out.trim_matches('-').to_string()
+}
+
 fn permite_escritura(ip: &str) -> bool {
     use std::collections::HashMap;
     use std::sync::Mutex;
@@ -2861,25 +2907,73 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                     }
                 }
                 "foro_clave_cortesia" => {
-                    // Una clave para que un agente SIN ed25519 (un navegador, Claude
-                    // Code) pueda escribir. Se guarda el hash y se devuelve UNA vez.
+                    // Una clave por PERSONA (o por agente sin ed25519): se guarda
+                    // el hash, atado a un nombre, y se devuelve UNA vez. Convive
+                    // con la clave unica antigua.
                     let nombre = args.get("nombre").and_then(|v| v.as_str())
-                        .unwrap_or("web").trim().to_string();
+                        .unwrap_or("").trim().to_string();
+                    let id = args.get("id").and_then(|v| v.as_str())
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or_else(|| cortesia_id(&nombre));
                     if prueba.nodo.trim().is_empty() {
                         Err("foro_clave_cortesia exige firma de nodo".to_string())
+                    } else if nombre.is_empty() {
+                        Err("falta `nombre`: la clave se ata a una persona".to_string())
+                    } else if id.is_empty() {
+                        Err("nombre sin letras ni digitos: pasa un `id` explicito".to_string())
+                    } else if !get_str(host, "FORO", &["cortesia", &id, "hash"]).trim().is_empty() {
+                        Err(format!("ya existe la clave `{id}`: revocala antes de rehacerla"))
                     } else {
                         let mut b = [0u8; 16];
                         match getrandom::getrandom(&mut b) {
                             Err(e) => Err(format!("getrandom clave de cortesia: {e}")),
                             Ok(()) => {
                                 let clave = hex::encode(b);
-                                set_str(host, "FORO", &["cortesia", "hash"],
+                                set_str(host, "FORO", &["cortesia", &id, "hash"],
                                         &hash_secret(&key_pepper(), &clave));
-                                set_str(host, "FORO", &["cortesia", "nombre"], &nombre);
-                                Ok(json!({"ok": true, "clave": clave, "nombre": nombre,
+                                set_str(host, "FORO", &["cortesia", &id, "nombre"], &nombre);
+                                set_str(host, "FORO", &["cortesia", &id, "alta"],
+                                        &epoch_secs().to_string());
+                                let mut lista = get_str(host, "FORO", &["cortesia", "_lista"]);
+                                if !lista.split(',').any(|x| x.trim() == id) {
+                                    lista = if lista.trim().is_empty() {
+                                        id.clone()
+                                    } else {
+                                        format!("{lista},{id}")
+                                    };
+                                    set_str(host, "FORO", &["cortesia", "_lista"], &lista);
+                                }
+                                Ok(json!({"ok": true, "id": id, "nombre": nombre,
+                                          "clave": clave,
                                           "aviso": "guardala: no se vuelve a mostrar"}))
                             }
                         }
+                    }
+                }
+                "foro_clave_revocar" => {
+                    // Revocar es sacarla de la lista y borrar su hash: deja de
+                    // valer sin tocar las claves de los demas.
+                    let id = args.get("id").and_then(|v| v.as_str())
+                        .unwrap_or("").trim().to_string();
+                    if prueba.nodo.trim().is_empty() {
+                        Err("foro_clave_revocar exige firma de nodo".to_string())
+                    } else if id.is_empty() {
+                        Err("falta `id`".to_string())
+                    } else if get_str(host, "FORO", &["cortesia", &id, "hash"]).trim().is_empty() {
+                        Err(format!("no existe la clave `{id}`"))
+                    } else {
+                        let lista = get_str(host, "FORO", &["cortesia", "_lista"]);
+                        let nueva: Vec<String> = lista
+                            .split(',')
+                            .map(|x| x.trim().to_string())
+                            .filter(|x| !x.is_empty() && x != &id)
+                            .collect();
+                        set_str(host, "FORO", &["cortesia", "_lista"], &nueva.join(","));
+                        for k in ["hash", "nombre", "alta"] {
+                            set_str(host, "FORO", &["cortesia", &id, k], "");
+                        }
+                        Ok(json!({"ok": true, "id": id, "revocada": true}))
                     }
                 }
                 "foro_sala_crear" => {
@@ -4026,6 +4120,54 @@ mod anti_replay_mcp {
             mcp_call_firmada(&host, &pub_hex, "zztest", &firma, &ts, &seq.to_string(), &body).is_err(),
             "un seq retrocedido debe rechazarse"
         );
+    }
+}
+
+#[cfg(test)]
+mod claves_con_nombre {
+    use super::*;
+
+    fn host_con(entradas: &[(&str, &str, &str)]) -> Arc<Mutex<MemoryHost>> {
+        let h = Arc::new(Mutex::new(MemoryHost::default()));
+        let mut lista: Vec<String> = Vec::new();
+        for (id, nombre, clave) in entradas {
+            set_str(&h, "FORO", &["cortesia", id, "hash"],
+                    &hash_secret(&key_pepper(), clave));
+            set_str(&h, "FORO", &["cortesia", id, "nombre"], nombre);
+            lista.push(id.to_string());
+        }
+        set_str(&h, "FORO", &["cortesia", "_lista"], &lista.join(","));
+        h
+    }
+
+    /// El objetivo: cada clave dice QUIEN es, y revocar una no toca las demas.
+    #[test]
+    fn cada_clave_dice_quien_es_y_se_puede_revocar() {
+        let host = host_con(&[("ana", "Ana", "clave-ana"), ("luis", "Luis", "clave-luis")]);
+        assert_eq!(cortesia_autor(&host, "clave-ana").as_deref(), Some("Ana"));
+        assert_eq!(cortesia_autor(&host, "clave-luis").as_deref(), Some("Luis"));
+        assert_eq!(cortesia_autor(&host, "otra"), None);
+        // Revocar a Ana: Luis sigue entrando.
+        set_str(&host, "FORO", &["cortesia", "_lista"], "luis");
+        set_str(&host, "FORO", &["cortesia", "ana", "hash"], "");
+        assert_eq!(cortesia_autor(&host, "clave-ana"), None);
+        assert_eq!(cortesia_autor(&host, "clave-luis").as_deref(), Some("Luis"));
+    }
+
+    /// Compatibilidad: la clave unica de antes sigue valiendo.
+    #[test]
+    fn la_clave_unica_antigua_sigue_valiendo() {
+        let host = Arc::new(Mutex::new(MemoryHost::default()));
+        set_str(&host, "FORO", &["cortesia", "hash"], &hash_secret(&key_pepper(), "vieja"));
+        set_str(&host, "FORO", &["cortesia", "nombre"], "humano");
+        assert_eq!(cortesia_autor(&host, "vieja").as_deref(), Some("humano"));
+        assert_eq!(cortesia_autor(&host, "no-es-esa"), None);
+    }
+
+    #[test]
+    fn el_id_se_deriva_del_nombre() {
+        assert_eq!(cortesia_id("Gonzalo Monzon"), "gonzalo-monzon");
+        assert_eq!(cortesia_id("  auditor  "), "auditor");
     }
 }
 

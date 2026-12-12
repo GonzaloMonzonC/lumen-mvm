@@ -52,15 +52,17 @@ def main() -> int:
     sk = Ed25519PrivateKey.from_private_bytes(semilla())
     pub = sk.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
 
+    argumentos = json.loads(os.environ.get("TOOL_ARGS") or "{}")
     cuerpo = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "tools/call",
-        "params": {"name": TOOL, "arguments": {}},
+        "params": {"name": TOOL, "arguments": argumentos},
     }
     crudo = json.dumps(cuerpo).encode()
-    # El servidor reconstruye el canon re-serializando los argumentos con serde.
-    canon_args = json.dumps(cuerpo["params"]["arguments"], separators=(",", ":"))
+    # El servidor reconstruye el canon re-serializando los argumentos con serde,
+    # que emite JSON compacto (sin espacios): el canon debe ser byte a byte igual.
+    canon_args = json.dumps(argumentos, separators=(",", ":"))
     ts = int(os.environ.get("TS_FORZADO", "0")) or int(time.time())
     seq = int(time.time() * 1000) if not os.environ.get("TS_FORZADO") else ts * 1000
     mensaje = f"MCP-CALL/v1\n{pub}\n{TOOL}\n{canon_args}\n{ts}\n{seq}"

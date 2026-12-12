@@ -2760,6 +2760,9 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                 {"name": "pdb_censo",
                  "description": "Censo de la PDB de este nodo: espacios, nº de claves, profundidad y bytes. Solo agregados; los espacios de sistema no publican sus claves",
                  "inputSchema": {"type": "object", "properties": {}}},
+                {"name": "pdb_stat",
+                 "description": "Diagnostico de caliente: que base tiene abierta el proceso, cuanta verdad sirve desde RAM y con que nombre de nodo se identifica.",
+                 "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
                 {"name": "pdb_get",
                  "description": "Lee un global de la PDB de este nodo",
                  "inputSchema": {"type": "object",
@@ -3248,6 +3251,38 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                     }
                     let n = msgs.len();
                     Ok(json!({"desde": desde, "hasta": hasta, "seq": seq, "mensajes": msgs, "n": n}))
+                }
+                "pdb_stat" => {
+                    // Diagnostico de CALIENTE: que base tiene abierta el proceso y
+                    // cuanta verdad sirve desde RAM en vez del almacen.
+                    let (valores_ram, config_ram, nodo_id) = match host.lock() {
+                        Ok(g) => {
+                            let ram = g.values.len();
+                            let cfg_ram = g
+                                .values
+                                .keys()
+                                .filter(|(ns, _)| ns == "CONFIG")
+                                .count();
+                            let clave = vec![Subscript::String("nodo_id".to_string())];
+                            let nid = g
+                                .get("CONFIG", &clave)
+                                .ok()
+                                .flatten()
+                                .map(|v| v.as_string())
+                                .unwrap_or_default();
+                            (ram, cfg_ram, nid)
+                        }
+                        Err(_) => (0usize, 0usize, "host envenenado".to_string()),
+                    };
+                    let pdb = std::env::var("LUMEN_PDB_ABIERTO").unwrap_or_default();
+                    Ok(json!({
+                        "pdb": pdb,
+                        "pid": std::process::id(),
+                        "valores_ram": valores_ram,
+                        "config_ram": config_ram,
+                        "nodo_id": nodo_id,
+                        "lan_iface": std::env::var("LUMEN_LAN_IFACE").unwrap_or_default(),
+                    }))
                 }
                 "pdb_get" => {
                     if ns.is_empty() || subs.is_empty() {

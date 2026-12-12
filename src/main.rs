@@ -2952,6 +2952,29 @@ fn main() {
         }
     };
 
+    // Instrumento de diagnostico (12-dic-2026): dejar escrito QUE base y con QUE
+    // cwd abrio el proceso. Sin esto, «el nodo no ve la escritura» es
+    // indistinguible de «el nodo abrio otro fichero».
+    if let Some(p) = &cfg.pdb {
+        let cwd = std::env::current_dir()
+            .map(|d| d.display().to_string())
+            .unwrap_or_else(|_| "?".to_string());
+        let canon = std::fs::canonicalize(p)
+            .map(|d| d.display().to_string())
+            .unwrap_or_else(|_| p.clone());
+        let marca = format!(
+            "p={p} | canon={canon} | cwd={cwd} | pid={} | serve={}",
+            std::process::id(),
+            cfg.serve
+        );
+        let clave = vec![Subscript::String("arranque".to_string())];
+        let _ = host.set("SYSINFO", &clave, Value::String(marca));
+        // El sello de ^SYSINFO puede quedar tapado por el overlay de lectura de
+        // ese namespace, asi que la ruta se publica tambien por entorno: lo lee
+        // la herramienta pdb_stat y no depende de ninguna cache.
+        std::env::set_var("LUMEN_PDB_ABIERTO", &canon);
+    }
+
     // --recargar-rutinas: `load_host` ya volcó los `.m` a ^RUTINAS (upsert).
     // Solo hay que decirlo y salir: no arranca servidor ni intérprete.
     if cfg.recargar_rutinas {

@@ -54,6 +54,9 @@ PERFILES = {
 NOMBRES_PROHIBIDOS = {
     ".git", "node_modules", "target", "build", ".cache", "__pycache__",
     ".venv", "venv", "dist-packages", ".idea", ".vscode",
+    # `.wrangler` guarda cache de despliegue: account_id, correo y nombres de
+    # proyecto. No es conocimiento y no debe entrar en un corpus que se cita.
+    ".wrangler",
 }
 EXT_PROHIBIDAS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".pdf",
                   ".zip", ".gz", ".tar", ".mp3", ".mp4", ".woff", ".woff2", ".ttf",
@@ -193,6 +196,11 @@ def main() -> int:
                     help="indexa solo las rutas que contengan alguno de estos textos")
     ap.add_argument("--corpus", required=True, help="salida .m para el nodo")
     ap.add_argument("--manifiesto", required=True, help="salida .json")
+    # `fuente` es lo que permite acotar la busqueda por origen: si todos los
+    # corpus se guardan con la misma etiqueta, el filtro del RAG no puede
+    # distinguir los libros de la documentacion del proyecto.
+    ap.add_argument("--fuente", default="indexar_repo",
+                    help="etiqueta de origen para ^RAG (p.ej. LUMEN-MVM)")
     a = ap.parse_args()
 
     raiz = Path(a.repo).expanduser().resolve()
@@ -279,7 +287,7 @@ def main() -> int:
         did = id_limpio("%s#%d" % (rel, n_trozos))
         lineas_m.append('S ^RAG("doc","%s","texto")="%s"' % (did, txt[:mx]))
         lineas_m.append('S ^RAG("doc","%s","ruta")="%s"' % (did, limpia_m(rel)))
-        lineas_m.append('S ^RAG("doc","%s","fuente")="indexar_repo"' % did)
+        lineas_m.append('S ^RAG("doc","%s","fuente")="%s"' % (did, a.fuente))
         contadores[perfil]["trozos"] += 1
         contadores[perfil]["chars"] += len(txt[:mx])
         total_chars += len(txt[:mx])

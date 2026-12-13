@@ -137,7 +137,8 @@ def corre(url, token, banco, docs):
         # cruda). Se mantiene el marcador por compatibilidad con runs viejos.
         sin_cita = not citas
         res.append({
-            "pregunta": p["pregunta"], "clave": p.get("clave", ""), "tipo": p["tipo"],
+            "pregunta": p["pregunta"], "clave": p.get("clave", ""),
+            "tipo": p.get("tipo", "control"),
             "esperado": sorted(vd)[:4], "citas": sorted(citas)[:4],
             "acierto": acierto, "abstuvo": ("NO_CONSTA" in texto) or sin_cita,
             "no_consta": "NO_CONSTA" in texto, "sin_cita": sin_cita,

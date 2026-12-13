@@ -105,7 +105,7 @@ header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:
  padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
 header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
  background:linear-gradient(90deg,var(--cyan),var(--purple))}
-header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);text-decoration:none}
 header.top .brand span{color:var(--cyan)}
 header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
  text-transform:uppercase;color:var(--faint)}
@@ -206,7 +206,7 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="twitter:description" content="{desc}">
 {og_image}
 <style>{css}</style></head><body><div class="wrap" id="top">
-<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<header class="top"><a class="brand" href="/">LUMEN <span>·</span> documentación</a>
 <div class="sub">{sub}</div></header>
 <details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
 <nav class="side"><div class="idx">{nav}</div></nav>

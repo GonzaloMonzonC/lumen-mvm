@@ -104,6 +104,33 @@ Por eso la vía «limpiar el prompt» se descarta con datos y no se gastan otras
 llamadas. Si se quiere más, el camino es otro mecanismo (feedback de acierto, o
 un índice semántico de verdad), no retocar el texto del prompt.
 
+## El alias en producción: `lumen-ds-memory-plus`
+
+Implementado en `serve.rs` como **alias de modelo**, no como default: se elige
+por petición y el resto del nodo no cambia.
+
+- Aparece en `GET /v1/models` con la clave (el rol anónimo no ve ninguno).
+- En Hermes está dado de alta en `providers.asus.models` → seleccionable como
+  cualquier otro modelo del proveedor `asus`.
+- Hace lo mismo que `lumen-ds-memory` **más** una reescritura previa de la
+  consulta, y busca con la **unión** (pregunta original + reescritura).
+- Si la reescritura falla, busca sólo con la original: **nunca rompe la petición**.
+- Se apaga sin recompilar con `^CONFIG("llm_memory_expand")=0` (se lee fresca).
+
+**Coste medido** (misma pregunta, sin `max_tokens` en la petición, dos pasadas):
+
+| modelo | latencia |
+|---|---|
+| `lumen-ds-memory` | 2,5 s · 3,3 s |
+| `lumen-ds-memory-plus` | 6,1 s · 6,8 s |
+
+**+3,4 s por consulta**, que es la llamada extra de reescritura. El log del nodo
+lo deja escrito: `[llmsrv] expansion: «…»`.
+
+⚠️ Con `max_tokens` bajo (800) la misma pregunta tardó **22,5 s**: deepseek-flash
+agotó el cap razonando dos veces y el nodo reintentó a 1600 y 3200. No es del
+modo plus — es el tope de salida. Sin tope, 6,8 s.
+
 ## Criterio para llevarlo al motor
 
 Sólo entraría si (a) el efecto aguanta en un banco de ~100 con 3 pasadas, y

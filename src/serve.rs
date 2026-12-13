@@ -220,9 +220,9 @@ fn resolve_auth(
 fn aliases_for(role: Role) -> Vec<&'static str> {
     match role {
         Role::Free => vec!["lumen-auto", "lumen-free", "lumen-memory"],
-        Role::Subscriber => vec!["lumen-auto", "lumen-free", "lumen-memory", "lumen-ds", "lumen-ds-memory"],
+        Role::Subscriber => vec!["lumen-auto", "lumen-free", "lumen-memory", "lumen-ds", "lumen-ds-memory", "lumen-ds-memory-plus"],
         Role::Pro | Role::Admin => {
-            vec!["lumen-auto", "lumen-free", "lumen-memory", "lumen-ds", "lumen-ds-memory", "lumen-ds-pro"]
+            vec!["lumen-auto", "lumen-free", "lumen-memory", "lumen-ds", "lumen-ds-memory", "lumen-ds-memory-plus", "lumen-ds-pro"]
         }
     }
 }
@@ -325,11 +325,11 @@ fn role_allows_model(role: Role, model: &str, chain: &[String], explicit: &[Stri
     match role {
         Role::Free => matches!(model, "lumen-auto" | "lumen-free" | "lumen-memory"),
         Role::Subscriber => {
-            matches!(model, "lumen-auto" | "lumen-free" | "lumen-memory" | "lumen-ds" | "lumen-ds-memory")
+            matches!(model, "lumen-auto" | "lumen-free" | "lumen-memory" | "lumen-ds" | "lumen-ds-memory" | "lumen-ds-memory-plus")
         }
         Role::Pro | Role::Admin => matches!(
             model,
-            "lumen-auto" | "lumen-free" | "lumen-memory" | "lumen-ds" | "lumen-ds-memory" | "lumen-ds-pro"
+            "lumen-auto" | "lumen-free" | "lumen-memory" | "lumen-ds" | "lumen-ds-memory" | "lumen-ds-memory-plus" | "lumen-ds-pro"
         ),
     }
 }
@@ -1372,15 +1372,72 @@ fn memory_ids(context: &str) -> Vec<String> {
 /// Añade memoria al array OpenAI: historial (si el cliente no lo envía) y
 /// contexto RAG. Devuelve también los metadatos que se publican en
 /// `x_lumen`. No modifica el modelo ni el contrato de `lumen-auto`.
+/// Reescritura de la consulta al vocabulario del corpus (`lumen-ds-memory-plus`).
+///
+/// Devuelve "" si el proveedor falla: entonces se busca sólo con la pregunta
+/// original, que es el comportamiento del modo normal. Nunca aborta la petición.
+fn reescribe_consulta(texto: &str) -> String {
+    let prompt = format!(
+        "Reescribe esta pregunta tecnica usando el VOCABULARIO que apareceria en la \
+         documentacion del proyecto: nombres de funciones, estructuras, campos y verbos \
+         tecnicos que esten en el codigo. Reglas: (1) NO la respondas; (2) NO uses \
+         angulos, barras ni listas de alternativas: elige UN termino por concepto; \
+         (3) maximo 12 palabras; (4) devuelve SOLO la pregunta reescrita, en una linea.\n\n\
+         Pregunta: {texto}"
+    );
+    let body = json!({
+        "model": "deepseek-flash",
+        "messages": [{"role": "user", "content": prompt}],
+        // 800 y no menos: deepseek-flash gasta el presupuesto RAZONANDO y con un
+        // tope bajo devuelve 502 (medido 12-dic-2026, dos veces en el mismo día).
+        "max_tokens": 800,
+        "temperature": 0.0
+    });
+    let (r, _stats) = llm_call_sync_json_stats("deepseek", &body);
+    match r {
+        Ok(j) => {
+            let t = j
+                .get("choices")
+                .and_then(|c| c.get(0))
+                .and_then(|c| c.get("message"))
+                .and_then(|m| m.get("content"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            // El proveedor pega su traza ("— modelo: ..."): se corta.
+            let t = t.split("— modelo:").next().unwrap_or("").trim();
+            t.lines().next().unwrap_or("").trim().to_string()
+        }
+        Err(e) => {
+            eprintln!("[llmsrv] expansion: reescritura fallida ({e}); se busca sin ella");
+            String::new()
+        }
+    }
+}
+
 fn memory_apply(
     host: &Arc<Mutex<MemoryHost>>,
     msgs: &[J],
     client: &str,
     session: &str,
+    expandir: bool,
 ) -> (Vec<J>, MemoryInfo) {
     let client_key = mem_part(client, "anon");
     let session_key = mem_part(session, "default");
     let user_text = last_user_text(msgs);
+    // Modo «plus»: se busca con la UNION (pregunta + reescritura). Se SUMA, no se
+    // sustituye: medido, quedarse sólo con la reescritura hunde el hit@10 de 34%
+    // a 23% porque pierde los términos que discriminaban.
+    let q_rag = if expandir {
+        let rw = reescribe_consulta(&user_text);
+        if rw.trim().is_empty() {
+            user_text.clone()
+        } else {
+            eprintln!("[llmsrv] expansion: «{rw}»");
+            format!("{user_text} {rw}")
+        }
+    } else {
+        user_text.clone()
+    };
 
     let has_assistant = msgs
         .iter()
@@ -1425,7 +1482,7 @@ fn memory_apply(
     let raw_context = if scope == "-" {
         String::new()
     } else {
-        memory_rag(host, &user_text, k, min_score, &client_key, &scope)
+        memory_rag(host, &q_rag, k, min_score, &client_key, &scope)
     };
     let max_cfg = get_i(host, "CONFIG", &["llm_memory_max_chars"]);
     let max_chars = if max_cfg <= 0 { 4000 } else { max_cfg as usize };
@@ -1614,11 +1671,20 @@ fn handle_chat(
         || memory_header
         || body_memory
         || model == "lumen-memory"
-        || model == "lumen-ds-memory";
+        || model == "lumen-ds-memory"
+        || model == "lumen-ds-memory-plus";
+    // Modo EXPERIMENTAL `lumen-ds-memory-plus`: además de memoria, traduce la
+    // pregunta al vocabulario del corpus y busca con la UNION (original +
+    // reescritura). Medido: +7 pts de hit@10 en dos bancos independientes; la
+    // reescritura SOLA empeora (34% -> 23%), así que se suma, nunca se sustituye
+    // (docs/expansion-de-consulta-medida.md). Se apaga con
+    // ^CONFIG("llm_memory_expand")=0 sin recompilar.
+    let expandir = model == "lumen-ds-memory-plus"
+        && get_str(host, "CONFIG", &["llm_memory_expand"]).trim() != "0";
     let mut memory_info: Option<MemoryInfo> = None;
     if memory_mode {
         let msgs_vec = up["messages"].as_array().cloned().unwrap_or_default();
-        let (merged, info) = memory_apply(host, &msgs_vec, client, session);
+        let (merged, info) = memory_apply(host, &msgs_vec, client, session, expandir);
         up["messages"] = json!(merged);
         memory_info = Some(info);
     }
@@ -1681,7 +1747,7 @@ fn handle_chat(
     // y, si falla, sigue con la cadena free. `lumen-free` nunca usa DS.
     let route = if model == "lumen-memory" {
         "lumen-auto".to_string()
-    } else if model == "lumen-ds-memory" {
+    } else if model == "lumen-ds-memory" || model == "lumen-ds-memory-plus" {
         // DS fijo + memoria: no cae a free, igual que `lumen-ds`.
         "lumen-ds".to_string()
     } else {
@@ -5238,14 +5304,14 @@ mod memory_tests {
         let host = Arc::new(Mutex::new(MemoryHost::from_entries(entries)));
         let msgs = vec![json!({"role": "user", "content": "protocolo X"})];
 
-        let (first, info) = memory_apply(&host, &msgs, "tester", "s1");
+        let (first, info) = memory_apply(&host, &msgs, "tester", "s1", false);
         assert_eq!(info.session, "s1");
         assert_eq!(info.ids, vec!["doc1"]);
         assert!(first[0]["content"].as_str().unwrap().contains("doc1"));
         assert!(first[0]["content"].as_str().unwrap().contains("memoria LUMEN"));
 
         memory_store(&host, "tester", "s1", "protocolo X", "respuesta mock");
-        let (second, info2) = memory_apply(&host, &msgs, "tester", "s1");
+        let (second, info2) = memory_apply(&host, &msgs, "tester", "s1", false);
         assert_eq!(info2.history_messages, 2);
         assert_eq!(second[0]["role"], "system");
         assert_eq!(second[1]["role"], "user");
@@ -5284,7 +5350,7 @@ mod memory_tests {
         let host = Arc::new(Mutex::new(MemoryHost::from_entries(vec![])));
         let msgs = vec![json!({"role": "user", "content": "hola"})];
         memory_store(&host, "tester", "s1", "hola", "respuesta");
-        let (_, info) = memory_apply(&host, &msgs, "tester", "s2");
+        let (_, info) = memory_apply(&host, &msgs, "tester", "s2", false);
         assert_eq!(info.history_messages, 0);
     }
 

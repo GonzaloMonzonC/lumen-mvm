@@ -33,12 +33,36 @@ puntos en hit@10, +7 en hit@3, +6 en hit@5, top-1 de 7 % a 9 %, y **MRR
 0,133 → 0,172 (+29 %)**. Mejora en todas las k a la vez, que es la firma de un
 efecto real y no de un reordenamiento.
 
-## Lo que NO se sostiene
+## Réplica con banco nuevo de 119 (clave de trozo) y prompt endurecido
 
-Con n=70, el IC95 de 26/70 es 26–49 % y el de 21/70 es 20–41 %: **se solapan**.
-La mejora es consistente en dirección y tamaño relativo (MRR +29 %), pero no está
-demostrada a este n. Hace falta un banco de ~100–150 y/o repetir con otra
-redacción del prompt.
+`tools/tanda120.sh` genera un banco nuevo de 119 preguntas (86 ficheros distintos,
+con `clave` = id de trozo) y repite las tres variantes. **Mismo corpus, mismo
+BM25, comparación emparejada por pregunta.**
+
+| variante | hit@1 | hit@3 | hit@5 | hit@10 | MRR |
+|---|---|---|---|---|---|
+| original | 14 (12 %) | 27 (23 %) | 33 (28 %) | 41 (**34 %**) | 0,184 |
+| solo reescrita | 9 (8 %) | 17 (14 %) | 19 (16 %) | 27 (**23 %**) | 0,117 |
+| **unión** | 17 (14 %) | 29 (24 %) | 36 (30 %) | 49 (**41 %**) | 0,214 |
+
+**McNemar exacto (emparejado, hit@10):**
+
+- unión vs original: **11 preguntas arregladas, 3 rotas** → p = 0,057 (dos colas),
+  **p = 0,029 a una cola**. La hipótesis era direccional y previa a la medida, así
+  que el contraste a una cola es legítimo — pero se dan los dos números porque
+  p = 0,057 está justo por encima de la convención del 5 %.
+- solo-reescrita vs original: **14 arregladas, 28 rotas** → p = 0,044 →
+  **significativamente PEOR**. Confirmado con n=119, no es artefacto del n=70.
+
+**El tamaño del efecto se replicó**: +7 puntos en hit@10 en los dos bancos
+independientes (30→37 con 70 preguntas; 34→41 con 119) y MRR +29 % / +16 %. Dos
+muestras distintas dando el mismo +7 es más informativo que cualquiera de los dos
+p-valores por separado.
+
+**El control que descarta «más términos = mejor»**: el PRF añadía 5–10 términos
+por pregunta sacados del top-10 recuperado y **no movió nada** (26–31 %). Si el
+beneficio de la unión fuera sólo alargar la consulta, el PRF habría subido igual.
+Sube el vocabulario que elige el LLM, no la longitud.
 
 ## Otras dos cosas medidas el mismo día
 

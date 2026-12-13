@@ -1,0 +1,716 @@
+[
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué condiciones de orden y ausencia de repetición cumple la colección que retorna la operación centrada únicamente en el vínculo entre un nodo y una serie, y qué elementos no recorre?",
+  "clave": "implementations/rust/lumen-nodo/src/hechos_store.rs#14353",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_store.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué debe hacer quien invoca la función de aceptación cuando esta indica éxito al alcanzar el final de los datos, y qué ocurre si omite ese paso?",
+  "clave": "implementations/rust/src/stream.rs#6209",
+  "doc_origen": "implementations/rust/src/stream.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cantidad exacta se espera que haya leído la copia de un entorno compartido cuando se comprueba que percibe datos añadidos después de duplicarlo?",
+  "clave": "implementations/rust/lumen-nodo/tests/lmdb_multihilo.rs#16505",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/lmdb_multihilo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En la clonación de esa estructura, ¿qué miembro se reconstruye con su estado por defecto en lugar de copiarse, y por qué el espacio de memoria residente de la GPU tampoco se duplica?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#9387",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿El registro de nodos del sistema se carga inicialmente de forma manual y rechaza que se modifique a través de la red?",
+  "clave": "docs/adr/ADR-004-descubrimiento.md#95",
+  "doc_origen": "docs/adr/ADR-004-descubrimiento.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos validaciones de compatibilidad realiza la función que retoma la ejecución antes de continuar, y qué códigos de error devuelve cuando cada una falla?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#10622",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cómo se conserva en la salida generada la información de una marca de posición del programa original?",
+  "clave": "implementations/rust/lumen-m-light/src/transpiler.rs#10362",
+  "doc_origen": "implementations/rust/lumen-m-light/src/transpiler.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué atributo del acumulador de resultados se incrementa cuando la evaluación de límites determina que el elemento debe pasar a aislamiento?",
+  "clave": "implementations/rust/lumen-nodo/src/hechos_wire.rs#14642",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_wire.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué línea se muestra en consola si una entrada de prueba lanza una excepción mientras se calcula su rendimiento?",
+  "clave": "implementations/rust/lumen-m-light/bench_latencia.py#6474",
+  "doc_origen": "implementations/rust/lumen-m-light/bench_latencia.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos listas de componentes se verifican como rechazables al intentar formar una designación de agrupación sin un componente numérico?",
+  "clave": "implementations/rust/lumen-nodo/src/cadena.rs#13734",
+  "doc_origen": "implementations/rust/lumen-nodo/src/cadena.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿En la función de referencia s6 escrita en Rust, qué dos sentidos",
+  "clave": "implementations/rust/src/bin/shootout.rs#4186",
+  "doc_origen": "implementations/rust/src/bin/shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos datos del marco se pasan a la conversión al formato de destino antes de descartar del búfer la cantidad ya procesada?",
+  "clave": "implementations/rust/lumen-znet/tests/quic_e2e.rs#17772",
+  "doc_origen": "implementations/rust/lumen-znet/tests/quic_e2e.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas unidades de contenido se asignan al documento web sobre errores del analizador de mlight?",
+  "clave": "corpus/lumen-mvm.json#66",
+  "doc_origen": "corpus/lumen-mvm.json"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cómo se denomina en la versión vigente de esa decisión de arquitectura al espacio que, frente a un simple agrupador de publicaciones, también sirve para estar presente en un ámbito concreto y alberga las normas de publicación de ese ámbito?",
+  "clave": "docs/adr/ADR-006-faro-foro.md#210",
+  "doc_origen": "docs/adr/ADR-006-faro-foro.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos casos contiene el conjunto de referencia generado con Python que la versión en Rust de la codificación debe reproducir exactamente byte por byte?",
+  "clave": "implementations/rust/lumen-pdb/README.md#12861",
+  "doc_origen": "implementations/rust/lumen-pdb/README.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué claves se escriben en el objeto JSON que representa un evento parcial?",
+  "clave": "implementations/rust/lumen-m-light/src/smith.rs#10075",
+  "doc_origen": "implementations/rust/lumen-m-light/src/smith.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuáles son los cuatro datos que añade el nivel superior del diseño de tres capas para individualizar y auditar al agente?",
+  "clave": "docs/architecture/PROPUESTA-MVM-host-agentico.md#977",
+  "doc_origen": "docs/architecture/PROPUESTA-MVM-host-agentico.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Cuando una invocación a un dispositivo no cuenta con adaptador, ¿qué valor se obtiene y por qué el paso al procesador central no constituye un fallo?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#9041",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué clase de malla para ejecutar modelos sin incurrir en gasto se presenta junto con su arquitectura y evaluación empírica?",
+  "clave": "docs/research/papers/PAPER-CURACION-DISTRIBUIDA-LLM-FREE.md#3375",
+  "doc_origen": "docs/research/papers/PAPER-CURACION-DISTRIBUIDA-LLM-FREE.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor se asigna a la variable de resultado cuando el texto analizado no tiene ningún carácter?",
+  "clave": "routines/%LVPRB.m#2476",
+  "doc_origen": "routines/%LVPRB.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué estructura de hashes se propone calcular por cada unidad de una cadena de moneda digital para acreditar que un dato está incluido?",
+  "clave": "docs/research/DDP-ESCENARIOS-PAPERS.md#2905",
+  "doc_origen": "docs/research/DDP-ESCENARIOS-PAPERS.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué comando se usaría para probar en local el servicio con pdb.db y routines, aceptando conexiones en el puerto 8140?",
+  "clave": "site/exponer-un-nodo.html#3160",
+  "doc_origen": "site/exponer-un-nodo.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos registros enlazados en serie se escriben en el almacén de clave-valor real que emplea la prueba integral de una secuencia de resúmenes criptográficos firmados?",
+  "clave": "implementations/rust/lumen-nodo/tests/cadena_lmdb.rs#15856",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/cadena_lmdb.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de retorno declara una función del host que acepta un espacio de nombres y una colección de índices, según la firma incluida en el fragmento?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#8942",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué condición de pertenencia al registro de hardware del anfitrión verifica la función de prueba de la máquina virtual, y qué consecuencia describe el mensaje de fallo cuando el elemento buscado no está en ese registro?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#11417",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué fecha se documenta junto al uso de mapas de memoria sin carga anticipada para el almacén que se selecciona cuando la configuración contiene una ruta opcional?",
+  "clave": "src/main.rs#3989",
+  "doc_origen": "src/main.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál de los dos componentes es un programa listo para ejecutarse y no el conjunto de reglas e interfaces para la comunicación entre agentes?",
+  "clave": "docs/lumen-mvm-y-lumen-protocol.md#785",
+  "doc_origen": "docs/lumen-mvm-y-lumen-protocol.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué forma de invocación, pasando solo el identificador abreviado, consulta la ficha de un agente y además deja constancia del alta en las globales de personalidad y de agentes, asignando el nodo al enrutamiento?",
+  "clave": "routines/%NA.m#2544",
+  "doc_origen": "routines/%NA.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué método se invoca sobre el historial para comprobar, mediante la credencial criptográfica pública asociada a un identificador, que un sello digital es válido?",
+  "clave": "implementations/rust/lumen-nodo/src/replicacion.rs#15670",
+  "doc_origen": "implementations/rust/lumen-nodo/src/replicacion.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Sobre qué dirección de loopback y qué desplazamiento respecto al puerto base se crea el socket de escucha en esa función del servidor?",
+  "clave": "implementations/rust/src/bin/ipc-shootout.rs#3979",
+  "doc_origen": "implementations/rust/src/bin/ipc-shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué función incluía antes",
+  "clave": "src/main.rs#4149",
+  "doc_origen": "src/main.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas veces por fotograma ejecuta el código JavaScript el programa que modela un paso de la simulación social?",
+  "clave": "implementations/rust/lumen-m-light/tests/fixtures/sim_visor_tick.m#12223",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/fixtures/sim_visor_tick.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Al deshacer los cambios de una operación en el módulo de host, ¿qué se hace con un registro que tenía un dato anterior y qué se hace si carecía de él?",
+  "clave": "implementations/rust/lumen-pdb/src/host.rs#13035",
+  "doc_origen": "implementations/rust/lumen-pdb/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿A qué grupo debe pertenecer la credencial para superar el tercer filtro de acceso?",
+  "clave": "src/serve.rs#5273",
+  "doc_origen": "src/serve.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cantidad de iteraciones está configurada en la prueba de rendimiento del módulo nativo de Rust?",
+  "clave": "implementations/rust/lumen-m-light/tests/bench_nativo.rs#12199",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/bench_nativo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué conjunto de nombres de carpetas se omite invariablemente al indexar un repositorio, por considerarse que no aporta saber y que en ocasiones puede albergar información reservada?",
+  "clave": "tools/indexar_repo.py#6439",
+  "doc_origen": "tools/indexar_repo.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué resultado produce la función de decodificación cuando la magnitud leída desde las posiciones 4 a 7 no pasa la comprobación de límites?",
+  "clave": "implementations/rust/lumen-flota/src/anuncio.rs#16948",
+  "doc_origen": "implementations/rust/lumen-flota/src/anuncio.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es el tipo de retorno de la función Rust que realiza una llamada sincrónica al modelo y deja visibles los reintentos para contarlos?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#8069",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué conversión debe hacerse con los datos recibidos antes de modificar su almacenamiento, ya que el tipo de marco mantiene una referencia a ese almacenamiento?",
+  "clave": "implementations/rust/lumen-znet/tests/quic_e2e.rs#17771",
+  "doc_origen": "implementations/rust/lumen-znet/tests/quic_e2e.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué ocurre con el proceso independiente dedicado a la vectorización cuando, en una máquina virtual Linux nativa, esa función pasa a ejecutarse dentro del proceso principal?",
+  "clave": "docs/architecture/RAG-EMBEDDINGS.md#1039",
+  "doc_origen": "docs/architecture/RAG-EMBEDDINGS.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cuatro claves de la estructura de configuración se recuperan, en el orden mostrado, para la versión 4 y el identificador poolside/laguna-xs-2.1 al armar la fila separada por barras?",
+  "clave": "routines/%LFT.m#2217",
+  "doc_origen": "routines/%LFT.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor hexadecimal se guarda en la primera posición del arreglo que alimenta al flujo simulado antes de construir el backend QUIC?",
+  "clave": "implementations/rust/lumen-znet/src/quic_backend.rs#17632",
+  "doc_origen": "implementations/rust/lumen-znet/src/quic_backend.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué código de idioma se indica para todos los documentos listados en la tabla de contenidos de la carpeta de historial de documentación?",
+  "clave": "docs/history/README.md#1405",
+  "doc_origen": "docs/history/README.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué variante de la enumeración señala que una discrepancia debe resolverla un operador en vez de una marca temporal?",
+  "clave": "implementations/rust/lumen-nodo/src/replicacion.rs#15606",
+  "doc_origen": "implementations/rust/lumen-nodo/src/replicacion.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué reloj del sistema se empleó para cronometrar porque la variante monotónica provocaba un error de entrada inválida en el equipo de almacenamiento?",
+  "clave": "src/bin/bench_replicacion.rs#3753",
+  "doc_origen": "src/bin/bench_replicacion.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué par de datos se devuelve cuando el contenido interno de una referencia, tras eliminar los espacios de los extremos, resulta vacío?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#11274",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué método se invoca sobre el objeto de depuración dentro del recorrido de la evidencia y qué claves conforman el diccionario que recibe?",
+  "clave": "implementations/rust/lumen-m-light/test_expediente_origen.py#11982",
+  "doc_origen": "implementations/rust/lumen-m-light/test_expediente_origen.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Por qué se comprueba primero el límite de epoch antes de validar las firmas asociadas a un salto?",
+  "clave": "implementations/rust/lumen-nodo/src/epoch.rs#14150",
+  "doc_origen": "implementations/rust/lumen-nodo/src/epoch.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Por qué la petición de todos los eventos de una secuencia debe indicar un nodo determinado?",
+  "clave": "implementations/rust/lumen-nodo/src/hechos_wire.rs#14436",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_wire.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Cuando se procesa la instrucción que inicia una condición, ¿qué método se invoca y qué dos datos de dicha instrucción se le pasan como argumentos?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#10728",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor de alcance se configura en la comunicación al incorporarse a un canal para que sus paquetes no crucen un encaminador?",
+  "clave": "implementations/rust/lumen-flota/src/descubrir.rs#17021",
+  "doc_origen": "implementations/rust/lumen-flota/src/descubrir.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor de procedencia se guarda para la documentación del manual asociada al dispositivo de caché?",
+  "clave": "manual.m#1454",
+  "doc_origen": "manual.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué solicitud firmada debe hacer el nodo que recibe para que el servidor público le entregue únicamente los envíos acumulados a partir de un índice determinado?",
+  "clave": "site/servidor-llm-09-relay.html#3688",
+  "doc_origen": "site/servidor-llm-09-relay.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos pendientes se señalan para que una prueba de inclusión con árbol de Merkle sea realmente fiable: dónde debe residir el valor resumen para que el comprobador no lo controle, y cómo evitar que la estructura se regenere cada vez a partir del historial?",
+  "clave": "docs/protocol/MERKLE-PRUEBA-INCLUSION.md#2535",
+  "doc_origen": "docs/protocol/MERKLE-PRUEBA-INCLUSION.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué hace que este transporte resulte inaplicable cuando un lado necesita recibir datos antes de que el otro haya acabado de enviarlos?",
+  "clave": "implementations/rust/src/quic.rs#5855",
+  "doc_origen": "implementations/rust/src/quic.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos megabytes se asignan como tope al tamaño del mapeo cuando la plataforma objetivo utiliza punteros de 32 bits?",
+  "clave": "implementations/rust/lumen-m-light/src/lmdb_store.rs#9647",
+  "doc_origen": "implementations/rust/lumen-m-light/src/lmdb_store.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas aserciones contiene la prueba unitaria que verifica la comparación de secuencias de bytes en tiempo constante?",
+  "clave": "implementations/rust/lumen-m-light/src/mcp_auth.rs#9889",
+  "doc_origen": "implementations/rust/lumen-m-light/src/mcp_auth.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En la lógica descrita, cuando el primer carácter de un texto propuesto es el símbolo de porcentaje, ¿qué dos requisitos debe cumplir ese texto para que la comprobación resulte válida?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#10763",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de retorno declara la función pública que extrae y consume el contenido de un cerrojo y lo convierte en una colección?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#7972",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué código numérico se devuelve junto al error cuando el consumo mensual de unidades de salida alcanza o supera el máximo permitido?",
+  "clave": "src/serve.rs#5327",
+  "doc_origen": "src/serve.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cuatro valores numéricos, incluido el mayor posible de un entero sin signo de 16 bits convertido a 64 bits, se recorren al llamar a una función de ida y vuelta dentro de una prueba?",
+  "clave": "implementations/rust/src/hyb128.rs#5407",
+  "doc_origen": "implementations/rust/src/hyb128.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de dirección de socket se obtiene al interpretar cada uno de los dos parámetros textuales de la función descrita?",
+  "clave": "implementations/rust/src/datagram.rs#4553",
+  "doc_origen": "implementations/rust/src/datagram.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo se declara para el vector que recibe los registros recuperados de la base de datos en esa función?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#8880",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué resultado debe producir una segunda validación de una petición firmada cuando se repite el identificador único usado en la primera validación exitosa?",
+  "clave": "implementations/rust/lumen-m-light/src/mcp_auth.rs#9901",
+  "doc_origen": "implementations/rust/lumen-m-light/src/mcp_auth.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "Tras anular la bifurcación de pensamiento identificada como 'a', ¿qué cadena debe aparecer como explicación en su estado de fallo?",
+  "clave": "implementations/rust/lumen-m-light/src/smith.rs#10223",
+  "doc_origen": "implementations/rust/lumen-m-light/src/smith.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué componente del sistema se comprueba que no admite un ejemplar validado por una identidad falsa generada durante una prueba de seis horas sin cobertura",
+  "clave": "implementations/rust/lumen-nodo/tests/banco_barco.rs#15769",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/banco_barco.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas instancias de identidad se crean dentro de la función de prueba en Rust que comprueba el rechazo de",
+  "clave": "implementations/rust/lumen-nodo/src/nodo.rs#15332",
+  "doc_origen": "implementations/rust/lumen-nodo/src/nodo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué condición debe cumplir el núcleo del sistema para poder ejecutar el componente de cómputo en un dispositivo de almacenamiento antiguo y cubrir su función de red?",
+  "clave": "docs/operations/NAS-LOTE-Y-QUIC-MEDIDO.md#1850",
+  "doc_origen": "docs/operations/NAS-LOTE-Y-QUIC-MEDIDO.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué nombres de archivo con extensión .m y .rs se enumeran junto a la definición de la función que aparece en el script de ejemplo de segmentación?",
+  "clave": "examples/expertos/herramientas/trocear.py#1352",
+  "doc_origen": "examples/expertos/herramientas/trocear.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cadena se usa en el dato que identifica el procedimiento contenedor para indicar que la ejecución sigue en el mismo procedimiento?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#10596",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué patrón de bytes, con un valor de control al inicio, caracteres básicos y un valor alto al final, se describe en el comentario sobre la regresión del decodificador?",
+  "clave": "implementations/rust/lumen-m-light/tests/lmdb_host.rs#12465",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/lmdb_host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué instrucción se muestra para volver a generar el listado cuando el conteo del entorno es cero?",
+  "clave": "routines/%AG.m#1551",
+  "doc_origen": "routines/%AG.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tres colecciones de datos se imprimen al contrastar una instancia correcta con otra que materializó mal el resumen, para señalar los elementos que no coinciden y los exclusivos de cada una?",
+  "clave": "implementations/rust/lumen-nodo/tests/digest_replicas.rs#16075",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/digest_replicas.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué línea larga de un archivo de rutinas en producción, con su longitud y ubicación exactas, demuestra que el programa que ejecuta el lenguaje no recorta las líneas al límite de doscientos cincuenta y cinco caracteres que se creía heredado del sistema anterior?",
+  "clave": "docs/servidor-llm/08-rutas-dinamicas.md#1217",
+  "doc_origen": "docs/servidor-llm/08-rutas-dinamicas.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué operación atómica y qué ordenamiento de memoria se emplean para reiniciar a cero los contadores de asignaciones y desasignaciones dentro del constructor de la instantánea?",
+  "clave": "implementations/rust/src/bin/heap-shootout.rs#3920",
+  "doc_origen": "implementations/rust/src/bin/heap-shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué deben hacer los comandos de control de procesos de LUMEN OS,",
+  "clave": "implementations/rust/lumen-m-light/tests/golden.rs#12350",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/golden.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En el módulo de indicadores descrito, ¿qué elementos se contabilizan y qué etiqueta proporciona la duración de la ejecución?",
+  "clave": "routines/%KPIPC.m#1947",
+  "doc_origen": "routines/%KPIPC.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos requisitos debe cumplir el texto interior de los corchetes para ser tratado como una referencia a una variable ya almacenada en el estado?",
+  "clave": "implementations/rust/lumen-m-light/src/vm.rs#10856",
+  "doc_origen": "implementations/rust/lumen-m-light/src/vm.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué duración se midió, en el servidor de almacenamiento ARMv7, al procesar grupos de sesenta y cuatro elementos y al ejecutar la sincronización forzada a disco, respectivamente?",
+  "clave": "docs/research/ESTADO-REAL-POR-AFIRMACION_EN.md#3114",
+  "doc_origen": "docs/research/ESTADO-REAL-POR-AFIRMACION_EN.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En la función de recuperación aumentada por memoria del servidor, ¿qué carácter indica que no se aplique ningún filtro y a qué texto vacío se reduce?",
+  "clave": "src/serve.rs#4823",
+  "doc_origen": "src/serve.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor entero de 8 bits se asigna a la operación que emite el anuncio de latencia?",
+  "clave": "implementations/rust/lumen-znet/src/funciones.rs#17389",
+  "doc_origen": "implementations/rust/lumen-znet/src/funciones.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valores numéricos contiene la lista de tamaños de carga utilizada por la función que mide el tiempo de ida y vuelta?",
+  "clave": "implementations/rust/src/bin/dgram-shootout.rs#3841",
+  "doc_origen": "implementations/rust/src/bin/dgram-shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Al guardar una nueva regla cuyo solapamiento de términos con las existentes supera el 30%, qué muestra el sistema de forma automática y qué operación manual ya no hace falta?",
+  "clave": "docs/operations/lumen_thinking_usage.md#1770",
+  "doc_origen": "docs/operations/lumen_thinking_usage.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántas veces se indica que se usa, dentro de las rutinas del proyecto, el mecanismo del nodo que efectúa consultas HTTP de lectura con cabeceras y entrega el cuerpo de la respuesta?",
+  "clave": "site/manual-mvm.html#3357",
+  "doc_origen": "site/manual-mvm.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor se usa como tope de gas al ejecutar una asignación sencilla en la segunda prueba de latencia?",
+  "clave": "implementations/rust/lumen-m-light/bench_latencia.py#6464",
+  "doc_origen": "implementations/rust/lumen-m-light/bench_latencia.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué asociaciones se establecen entre los campos del global del doctor y las variables o funciones que alimentan cada uno?",
+  "clave": "routines/%DOCTOR.m#1707",
+  "doc_origen": "routines/%DOCTOR.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué código de error del sistema operativo aparece en la ejecución posterior cuando una tanda fallida de pruebas deja decenas de gigabytes de datos temporales sin eliminar?",
+  "clave": "implementations/rust/lumen-m-light/tests/mem_recorte_lmdb.rs#12584",
+  "doc_origen": "implementations/rust/lumen-m-light/tests/mem_recorte_lmdb.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué etiqueta se asigna como resultado cuando la primera comprobación de equivalencia entre situaciones no se cumple?",
+  "clave": "implementations/rust/lumen-m-light/certificado.py#6592",
+  "doc_origen": "implementations/rust/lumen-m-light/certificado.py"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué procesamiento se aplica a cada segmento separado por comas antes de descartar los vacíos y recopilar los restantes en un vector de referencias?",
+  "clave": "implementations/rust/lumen-nodo/src/nodo.rs#15265",
+  "doc_origen": "implementations/rust/lumen-nodo/src/nodo.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué texto concreto se utiliza como alternativa cuando la extracción asociada al subpuerto no devuelve una cadena?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#9193",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos caracteres como máximo de la carga enviada y de la respuesta recibida se conservan en las variables temporales de diagnóstico?",
+  "clave": "routines/%LJV.m#2241",
+  "doc_origen": "routines/%LJV.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es el rango de valores que toma la variable de iteración, incluyendo ambos extremos, en el código mostrado?",
+  "clave": "implementations/rust/lumen-nodo/tests/cadena_lmdb.rs#15878",
+  "doc_origen": "implementations/rust/lumen-nodo/tests/cadena_lmdb.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de colección clave-valor se declara en el campo que asocia cada clave de texto con un entero de 64 bits y otra cadena dentro del tipo que representa el estado de cadena en memoria?",
+  "clave": "implementations/rust/lumen-nodo/src/cadena.rs#13697",
+  "doc_origen": "implementations/rust/lumen-nodo/src/cadena.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué marca temporal se asocia al identificador textual recibido y qué estado se adopta al iniciar una separación cuando el mecanismo está inactivo?",
+  "clave": "implementations/rust/lumen-m-light/src/smith.rs#10101",
+  "doc_origen": "implementations/rust/lumen-m-light/src/smith.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué dos riesgos operativos de las modalidades gratuitas de intermediarios de modelos las desaconsejan para su uso directo en entornos que funcionan sin intervención humana?",
+  "clave": "docs/research/papers/PAPER-CURACION-DISTRIBUIDA-LLM-FREE.html#3306",
+  "doc_origen": "docs/research/papers/PAPER-CURACION-DISTRIBUIDA-LLM-FREE.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué unidad de cómputo ejecuta únicamente la porción numérica de una etapa sobre datos organizados como arreglos por campo, mientras la lógica de control y la base de partículas permanecen fuera de ella?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#9040",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué símbolo puede aparecer de forma opcional justo antes del identificador que se extrae del comando de entrada y luego se convierte a mayúsculas?",
+  "clave": "implementations/rust/lumen-m-light/m_light_console.html#6877",
+  "doc_origen": "implementations/rust/lumen-m-light/m_light_console.html"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué ventaja proporciona organizar los datos en una secuencia de bloques cuando se necesita señalar qué elemento no está presente?",
+  "clave": "implementations/rust/lumen-nodo/src/cadena.rs#13541",
+  "doc_origen": "implementations/rust/lumen-nodo/src/cadena.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de valor declara devolver la función que recibe un proveedor de contexto y tres cadenas identificadoras, y que transforma los registros leídos en una colección de hashes?",
+  "clave": "implementations/rust/lumen-nodo/src/hechos_store.rs#14416",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_store.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuál es el tipo de resultado que devuelve la operación encargada de aceptar los registros de toda la flota?",
+  "clave": "implementations/rust/lumen-nodo/src/hechos_wire.rs#14586",
+  "doc_origen": "implementations/rust/lumen-nodo/src/hechos_wire.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué valor devuelve el código FFI al detectar que un argumento de tipo puntero no es válido?",
+  "clave": "implementations/rust/src/ffi.rs#4813",
+  "doc_origen": "implementations/rust/src/ffi.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué framework asíncrono de Rust se emplea para el servicio nativo que recibe notificaciones HTTP del dispositivo 9?",
+  "clave": "docs/architecture/ROADMAP_MLIGHT_EN.md#1238",
+  "doc_origen": "docs/architecture/ROADMAP_MLIGHT_EN.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de retorno declara el método público que permite recorrer los elementos separados en ese módulo Rust?",
+  "clave": "implementations/rust/lumen-nodo/src/cota_epoch.rs#13925",
+  "doc_origen": "implementations/rust/lumen-nodo/src/cota_epoch.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué resultado se espera al procesar los datos de una instancia cuya clave se reemplazó por la de otra, usando un estado recién creado, y qué cantidad debe mostrar su contador de firmas incorrectas?",
+  "clave": "implementations/rust/lumen-flota/src/servicio_anuncio.rs#17324",
+  "doc_origen": "implementations/rust/lumen-flota/src/servicio_anuncio.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo se declara para la variable que acumula los pares de nombre y valor de los encabezados dentro de la función de manejo de conexión?",
+  "clave": "implementations/rust/lumen-m-light/src/mcp_server.rs#9939",
+  "doc_origen": "implementations/rust/lumen-m-light/src/mcp_server.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué fallo no previsto apareció al completar la integración del aislamiento persistente y el resumen criptográfico activo?",
+  "clave": "docs/protocol/CIERRE-RECONVERGENCIA.md#2002",
+  "doc_origen": "docs/protocol/CIERRE-RECONVERGENCIA.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos enlaces atiende por invocación la rutina de recepción de ese endpoint QUIC y qué debe hacer el extremo remoto para que dicha rutina pueda continuar?",
+  "clave": "docs/protocol/FLOTA-REPLICANDO.md#2385",
+  "doc_origen": "docs/protocol/FLOTA-REPLICANDO.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué modo de ordenación de memoria reciben las sumas atómicas de los acumuladores de tamaño y latencia en la rutina de concurrencia en Rust?",
+  "clave": "implementations/rust/src/bin/concurrent-shootout.rs#3800",
+  "doc_origen": "implementations/rust/src/bin/concurrent-shootout.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Cuántos segmentos contiene la prueba de Rust del nodo que verifica conflictos persistentes?",
+  "clave": "corpus/lumen-protocol.json#246",
+  "doc_origen": "corpus/lumen-protocol.json"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué suma exacta se emplea para reservar la capacidad inicial del arreglo de bytes que representa la carga útil serializada de un flujo?",
+  "clave": "implementations/rust/src/stream.rs#6178",
+  "doc_origen": "implementations/rust/src/stream.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué índice de la lista de argumentos se consulta para obtener el valor que se usará como sentencia para la base de datos?",
+  "clave": "implementations/rust/lumen-m-light/src/host.rs#9110",
+  "doc_origen": "implementations/rust/lumen-m-light/src/host.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué código de estado devuelve la autenticación contra el servicio de sincronización ya desplegado cuando se usa una credencial inválida?",
+  "clave": "docs/operations/PROCEDIMIENTO-nodo-asus.md#1858",
+  "doc_origen": "docs/operations/PROCEDIMIENTO-nodo-asus.md"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de dato se declara como valor de retorno de la función pública que acepta un identificador de lenguaje y un tamaño en kilobytes?",
+  "clave": "implementations/rust/src/fixtures.rs#4894",
+  "doc_origen": "implementations/rust/src/fixtures.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué opción de línea de comandos, acompañada de un identificador corto,",
+  "clave": "deploy/LEEME-NAS.txt#317",
+  "doc_origen": "deploy/LEEME-NAS.txt"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué tipo de dato declara como valor de retorno la función pública que construye el perfil más simple?",
+  "clave": "implementations/rust/lumen-nodo/src/profile.rs#15382",
+  "doc_origen": "implementations/rust/lumen-nodo/src/profile.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cadena estructurada retorna la rutina cuando la referencia",
+  "clave": "routines/%FORO.m#1823",
+  "doc_origen": "routines/%FORO.m"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "En el procedimiento del servidor para el saludo cifrado, ¿qué dos condiciones deben cumplirse en la",
+  "clave": "implementations/rust/src/handshake.rs#5209",
+  "doc_origen": "implementations/rust/src/handshake.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué endpoint está documentado como accesible sin autenticación y limitado a información pública de la cadena, con la",
+  "clave": "src/serve.rs#5420",
+  "doc_origen": "src/serve.rs"
+ },
+ {
+  "tipo": "generada",
+  "pregunta": "¿Qué cadena literal se emplea como selector para recuperar el dato que luego se transforma en texto propio sustituyendo bytes inválidos?",
+  "clave": "implementations/rust/lumen-m-light/src/lmdb_store.rs#9806",
+  "doc_origen": "implementations/rust/lumen-m-light/src/lmdb_store.rs"
+ }
+]

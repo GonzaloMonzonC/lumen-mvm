@@ -45,7 +45,7 @@ def carga(rutas):
 
 def pregunta(url, token, texto):
     cuerpo = json.dumps({
-        "model": "lumen-ds",
+        "model": os.environ.get("MODEL", "lumen-ds"),
         "messages": [{"role": "user", "content": PROMPT % texto}],
         # 800 y no 120: deepseek-flash GASTA TOKENS DE RAZONAMIENTO. Con un tope
         # bajo el razonamiento se lo come entero y el nodo responde 502

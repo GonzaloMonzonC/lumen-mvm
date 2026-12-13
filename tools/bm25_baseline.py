@@ -97,7 +97,7 @@ class Indice:
         return sorted(sc.items(), key=lambda x: -x[1])[:top]
 
 
-def evalua(ix, banco, ks, prf_docs=0, prf_terms=0, prf_peso=0.3, df_max=0.25):
+def evalua(ix, banco, ks, prf_docs=0, prf_terms=0, prf_peso=0.3, df_max=0.25, detalle=None):
     aciertos = {k: 0 for k in ks}
     mrr = 0.0
     validas = 0
@@ -140,6 +140,17 @@ def evalua(ix, banco, ks, prf_docs=0, prf_terms=0, prf_peso=0.3, df_max=0.25):
                 aciertos[k] += 1
         if origen in rutas:
             mrr += 1.0 / (rutas.index(origen) + 1)
+        if detalle is not None:
+            # Detalle por pregunta: es lo que permite comparar dos variantes
+            # EMPAREJADAS (misma pregunta en las dos), que es el unico test que
+            # dice si +5 aciertos son 5 preguntas distintas o ruido.
+            detalle.append({
+                "i": validas - 1,
+                "origen": origen,
+                "rank": (rutas.index(origen) + 1) if origen in rutas else 0,
+                "hit10": origen in rutas[:10],
+                "hit1": origen in rutas[:1],
+            })
     return aciertos, mrr / max(1, validas), validas, exp_ejemplo
 
 
@@ -154,6 +165,7 @@ def main():
     ap.add_argument("--prf-terms", type=int, default=0)
     ap.add_argument("--prf-peso", type=float, default=0.3)
     ap.add_argument("--barrer-prf", action="store_true")
+    ap.add_argument("--detalle", help="escribe el detalle por pregunta (para McNemar)")
     a = ap.parse_args()
 
     docs = carga(a.corpus)
@@ -191,6 +203,11 @@ def main():
     print("  MRR    = %.3f" % m)
     if ej:
         print("  terminos de expansion (ejemplo):", ej)
+    if a.detalle:
+        det = []
+        evalua(ix, banco, ks, a.prf_docs, a.prf_terms, a.prf_peso, detalle=det)
+        json.dump(det, open(a.detalle, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        print("  detalle:", a.detalle)
 
 
 if __name__ == "__main__":

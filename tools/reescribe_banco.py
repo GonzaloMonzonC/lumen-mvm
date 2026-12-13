@@ -22,9 +22,11 @@ import urllib.request
 
 PROMPT = (
     "Reescribe esta pregunta técnica usando el VOCABULARIO que aparecería en la "
-    "documentación del proyecto: nombres de funciones, estructuras, campos, verbos "
-    "técnicos. NO la respondas. No expliques nada. Devuelve SOLO la pregunta "
-    "reescrita, en una línea.\n\nPregunta: %s"
+    "documentación del proyecto: nombres de funciones, estructuras, campos y verbos "
+    "técnicos que estén en el código. Reglas: (1) NO la respondas; (2) NO uses "
+    "ángulos, barras ni listas de alternativas: elige UN término por concepto; "
+    "(3) máximo 12 palabras; (4) devuelve SOLO la pregunta reescrita, en una línea.\n\n"
+    "Pregunta: %s"
 )
 
 

@@ -51,15 +51,66 @@ El corpus recuperado entra en el **mensaje de sistema**, con tres instrucciones:
 Medido en producción: sin inyección, `prompt_tokens` = 21 y el modelo improvisa;
 con inyección, 351 y cita. **El coste de la verdad son tokens.**
 
-## Dos umbrales, y no son lo mismo
+## Las cuatro perillas de la memoria
 
-| Perilla | Qué controla |
-|---|---|
-| `^CONFIG("rag_min_score")` | a partir de qué puntuación un trozo entra en el contexto |
-| `^CONFIG("llm_memory_min_pct")` | qué porcentaje del presupuesto de memoria puede ocupar |
+Todas se leen de `^CONFIG` **en cada petición** (no hace falta reiniciar) y
+ninguna es una constante del binario. Un nodo sin calibrar tiene una política
+prestada, y eso hay que saberlo antes de fiarse de sus respuestas.
 
-Se leen **del nodo**, no de una constante del binario. Un nodo sin calibrar tiene
-un umbral prestado, y eso hay que saberlo antes de fiarse de sus respuestas.
+| Perilla | Qué controla | Si no está |
+|---|---|---|
+| `llm_memory_min_pct` | **umbral de relevancia**: qué fracción (en %) de la masa idf de la consulta debe cubrir el trozo para entrar | 70 |
+| `llm_memory_k` | **cuántos** trozos se inyectan como máximo | 2 |
+| `llm_memory_max_chars` | tope de caracteres del contexto inyectado | 4000 |
+| `llm_memory_expand` | `0` apaga la reescritura del alias `lumen-ds-memory-plus` | encendida |
+
+Lo medido, para no confundir perillas (detalle en
+`docs/expansion-de-consulta-medida.md`): bajar `min_pct` de 35 a 10 **no cambia
+los aciertos** —las mismas 5 de 20— y sólo llena el prompt de citas
+irrelevantes; subir `k` de 2 a 10 tampoco mueve el acierto final, que ahí está
+limitado por el modelo (cita en 1 de cada 4 respuestas), no por el índice.
+
+## El índice: 5 ms o 1.548 ms, sin término medio
+
+La recuperación funciona de dos maneras y **la diferencia no se nota en la
+respuesta, sólo en el reloj**:
+
+| estado | qué hace | medido en el nodo Asus |
+|---|---|---|
+| `state=ready` | consulta el índice invertido | **5,5 ms** |
+| `state=ausente` | recorre los trozos uno a uno (scan) | **1.548 ms** |
+
+Devuelve lo mismo por los dos caminos (paridad comprobada, hash idéntico), así
+que un nodo sin índice *parece* que va bien: es 283 veces más lento y nadie se
+entera. Por eso el estado no se adivina, se pregunta:
+
+```m
+W $DEVICE("rag:index:stats")
+; state=ready;ns=RAG;n_index=31971;n_reales=31971;deriva=0;totaltok=…;built_unix=…
+```
+
+`deriva` es `n_reales - n_index`: si no es 0, el índice no cuadra con el corpus.
+Si está `ausente`, se construye (11,8 s para 31.971 trozos, 32.305 términos):
+
+```m
+W $DEVICE("rag:index:build","RAG")
+```
+
+⚠️ `$DEVICE("rag:stats")` **no sirve para esto**: devuelve sólo `docs=N;chars=M`
+y no trae `state`, `n_index` ni `deriva`. Leerlo en lugar de `rag:index:stats`
+hace que un diagnóstico dé rojo permanente por mirar la fuente equivocada.
+
+## El alias experimental `lumen-ds-memory-plus`
+
+Hace lo mismo que `lumen-ds-memory` **más** una reescritura previa de la pregunta
+al vocabulario del corpus, y busca con la **unión** (pregunta original +
+reescritura). La reescritura sola empeora el resultado: se suma, no se sustituye.
+
+- Cuesta **una llamada extra al modelo**: medido +3,4 s por consulta.
+- Si la reescritura falla, busca sólo con la original: nunca rompe la petición.
+- Se apaga sin recompilar con `^CONFIG("llm_memory_expand")=0`.
+
+Medición completa y por qué: `docs/expansion-de-consulta-medida.md`.
 
 ## El alcance del corpus (`rag_scope`)
 

@@ -161,6 +161,43 @@ está llamando sin ella. Ver [`../servidor-llm/05-flota-mcp.md`](../servidor-llm
 
 ---
 
+## El corpus y su índice: `%DOCTOR`
+
+Antes de tocar nada del RAG, el veredicto. `%DOCTOR` **no arregla: mide y dice**.
+Deja el resultado en `^DOCTOR` (lo lee el panel), una línea histórica en `^SALUD`
+y devuelve el texto por pantalla:
+
+```
+OK - corpus 31971 docs | docmap 31971 | n_index 31971 | deriva 0 | state ready | built 1797115467
+```
+
+Comprueba cuatro invariantes y las informa **todas**: un doctor que se calla el
+segundo fallo obliga a ejecutarlo dos veces.
+
+| invariante | qué significa si falla |
+|---|---|
+| `state = ready` | sin índice el RAG va por scan: 1,5 s por consulta en vez de 5 ms |
+| `deriva = 0` | `n_index` no cuadra con el docmap real |
+| `docmap = corpus` | hay trozos sin entrada en el mapa, o al revés |
+| `built_unix > 0` | no hay meta: el índice nunca se publicó |
+
+```bash
+# en el nodo, con su base y su directorio de rutinas
+lumen-mvm -p pdb.lmdb -r rutinas -e 'D ^%DOCTOR'
+```
+
+Dos tropiezos que cuestan horas:
+
+- **`D ^%DOCTOR` ejecuta la rutina en modo inline**, y en ese camino el motor no
+  resuelve una función local sin cualificar: hay que escribir
+  `$$V^%DOCTOR(...)`. El síntoma es `unknown label V in ` con el nombre de
+  rutina vacío.
+- **La copia de `^RUTINAS` manda sobre el fichero `.m`.** Si se editó la rutina,
+  hay que reimportarla con `--recargar-rutinas` (relee disco y hace upsert,
+  `[N rutina(s) de FICHERO volcadas]`); si no, se depura código que no se ejecuta.
+
+Qué mide cada campo y cómo se construye el índice: `docs/servidor-llm/04-memoria-rag.md`.
+
 ## Lista de comprobación: «el nodo no responde»
 
 1. `curl /health` — ¿responde? Si no, el proceso no está sirviendo: mira el log de

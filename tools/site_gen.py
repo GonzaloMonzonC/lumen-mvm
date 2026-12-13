@@ -64,6 +64,11 @@ BLOQUES = [
         ("docs/caso-nas-ds216se.md", "Caso: NAS DS216se"),
         ("docs/lumen-mvm-y-lumen-protocol.md", "Los dos repositorios"),
     ]),
+    ("Mediciones", [
+        ("docs/embeddings-en-el-nodo.md", "Embeddings en el nodo"),
+        ("docs/rag-semantico-medicion.md", "¿Mejora el RAG semántico?"),
+        ("docs/expansion-de-consulta-medida.md", "Expansión de consulta"),
+    ]),
 ]
 
 CSS = """

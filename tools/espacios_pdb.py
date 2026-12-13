@@ -126,6 +126,8 @@ def main() -> None:
         "- La primera clave suele ser el **espacio lógico** (`^RAG(\"doc\",…)`).",
         "- Los campos van **al final** y con nombre (`\"texto\"`, `\"ruta\"`, `\"fuente\"`):",
         "  así se puede recorrer la estructura sin saber cuántos campos hay.",
+        "- El censo sale del **código**: una global escrita sólo desde una rutina `.m`",
+        "  puede faltar hasta regenerar (p. ej. `^DOCTOR`, que escribe `%DOCTOR`).",
         "- Configuración del nodo en `^CONFIG`, siempre con clave en minúsculas.",
         "- Los ids de documento llevan su origen: `routines/%ARB.m#3`.",
         "",

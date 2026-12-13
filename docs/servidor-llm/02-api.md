@@ -61,6 +61,15 @@ la cadena configurada. El cliente no necesita saber qué modelo hay detrás.
 | `lumen-auto` | cadena completa en orden: modelos gratuitos primero, pago como respaldo |
 | `lumen-free` | solo la cadena gratuita; nunca gasta |
 | `lumen-fast` | reservado para la vía rápida de pago; hoy responde `502` |
+| `lumen-memory` | `lumen-auto` + memoria: inyecta corpus e historial en el prompt |
+| `lumen-ds` | ruta de pago fija; no cae a la cadena gratuita |
+| `lumen-ds-pro` | la variante de razonamiento largo del mismo proveedor |
+| `lumen-ds-memory` | `lumen-ds` + memoria |
+| `lumen-ds-memory-plus` | como `lumen-ds-memory` y además reescribe la pregunta al vocabulario del corpus antes de buscar (**experimental**, +3,4 s) |
+
+Los alias de memoria exigen rol `Subscriber` o superior; el rol gratuito no los
+ve en `/v1/models`. Cualquier modelo puede activar la memoria sin cambiar de
+alias con `"memory": true` en el cuerpo o la cabecera `X-Lumen-Memory: 1`.
 
 La cadena se lee de `^LLMFREE(1..N)` y se puede inspeccionar en `/v1/stats`
 (`cadena.modelos`). Las **puntuaciones por tarea** (`x_puntuacion`) permiten

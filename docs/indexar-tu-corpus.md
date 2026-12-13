@@ -132,6 +132,33 @@ modelo.
 > que ya no está. Si borras ficheros del repo, reconstruye la base (o vacía el
 > índice) en vez de confiar en que el diff lo arregle.
 
+### Construir el índice (y comprobar que está)
+
+Cargar el corpus **no construye el índice**. Se puede consultar sin él, pero cada
+pregunta recorre los trozos uno a uno. Medido en un corpus de 31.971 trozos:
+**1.548 ms por consulta sin índice frente a 5,5 ms con él** — y la respuesta es la
+misma, con paridad comprobada, así que la única forma de enterarse es el reloj o
+preguntar por el estado.
+
+```bash
+# construir (11,8 s para 31.971 trozos en el Asus)
+./lumen-mvm -p nodo.db -e 'W $DEVICE("rag:index:build","RAG"),!'
+
+# comprobar
+./lumen-mvm -p nodo.db -e 'W $DEVICE("rag:index:stats"),!'
+state=ready;ns=RAG;n_index=31971;n_reales=31971;deriva=0;…;built_unix=…
+```
+
+Lo que hay que ver es `state=ready` **y** `deriva=0`. Si `state` sale `ausente`, el
+nodo va por scan; si `deriva` no es 0, el índice no cuadra con el corpus.
+
+⚠️ `$DEVICE("rag:stats")` **no sirve para esto**: sólo devuelve `docs=N;chars=M`.
+Se necesitan los dos. Y si el nodo se reinició con otra base, el índice de la
+anterior no viaja con el fichero del corpus: hay que reconstruirlo.
+
+El doctor del nodo lo comprueba todo de una vez: `D ^%DOCTOR`
+(ver `docs/operacion/diagnostico.md`).
+
 ## 5. Servir y usar
 
 ```bash

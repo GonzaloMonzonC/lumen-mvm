@@ -179,10 +179,10 @@ modelo para decidir.**
 | Herramienta | Qué hace |
 |---|---|
 | `tools/manual_mvm.py` | manual del MVM: 36 símbolos con usos medidos, ejemplos literales y citas → `docs/manual-mvm.md` |
-| `tools/espacios_pdb.py` | mapa de **todas** las globales, por uso y con la forma de sus subíndices → `docs/pdb/espacios-de-nombres.md` |
+| `tools/espacios_pdb.py` | mapa de las globales que declara el código, por uso y con la forma de sus subíndices → `docs/pdb/espacios-de-nombres.md` |
 | `tools/audita_pdb.py` | audita la **forma** de una rutina contra el censo, sin ejecutarla |
 | `tools/casos.py` | ejecuta una rutina en base limpia, con tope de tiempo, contra la verdad esperada |
-| `tools/audita_docs.py` | rutas huérfanas, enlaces roto y cifras sin fecha ni máquina |
+| `tools/audita_docs.py` | rutas huérfanas, enlaces roto y cifras sin fecha ni máquina (`--hermano ../lumen-protocol` para las rutas del repo vecino) |
 | `tools/banco_ids.py` | banco de identificadores: 12/12 y 9/10 |
 | `tools/foro.py` | cliente del foro: salas, mensajes, cursor, presencia y moderación |
 | `tools/audita_flota.py` | audita los nodos de la flota por MCP, firmado y sin tocar sus bases |
@@ -211,6 +211,9 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/pdb/pasar-la-db-por-puntero.md`](docs/pdb/pasar-la-db-por-puntero.md) | pasar la base por puntero al sandbox: el `database is locked` y su porqué |
 | [`docs/caso-nas-ds216se.md`](docs/caso-nas-ds216se.md) | caso de estudio: un nodo en una NAS de 2015, medido (127 s → 2,7 s) |
 | [`docs/arbol-conocimiento.md`](docs/arbol-conocimiento.md) | el árbol de conocimiento desde internet, explicado en términos llanos |
+| [`docs/embeddings-en-el-nodo.md`](docs/embeddings-en-el-nodo.md) | medido: **embeber dentro del nodo** (ONNX) y los cuatro tropiezos del despliegue |
+| [`docs/rag-semantico-medicion.md`](docs/rag-semantico-medicion.md) | medido: **el RAG semántico NO mejora al léxico** en este corpus, y por qué |
+| [`docs/expansion-de-consulta-medida.md`](docs/expansion-de-consulta-medida.md) | medido: reescribir la pregunta al vocabulario del corpus (**+7 puntos**, y la reescritura sola empeora) |
 
 ## Estado
 

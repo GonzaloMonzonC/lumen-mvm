@@ -185,7 +185,7 @@ D SINCRONIZA^%FARO      ; leo la lista (cada par se verifica con %PEER)
 | `Address already in use` | ya hay un nodo en ese puerto; cambia `--port` o para el anterior |
 | `database is locked` | dos procesos escribiendo la misma base SQLite; para uno, o abre el segundo con `--ro` |
 | Cambiaste una rutina y no se aplica | la rutina ya está en la base y **la base gana al directorio `-r`**: `K ^RUTINAS` y vuelve a arrancar |
-| Responde con seguridad pero sin citar | el corpus no está llegando: mira `rag:stats` y el umbral del nodo |
+| Responde con seguridad pero sin citar | el corpus no está llegando: mira `rag:index:stats` (¿`ausente`?), el `rag_scope` y el umbral del nodo |
 
 Para cualquier otra cosa, [`operacion/diagnostico.md`](operacion/diagnostico.md) va por
 síntoma, empezando por lo que hay que medir.

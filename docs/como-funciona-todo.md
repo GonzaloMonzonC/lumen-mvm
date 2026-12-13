@@ -341,7 +341,7 @@ identidad, misma tabla de enrutado — **con dos diferencias prácticas**:
         ▼
    ┌──────────────────────────────────────────────────┐
    │  1. El nodo busca el CONOCIMIENTO local          │
-   │     rag:query  →  TF-IDF sobre el corpus         │
+   │     rag:query  →  BM25 sobre el corpus           │
    │     (0 ms de red: el corpus está aquí)           │
    └──────────────────┬───────────────────────────────┘
                       │
@@ -367,6 +367,21 @@ identidad, misma tabla de enrutado — **con dos diferencias prácticas**:
                       ▼
    Respuesta, mientras el nodo sigue vivo y atendiendo
 ```
+
+### El paso 1 tiene dos velocidades
+
+El corpus se puede recorrer de dos maneras, y **la respuesta es la misma** (mismos
+trozos, mismo orden: comprobado por hash):
+
+| | qué hace | medido con 31.971 trozos |
+|---|---|---|
+| con índice (`state=ready`) | consulta el índice invertido | **5,5 ms** |
+| sin índice (`state=ausente`) | recorre los trozos uno a uno | **1.548 ms** |
+
+Un nodo recién cargado **no tiene índice**: se construye aparte
+(`$DEVICE("rag:index:build")`, 11,8 s para ese corpus) y se comprueba con
+`$DEVICE("rag:index:stats")`. Como el resultado no cambia, la única señal es el
+reloj; `%DOCTOR` lo dice de una vez. Detalle en `docs/indexar-tu-corpus.md`.
 
 **Y si el aparato no tiene nada de eso** — ni red, ni clave, ni LLM — **sigue
 siendo un nodo**: ejecuta M, guarda memoria, se sincroniza cuando vuelva la red.

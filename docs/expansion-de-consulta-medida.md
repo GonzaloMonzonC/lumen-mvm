@@ -76,6 +76,34 @@ Sube el vocabulario que elige el LLM, no la longitud.
   Cualquier comparación con demos de corpus pequeño (cientos de trozos) no
   transfiere a este corpus.
 
+## ¿Queda «limpiar el prompt»? Medido: no hace falta
+
+`tools/diagnostico_reescritura.py` cruza los términos añadidos por la reescritura
+con su `df` en el corpus y con si la pregunta se arregló o se rompió (detalle
+emparejado). Sin llamar al LLM.
+
+| grupo (hit@10, unión vs original) | n | añadidos | en el corpus | fuera del corpus |
+|---|---|---|---|---|
+| arreglada | 11 | 5,5 | **3,6** | 1,9 |
+| rota | 3 | 4,3 | **3,0** | 1,3 |
+| igual | 105 | 4,4 | **2,0** | 2,4 |
+
+Dos conclusiones:
+
+1. **Los términos inventados no cuestan nada.** Casi la mitad de lo que añade el
+   modelo no existe en el índice (`adapter`, `monotonic`, `invalidinput`…): no
+   tienen postings, no puntúan, no diluyen. Endurecer el prompt para que no los
+   meta **no mejora la recuperación** — sólo acorta la línea.
+2. **Lo que distingue a las arregladas es cuántos términos REALES del corpus
+   añaden: 3,6 frente a 2,0.** Y casi todos los que acierta están en el corpus y
+   son de baja frecuencia (`discriminativos` ≈ `en corpus` en los tres grupos).
+   El modelo ya elige el vocabulario correcto cuando acierta; no hay un sesgo de
+   prompt que corregir.
+
+Por eso la vía «limpiar el prompt» se descarta con datos y no se gastan otras 119
+llamadas. Si se quiere más, el camino es otro mecanismo (feedback de acierto, o
+un índice semántico de verdad), no retocar el texto del prompt.
+
 ## Criterio para llevarlo al motor
 
 Sólo entraría si (a) el efecto aguanta en un banco de ~100 con 3 pasadas, y

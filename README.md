@@ -215,6 +215,19 @@ Los dos primeros **no se editan a mano**: se regeneran del código.
 | [`docs/rag-semantico-medicion.md`](docs/rag-semantico-medicion.md) | medido: **el RAG semántico NO mejora al léxico** en este corpus, y por qué |
 | [`docs/expansion-de-consulta-medida.md`](docs/expansion-de-consulta-medida.md) | medido: reescribir la pregunta al vocabulario del corpus (**+7 puntos**, y la reescritura sola empeora) |
 
+La web de esta documentación (**lumen-mvm.cadences.app**) se genera desde estos
+`.md` y **vive en el repo**, en `site/`:
+
+```bash
+python tools/site_gen.py                                     # regenerar
+wrangler pages deploy site --project-name lumen-mvm          # publicar
+```
+
+El proyecto de Cloudflare Pages **no está conectado a git**: un `push` no
+despliega, hay que lanzar el `wrangler`. Y `site/` se versiona a propósito — si
+se deja fuera, el repo y la web divergen en silencio (pasó el 12-dic-2026: la web
+llevaba un día de retraso y le faltaban los tres documentos de medición).
+
 ## Estado
 
 **Funciona hoy:** MVM con el juego de rutinas del sistema, PDB sobre SQLite y

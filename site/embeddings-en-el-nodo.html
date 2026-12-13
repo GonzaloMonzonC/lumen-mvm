@@ -1,0 +1,291 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embeddings en el nodo · LUMEN</title>
+<meta name="description" content="El RAG del motor es léxico (TF-IDF sobre ^RAG ).">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/embeddings-en-el-nodo">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Embeddings en el nodo · LUMEN">
+<meta property="og:description" content="El RAG del motor es léxico (TF-IDF sobre ^RAG ).">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/embeddings-en-el-nodo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Embeddings en el nodo · LUMEN">
+<meta name="twitter:description" content="El RAG del motor es léxico (TF-IDF sobre ^RAG ).">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Embeddings en el nodo</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html" class="on">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html" class="on">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>Embeddings en el nodo</h1>
+<p>Fecha: 12-dic-2026. Nodo: asus (192.168.1.20:8142).</p>
+<h2 id="por-que">Por qué</h2>
+<p>El RAG del motor es <strong>léxico</strong> (TF-IDF sobre <code>^RAG</code>). Medido con un banco de 70
+preguntas parafraseadas, acierta el <strong>14,3% a k=5</strong>; con las 30 preguntas escritas
+con el vocabulario de los documentos, el 86,2%. La diferencia no es el umbral ni
+el <code>k</code>: es que no hay representación del significado.</p>
+<h2 id="contrato">Contrato</h2>
+<pre><code>$DEVICE(&quot;vec:info&quot;)           -&gt; &quot;1;modelo=…;dim=384;carga_ms=…&quot;  |  &quot;0;reason=…&quot;
+$DEVICE(&quot;vec:embed&quot;, texto)   -&gt; &quot;[0.012,-0.003,…]&quot;  (384 floats, mean pooling + L2)
+$DEVICE(&quot;vec:cos&quot;, v1, v2)    -&gt; &quot;0.5341&quot;            (la cuenta la hace el motor)
+$DEVICE(&quot;vec:stats&quot;)          -&gt; &quot;1;llamadas=33;mediana_ms=45.3;p95_ms=57.2;…&quot;
+</code></pre>
+<p>Sin modelo en disco responde <code>"0;reason=…"</code> y la rutina M sigue por su camino
+léxico. <strong>La ausencia de embeddings no puede romper el RAG.</strong> El <code>Err</code> se reserva
+a uso incorrecto (texto vacío, JSON inválido, dimensiones distintas).</p>
+<h2 id="medido-no-estimado">Medido (no estimado)</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Windows i7-10510U (local)</th>
+<th>Asus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>carga del modelo</td>
+<td>1.549 ms</td>
+<td><strong>5.148 ms</strong></td>
+</tr>
+<tr>
+<td><code>vec:embed</code> mediana</td>
+<td>8,1-8,5 ms</td>
+<td><strong>45,3 ms</strong> (p95 57,2)</td>
+</tr>
+<tr>
+<td>referencia Python (mismo modelo)</td>
+<td>9,0 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>modelo en disco</td>
+<td>235 MB (<code>model_optimized.onnx</code>, int8)</td>
+<td>idem</td>
+</tr>
+</tbody>
+</table></div>
+<p>45 ms por consulta es ~1% de los ~4 s que tarda una respuesta del nodo.</p>
+<h2 id="despliegue-los-cuatro-tropiezos-para-no-repetirlos">Despliegue: los cuatro tropiezos, para no repetirlos</h2>
+<ol>
+<li><strong><code>ort 2.0.0-rc.10</code> exige onnxruntime 1.22.x.</strong> Con la 1.20.1 que trae el
+   wheel de Python aborta al arrancar:
+   <code>expected GetVersionString to return '1.22.x', but got '1.20.1'</code>.
+   Usar la release oficial <code>onnxruntime-win-x64-1.22.0.zip</code> → <code>lib/onnxruntime.dll</code>.</li>
+<li><strong>La DLL necesita el runtime de C++ junto a ella.</strong> Este Asus NO tiene
+   <code>vcruntime140_1.dll</code> ni <code>msvcp140_1.dll</code> en <code>System32</code> (solo las variantes de
+   .NET). Sin ellas, <code>LoadLibraryExW</code> devuelve <strong>err=126</strong> y <code>ort</code> solo dice
+   "failed". Copiar las cuatro a <code>C:\LUMEN\</code>: <code>msvcp140.dll</code>, <code>msvcp140_1.dll</code>,
+   <code>vcruntime140.dll</code>, <code>vcruntime140_1.dll</code>.</li>
+<li><strong><code>C:\LUMEN</code> tiene que estar en el <code>PATH</code></strong> del proceso, o Windows no busca
+   esas dependencias en el directorio de la DLL.</li>
+<li><strong><code>ORT_DYLIB_PATH</code></strong> apunta a la DLL: <code>ort</code> usa <code>load-dynamic</code>, así que el exe
+   arranca aunque no haya onnxruntime, y solo falla al usar <code>vec:*</code>.</li>
+</ol>
+<p>Todo eso vive en <code>C:\LUMEN\nodo_lmdb.bat</code> (PATH, ORT_DYLIB_PATH, modelo y
+tokenizer). Si se arranca el nodo por otra vía, <code>vec:*</code> responde <code>0</code>.</p>
+<h2 id="ficheros-en-el-nodo">Ficheros en el nodo</h2>
+<pre><code>C:\LUMEN\onnxruntime.dll          12,4 MB   (v1.22.0 oficial)
+C:\LUMEN\msvcp140.dll  etc.         ~1 MB   (runtime C++)
+C:\LUMEN\modelos\embed.onnx       235 MB    (paraphrase-multilingual-MiniLM-L12, int8)
+C:\LUMEN\modelos\tokenizer.json    17 MB
+</code></pre>
+<p>Verificación rápida: <code>powershell -File C:\LUMEN\ps_emb.ps1</code> (rutina <code>ZZEMB</code>).</p>
+<h2 id="lo-que-no-esta-hecho">Lo que NO está hecho</h2>
+<ul>
+<li>Los 25.227 trozos <strong>no</strong> tienen vector todavía: se generan en una pasada de
+  ~30 min (70 ms/trozo en local; en el Asus ~45 ms → ~19 min) y se guardan en
+  <code>^RAG("doc",&lt;id&gt;,"vec")</code>.</li>
+<li>La consulta del nodo sigue siendo léxica: falta el híbrido
+  (léxico top-N ∪ semántico top-M) en <code>rag:query</code>.</li>
+<li>Sin medir el salto sobre el banco de 70. Ése es el número que decide si el
+  trabajo se queda.</li>
+</ul></main>
+<footer class="nav">
+<a href="/lumen-mvm-y-lumen-protocol.html">← Los dos repositorios</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico? →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Embeddings%20en%20el%20nodo%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fembeddings-en-el-nodo" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

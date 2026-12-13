@@ -1,0 +1,527 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indexar tu corpus · LUMEN</title>
+<meta name="description" content="Un nodo LUMEN no es otro agente que escribe código: es una capa de conocimiento que se pone debajo de tu agente.">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/indexar-tu-corpus">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Indexar tu corpus · LUMEN">
+<meta property="og:description" content="Un nodo LUMEN no es otro agente que escribe código: es una capa de conocimiento que se pone debajo de tu agente.">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/indexar-tu-corpus">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Indexar tu corpus · LUMEN">
+<meta name="twitter:description" content="Un nodo LUMEN no es otro agente que escribe código: es una capa de conocimiento que se pone debajo de tu agente.">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Indexar tu corpus</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html" class="on">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html" class="on">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>Indexar tu corpus</h1>
+<p>Un nodo LUMEN no es otro agente que escribe código: es una capa de conocimiento
+que se pone debajo de tu agente. Le das tus repositorios y, a partir de ahí, cada
+respuesta llega con el fichero y el trozo exacto delante de la afirmación.</p>
+<p>Esta página explica cómo se construye ese corpus, qué decisiones hacen que sirva
+o no sirva, cómo volver a lanzarlo cuando el código cambia y cómo se usa desde un
+agente que ya tengas. Al final, un caso de uso completo.</p>
+<h2 id="dos-cosas-distintas-que-se-confunden">Dos cosas distintas que se confunden</h2>
+<p>Claude Code, Cursor o Copilot son <strong>herramientas finales</strong>: leen tu repo, editan
+ficheros y ejecutan órdenes. Un nodo LUMEN no compite con eso; es la capa que
+ninguna de ellas te da: <strong>tu conocimiento, con cita, servido por una API</strong>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Llamar al modelo directamente</th>
+<th>Nodo con tu corpus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué sabe</td>
+<td>lo que vio al entrenar</td>
+<td>lo que tú has indexado</td>
+</tr>
+<tr>
+<td>Qué cita</td>
+<td>nada</td>
+<td>fichero y trozo, comprobables</td>
+</tr>
+<tr>
+<td>Si no lo sabe</td>
+<td>improvisa con seguridad</td>
+<td>responde <code>NO_CONSTA</code></td>
+</tr>
+<tr>
+<td>Auditoría</td>
+<td>no hay</td>
+<td>se abre el fichero original</td>
+</tr>
+<tr>
+<td>Coste</td>
+<td>el prompt que mandes</td>
+<td>el corpus inyectado: la verdad son tokens</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los dos se componen. Tu agente sigue siendo tu agente —el que edita, el que
+ejecuta—; lo que cambia es de dónde saca lo que sabe. Cualquier cliente que
+acepte una <code>base_url</code> compatible con OpenAI puede apuntar al nodo.</p>
+<h2 id="la-cadena-completa">La cadena completa</h2>
+<pre><code>tus repos  →  indexar_repo.py  →  corpus .m  →  lumen-mvm  →  /v1/chat/completions
+              trocea y cita      texto plano    se carga      tu agente, un curl, un script
+</code></pre>
+<h2 id="1-indexar">1. Indexar</h2>
+<pre><code class="language-bash">python tools/indexar_repo.py --repo ~/mi-repo \
+    --corpus corpus/mi-repo.m --manifiesto corpus/mi-repo.json
+</code></pre>
+<p>Salen dos ficheros: el <strong>corpus</strong> (el texto que come el nodo) y el <strong>manifiesto</strong>
+(qué entró, qué se saltó y por qué, más una huella del árbol indexado).</p>
+<p>Así se ve indexar <strong>este mismo repositorio</strong> (medido, 11-dic-2026):</p>
+<pre><code>codigo   193 ficheros ·   4091 trozos ·   923399 chars
+datos     10 ficheros ·     10 trozos ·     1468 chars
+prosa     41 ficheros ·   1293 trozos ·   318396 chars
+web       26 ficheros ·    785 trozos ·   171692 chars
+total    270 ficheros ·   6179 trozos ·  1414955 chars · huella 5c25a0f8a2fca447
+boilerplate descartado: 710 trozos (repetidos en &gt;3 ficheros)
+saltados: 1 (ver manifiesto)
+</code></pre>
+<p>Un repo de 18 MB —de los que 1,9 son de <code>.git</code>— deja un corpus de 1,4 MB de
+texto útil. Lo que se descarta son dependencias, artefactos y texto repetido, no
+contenido.</p>
+<h3 id="recortar-el-alcance">Recortar el alcance</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--incluir dist doc</code></td>
+<td>indexar solo esas subrutas del repo</td>
+</tr>
+<tr>
+<td><code>--excluir legacy</code></td>
+<td>dejar fuera lo que contenga ese texto en la ruta</td>
+</tr>
+<tr>
+<td><code>--solo nutrinen</code></td>
+<td>indexar solo ficheros cuya ruta contenga ese texto</td>
+</tr>
+<tr>
+<td><code>--perfiles prosa codigo</code></td>
+<td>qué tipos entran (por defecto: todos)</td>
+</tr>
+<tr>
+<td><code>--repite-max 0</code></td>
+<td>no descartar texto repetido (por defecto, más de 3 ficheros)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-que-entra-y-que-no">2. Qué entra y qué no</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Perfil</th>
+<th>Extensiones</th>
+<th>Trozo objetivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codigo</code></td>
+<td><code>.rs .ts .js .tsx .jsx .py .m .astro .sql .sh .bat .toml .yaml .yml</code></td>
+<td>~150 caracteres</td>
+</tr>
+<tr>
+<td><code>prosa</code></td>
+<td><code>.md .mdx .txt .rst</code></td>
+<td>~345 caracteres</td>
+</tr>
+<tr>
+<td><code>web</code></td>
+<td><code>.html .htm</code></td>
+<td>~400 caracteres</td>
+</tr>
+<tr>
+<td><code>datos</code></td>
+<td><code>.json .csv .jsonl</code></td>
+<td>~300 caracteres</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nunca entran</strong>: dependencias y artefactos (<code>.git</code>, <code>node_modules</code>, <code>target</code>,
+<code>build</code>, <code>__pycache__</code>, <code>.venv</code>…), binarios (imágenes, PDF, comprimidos, audio,
+<code>.exe</code>, <code>.so</code>, <code>.wasm</code>…), ficheros de más de 2 MB, minificados (un bundle de una
+sola línea enorme) y <strong>nombres que huelen a secreto</strong> (<code>.env</code>, <code>.pem</code>, <code>.key</code>,
+<code>secret</code>, <code>credential</code>, <code>id_rsa</code>).</p>
+<p>Esa última regla es una <strong>red de seguridad, no una garantía</strong>: se mira el nombre,
+no el contenido. Un token pegado dentro de un <code>.md</code> entra sin protestar. No
+indexes un repositorio que tenga secretos dentro.</p>
+<h2 id="3-como-se-trocea-y-por-que-importa">3. Cómo se trocea, y por qué importa</h2>
+<p>El trozo es la unidad de recuperación: si el trozo no se sostiene solo, la
+recuperación falla aunque el corpus sea perfecto. Seis decisiones, cada una con
+su motivo medido:</p>
+<ol>
+<li><strong>Por tipo, no por tamaño.</strong> El código se parte a ~150 caracteres y la prosa a
+   ~345. Un trozo de código de 150 se entiende; una ficha de producto partida en
+   tres, no.</li>
+<li><strong>El título de la sección va dentro del trozo.</strong> Sin él, un trozo que dice
+   «devuelve 10 si hay descendientes» no se encuentra: le falta de qué habla.</li>
+<li><strong>El código se corta por líneas completas</strong>, nunca a mitad de una, y arrastra
+   la última función vista como pista de contexto.</li>
+<li><strong>El texto repetido no es conocimiento.</strong> Lo que aparece en más de tres
+   ficheros (menús, avisos de cookies, «relacionados») se descarta: gana por
+   frecuencia y tapa lo que importa.</li>
+<li><strong>Nada de trozos que el motor no cargue.</strong> El nodo no carga textos de más de
+   ~520 caracteres —y falla en silencio—, así que el cortador se queda por
+   debajo (460–480) en vez de confiar en que no pase.</li>
+<li><strong>Determinista.</strong> El mismo repo produce el mismo corpus, byte a byte: si algo
+   cambia, el diff del corpus lo enseña. Sin eso no se puede revisar ni comparar.</li>
+</ol>
+<p>Cada trozo se guarda con su <strong>ruta y un número único</strong>, y la ruta es lo que se
+cita en la respuesta. Un experto sin cita no es auditable; es alguien que habla
+con seguridad.</p>
+<h2 id="4-cargar-en-el-nodo">4. Cargar en el nodo</h2>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db -r routines corpus/mi-repo.m
+
+# comprobar que ha entrado
+./lumen-mvm -p nodo.db -e 'W $DEVICE(&quot;rag:stats&quot;),!'
+docs=6179;chars=1414955
+</code></pre>
+<p>Sin llave ni modelo: la recuperación funciona sola y devuelve los trozos con su
+origen. Es la forma de comprobar que el nodo <strong>sabe</strong> algo antes de gastar en un
+modelo.</p>
+<blockquote>
+<p><strong>Se carga por identificador.</strong> Reindexar actualiza y añade, pero no borra lo
+que ya no está. Si borras ficheros del repo, reconstruye la base (o vacía el
+índice) en vez de confiar en que el diff lo arregle.</p>
+</blockquote>
+<h3 id="construir-el-indice-y-comprobar-que-esta">Construir el índice (y comprobar que está)</h3>
+<p>Cargar el corpus <strong>no construye el índice</strong>. Se puede consultar sin él, pero cada
+pregunta recorre los trozos uno a uno. Medido en un corpus de 31.971 trozos:
+<strong>1.548 ms por consulta sin índice frente a 5,5 ms con él</strong> — y la respuesta es la
+misma, con paridad comprobada, así que la única forma de enterarse es el reloj o
+preguntar por el estado.</p>
+<pre><code class="language-bash"># construir (11,8 s para 31.971 trozos en el Asus)
+./lumen-mvm -p nodo.db -e 'W $DEVICE(&quot;rag:index:build&quot;,&quot;RAG&quot;),!'
+
+# comprobar
+./lumen-mvm -p nodo.db -e 'W $DEVICE(&quot;rag:index:stats&quot;),!'
+state=ready;ns=RAG;n_index=31971;n_reales=31971;deriva=0;…;built_unix=…
+</code></pre>
+<p>Lo que hay que ver es <code>state=ready</code> <strong>y</strong> <code>deriva=0</code>. Si <code>state</code> sale <code>ausente</code>, el
+nodo va por scan; si <code>deriva</code> no es 0, el índice no cuadra con el corpus.</p>
+<p>⚠️ <code>$DEVICE("rag:stats")</code> <strong>no sirve para esto</strong>: sólo devuelve <code>docs=N;chars=M</code>.
+Se necesitan los dos. Y si el nodo se reinició con otra base, el índice de la
+anterior no viaja con el fichero del corpus: hay que reconstruirlo.</p>
+<p>El doctor del nodo lo comprueba todo de una vez: <code>D ^%DOCTOR</code>
+(ver <code>docs/operacion/diagnostico.md</code>).</p>
+<h2 id="5-servir-y-usar">5. Servir y usar</h2>
+<pre><code class="language-bash"># un token para ti: el gateway lo pedirá en cada petición
+./lumen-mvm -p nodo.db -e 'S ^CONFIG(&quot;llm_tokens&quot;)=&quot;yo:mi-token-secreto&quot;'
+
+# y el nodo hablando el dialecto de OpenAI
+./lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142
+</code></pre>
+<pre><code class="language-python">from openai import OpenAI
+
+nodo = OpenAI(base_url=&quot;http://127.0.0.1:8142/v1&quot;, api_key=&quot;yo:mi-token-secreto&quot;)
+r = nodo.chat.completions.create(model=&quot;lumen-auto&quot;, messages=[
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;¿dónde se valida la clave antes de leer el cuerpo?&quot;}])
+print(r.choices[0].message.content)
+</code></pre>
+<p>En un agente que ya tengas, el cambio es ese: <code>base_url</code> y <code>api_key</code>. Nada más.
+Lo que antes era una respuesta segura de sí misma pasa a ser una respuesta con
+la ruta del fichero delante.</p>
+<h2 id="6-como-saber-si-sirve-el-banco-de-preguntas">6. Cómo saber si sirve: el banco de preguntas</h2>
+<p>Con impresiones no se mide un corpus. Hacen falta dos listas:</p>
+<ul>
+<li><strong>preguntas dentro</strong>: 20–30 cuya respuesta está en el corpus, con el documento
+  donde debería encontrarse;</li>
+<li><strong>preguntas de control</strong>: cuya respuesta <strong>no</strong> está, para medir si el nodo se
+  abstiene en vez de inventar.</li>
+</ul>
+<p>Y se mide acierto por posición (<code>@1</code>, <code>@3</code>, <code>@5</code>) y cuántas de control contesta.
+Si subes el acierto y también subes las respuestas a las de control, no has
+mejorado nada: has cambiado un problema por otro.</p>
+<p>La abstención es la mitad del resultado. Un nodo que acierta 90 de 100 pero
+contesta las 10 que no sabe es peor que uno que acierta 80 y calla las otras 20.</p>
+<h2 id="7-volver-a-lanzarlo">7. Volver a lanzarlo</h2>
+<p>El corpus no se genera a mano: se regenera. Mismo comando, mismo resultado.</p>
+<pre><code class="language-bash">for repo in lumen-mvm lumen-protocol ProjectOS; do
+  python tools/indexar_repo.py --repo ~/Documents/GitHub/$repo \
+      --corpus corpus/$repo.m --manifiesto corpus/$repo.json
+done
+
+for f in corpus/*.m; do
+  ./lumen-mvm -p nodo.db -r routines &quot;$f&quot;
+done
+</code></pre>
+<p>El manifiesto guarda la <strong>huella</strong> del árbol indexado: si no ha cambiado, el
+corpus es el mismo y no hace falta recargar. Ojo al matiz: la huella combina
+rutas y tamaños, así que detecta altas, bajas y cambios de longitud; una
+edición que deje el fichero del mismo tamaño no la mueve. Cuando hay duda, se
+compara el corpus, que sí es determinista.</p>
+<p>Cambiar el troceado también es reindexar: se vuelve a lanzar con el cortador
+nuevo y se recarga. Por eso conviene poder repetirlo sin pensar.</p>
+<h2 id="8-caso-de-uso-tu-agente-con-memoria-de-tus-repos">8. Caso de uso: tu agente, con memoria de tus repos</h2>
+<p>Tienes tres repositorios y un agente. Hasta ahora, o le pegabas ficheros en el
+chat, o le dejabas buscar con <code>grep</code> y esperar. Ahora:</p>
+<pre><code class="language-bash">for repo in api web infra; do
+  python tools/indexar_repo.py --repo ~/$repo \
+      --corpus corpus/$repo.m --manifiesto corpus/$repo.json
+done
+./lumen-mvm -p nodo.db -r routines corpus/api.m corpus/web.m corpus/infra.m
+</code></pre>
+<p>y el agente apunta al nodo. Preguntas que antes costaban veinte minutos de
+búsqueda —«¿dónde se valida la clave antes de parsear el cuerpo?», «¿qué tabla
+guarda los cupones?», «¿por qué el cron lee 327 GB?»— vuelven con la ruta del
+fichero y el trozo. Si la respuesta no está en ninguno de los tres, el nodo lo
+dice en vez de rellenar el hueco.</p>
+<p>Si quieres acotar por proyecto sin levantar tres nodos, se filtra por prefijo de
+ruta con <code>rag_scope</code> (ver <a href="/servidor-llm-04-memoria-rag.html">memoria y corpus</a>).</p>
+<h2 id="9-el-nodo-tambien-ejecuta-lo-tuyo">9. El nodo también ejecuta lo tuyo</h2>
+<p>Aquí está la diferencia con una herramienta agente final: el nodo no solo busca,
+también <strong>corre programas pequeños que escribes tú</strong> y los publica como
+endpoints. Es la parte de «asistente» que un chatbot no tiene: lo mismo que te
+responde sobre tus repos te lleva la cuenta de tus horas de sueño o te resume los
+temas de las reuniones.</p>
+<p>Ejemplo verificado en un nodo real (11-dic-2026): apuntar las horas dormidas y
+pedir la media.</p>
+<pre><code class="language-m">SUENO ; apunta las horas dormidas y devuelve la media
+ N hoy,horas,q,i,n,suma,dia
+ S hoy=$P($H,&quot;,&quot;,1)
+ S q=$G(^HTTP(&quot;req&quot;,&quot;query&quot;))
+ S horas=0,i=$F(q,&quot;horas=&quot;)
+ I i&gt;0 S horas=+$P($E(q,i,999),&quot;&amp;&quot;,1)
+ I horas&gt;0 S ^SUENO(hoy)=horas,^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;apuntado &quot;_hoy_&quot;: &quot;_horas_&quot; h&quot; Q
+ S n=0,suma=0,dia=&quot;&quot;
+ F  S dia=$O(^SUENO(dia)) Q:dia=&quot;&quot;  S n=n+1,suma=suma+^SUENO(dia)
+ I n=0 S ^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;todavia no hay nada apuntado&quot; Q
+ S ^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;media de &quot;_n_&quot; dia(s): &quot;_$J(suma/n,0,1)_&quot; h&quot;
+ Q
+</code></pre>
+<p>Se guarda la rutina, se le da una ruta y ya es un endpoint:</p>
+<pre><code class="language-m">S ^RUTA(&quot;/sueno&quot;,&quot;rutina&quot;)=&quot;SUENO&quot;
+</code></pre>
+<pre><code>$ curl &quot;http://127.0.0.1:8142/sueno?horas=7.5&quot;
+apuntado 67915: 7.5 h
+
+$ curl &quot;http://127.0.0.1:8142/sueno&quot;
+media de 1 dia(s): 6.0 h
+</code></pre>
+<p><code>$HOROLOG</code> da el día como número, así que hay <strong>una entrada por día y la última
+gana</strong>: en el ejemplo, los dos apuntes cayeron el mismo día y la media es de uno.
+Un programa de verdad separaría por día y llevaría la media de la semana; y con
+el <a href="/cron-interno.html">cron del nodo</a> puede mandártela cada domingo sin que nadie
+lo arranque.</p>
+<p>Ese es el punto: el corpus y tus programas viven en la misma base. El nodo que
+sabe de tu código también sabe cuántas horas duermes.</p>
+<h2 id="10-lo-que-no-hace">10. Lo que no hace</h2>
+<ul>
+<li><strong>No edita tu código ni ejecuta órdenes por ti</strong>: eso es trabajo de tu agente.</li>
+<li><strong>No indexa PDF, imágenes ni audio</strong>: solo texto de los formatos de la tabla.</li>
+<li><strong>No lee el historial de git</strong>: indexa el árbol de trabajo tal como está.</li>
+<li><strong>No adivina</strong>: cuando el corpus no responde, dice <code>NO_CONSTA</code>.</li>
+<li><strong>No es un backup</strong>: si borras el repo, el corpus se queda congelado en el
+  tiempo, no te devuelve los ficheros.</li>
+</ul>
+<h2 id="siguiente-lectura">Siguiente lectura</h2>
+<ul>
+<li><a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a> — los dos umbrales y el filtro por prefijo.</li>
+<li><a href="/servidor-llm-02-api.html">La API del nodo</a> — los nueve endpoints, con respuestas reales.</li>
+<li><a href="/servidor-llm-03-claves.html">Claves y roles</a> — si vas a dar acceso a más gente.</li>
+<li><a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a> — un endpoint es una fila.</li>
+<li><a href="/cron-interno.html">Trabajos periódicos</a> — lo que el nodo hace solo.</li>
+</ul></main>
+<footer class="nav">
+<a href="/como-funciona-todo.html">← Cómo funciona todo</a>
+<a href="/manual-mvm.html">Manual del MVM →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Indexar%20tu%20corpus%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Findexar-tu-corpus" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

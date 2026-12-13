@@ -1,0 +1,437 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El relay entre nodos · LUMEN</title>
+<meta name="description" content="Un nodo detrás de NAT tiene una asimetría que rompe todo lo demás: puede salir, pero no puede recibir .">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/servidor-llm-09-relay">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="El relay entre nodos · LUMEN">
+<meta property="og:description" content="Un nodo detrás de NAT tiene una asimetría que rompe todo lo demás: puede salir, pero no puede recibir .">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/servidor-llm-09-relay">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="El relay entre nodos · LUMEN">
+<meta name="twitter:description" content="Un nodo detrás de NAT tiene una asimetría que rompe todo lo demás: puede salir, pero no puede recibir .">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">El relay entre nodos</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html" class="on">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html" class="on">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>El relay entre nodos</h1>
+<p>Un nodo detrás de NAT tiene una asimetría que rompe todo lo demás: <strong>puede
+salir, pero no puede recibir</strong>. Cualquier diseño que necesite una conexión
+entrante —un push, una llamada MCP, un webhook— no funciona ahí. La mitad de la
+flota está en esa situación.</p>
+<p>El relay resuelve eso sin abrir un puerto y sin depender de un tercero: un nodo
+público (el <strong>faro</strong>) guarda sobres en un buzón, y cada nodo recoge los suyos
+cuando le toca. No es un proxy: nadie mantiene una conexión abierta, así que el
+nodo que solo sale funciona igual que el que tiene puerto abierto.</p>
+<pre><code>emisor   ──POST /relay  (firmado)──▶  faro guarda  (para, de, ts, sobre)
+receptor ──GET /relay?desde=N (firmado)──▶  faro devuelve lo suyo desde N
+</code></pre>
+<h2 id="las-dos-operaciones">Las dos operaciones</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>Qué hace</th>
+<th>Canon de la firma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /relay</code></td>
+<td>deja un sobre para otro nodo</td>
+<td><code>RELAY-ENVIO/v1</code> · clave, para, <strong>sha256(sobre)</strong>, ts, seq</td>
+</tr>
+<tr>
+<td><code>GET /relay?desde=N</code></td>
+<td>recoge los sobres propios posteriores a N</td>
+<td><code>RELAY-LECTURA/v1</code> · clave, desde, ts, seq</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las dos exigen firma de nodo <strong>siempre</strong>: <code>X-Lumen-Clave</code>, <code>X-Lumen-Nodo</code>,
+<code>X-Lumen-Firma</code>, <code>X-Lumen-Ts</code>, <code>X-Lumen-Seq</code>. Son los mismos encabezados que ya
+usa <code>mcp:call</code>, y la verificación es la misma pieza del servidor: ventana de
+±300 s, ed25519, y <strong>la clave tiene que estar en <code>^FLOTA</code></strong>.</p>
+<p>El <code>seq</code> del relay se guarda en <code>RELAYSEQ</code>, <strong>separado del <code>MCPSEQ</code></strong> que usa
+<code>mcp:call</code>. El cliente numera con el reloj en milisegundos; ese valor, metido en
+el contador de <code>mcp_run</code>, dejaría al nodo sin poder ejecutar rutinas remotas
+para siempre. Y el <code>seq</code> solo se consume cuando la petición <strong>pasa</strong>: un envío
+rechazado no quema el contador del nodo.</p>
+<h3 id="por-que-se-firma-el-digest-y-no-el-sobre">Por qué se firma el digest y no el sobre</h3>
+<p>Un sobre puede pesar kilobytes. Firmar el hex entero obliga a construir una
+cadena gigante en los dos extremos para obtener el mismo resultado; el digest
+tiene el tamaño de la clave. Lo que la firma garantiza es lo que importa:
+<strong>nadie puede cambiar el sobre sin cambiar la firma</strong>.</p>
+<h3 id="por-que-el-destinatario-de-la-lectura-sale-de-la-firma">Por qué el destinatario de la lectura sale de la firma</h3>
+<p><code>GET /relay</code> no acepta ningún parámetro de nodo. Si lo aceptara, el que firma
+podría cambiarlo y leer el correo ajeno. No hay campo donde pedirlo, así que
+ese fallo no existe. <strong>La identidad sale de la firma, nunca del cuerpo.</strong></p>
+<h3 id="por-que-la-firma-se-comprueba-antes-de-mirar-el-cuerpo-y-flota">Por qué la firma se comprueba antes de mirar el cuerpo y <code>^FLOTA</code></h3>
+<p>Para que un cliente anónimo no pueda distinguir «sobre mal formado» (400) de
+«nodo inexistente» (404) de «firma mala» (401): esa diferencia es un censo de la
+flota sin credenciales. Orden: <strong>identidad primero, cuerpo y mundo después</strong>.</p>
+<p>Por eso el JSON se parsea con tolerancia (<code>unwrap_or(Null)</code>): un cuerpo roto
+deja <code>para</code> y <code>sobre</code> vacíos, la firma no cuadra y la respuesta es el mismo 401
+que la de un cuerpo perfectamente válido sin firma. Medido: <code>POST</code> con
+<code>esto no es json</code> → <strong>401</strong>, idéntico a <code>POST</code> con JSON válido sin firma → <strong>401</strong>.</p>
+<h2 id="como-se-usa">Cómo se usa</h2>
+<p>El cliente está en <code>tools/relay.py</code>, con la forma de los demás: la clave del
+nodo en el directorio del nodo, y nada más.</p>
+<pre><code># maat deja un sobre para seshat (la carga va en hex, ya cifrada por el cliente)
+python tools/relay.py --dir ../expertos-demo/maat  --nodo maat \
+    --url http://127.0.0.1:8160 envia seshat 00112233
+
+# seshat recoge lo que tiene desde el id 0
+python tools/relay.py --dir ../expertos-demo/seshat --nodo seshat \
+    --url http://127.0.0.1:8160 recoge --desde 0
+</code></pre>
+<p>El buzón de cada nodo lleva su <strong>propio contador de <code>id</code></strong>, que empieza en 1. El
+nodo apunta el <code>id</code> del último sobre procesado y pide <code>--desde ese_id</code>: el faro
+devuelve solo lo posterior. <code>--desde 0</code> pide el buzón entero, y el entero nunca
+pasa de 200 sobres porque la poda recorta por arriba.</p>
+<p>Para que un nodo pueda recibir correo, su clave tiene que estar en <code>^FLOTA</code>:</p>
+<pre><code class="language-m">S ^FLOTA(&quot;seshat&quot;,&quot;clave&quot;)=&quot;9a7230b4…&quot;
+S ^FLOTA(&quot;maat&quot;,&quot;clave&quot;)=&quot;62faa302…&quot;
+</code></pre>
+<p>Sin esa fila, el envío devuelve <code>404 el nodo destino … no esta en ^FLOTA</code> — y
+solo lo devuelve <strong>después</strong> de verificar la firma.</p>
+<h2 id="que-esta-medido">Qué está medido</h2>
+<p>Sobre un nodo de prueba (<code>--port 8199</code>, copia limpia de <code>maat.db</code>), con tres
+identidades reales de <code>expertos-demo</code>: <strong>11-12-2026</strong>, <code>cargo check</code> 0 errores,
+binario debug.</p>
+<h3 id="las-diez-negativas">Las diez negativas</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>anónimo <code>POST /relay</code></td>
+<td><strong>401</strong> · «relay exige firma de nodo»</td>
+</tr>
+<tr>
+<td>anónimo <code>GET /relay</code></td>
+<td><strong>401</strong> · idéntico</td>
+</tr>
+<tr>
+<td>anónimo <code>POST</code> con <strong>JSON roto</strong></td>
+<td><strong>401</strong> · idéntico (no revela forma)</td>
+</tr>
+<tr>
+<td>firma de maat con la clave de seshat</td>
+<td><strong>401</strong> · «firma invalida para la clave declarada»</td>
+</tr>
+<tr>
+<td>envío legítimo</td>
+<td><strong>200</strong> · <code>{"ok":true,"id":1,"para":"seshat"}</code></td>
+</tr>
+<tr>
+<td>replay del mismo <code>(ts, seq)</code></td>
+<td><strong>401</strong> · «seq repetido o retrocedido»</td>
+</tr>
+<tr>
+<td><code>ts</code> 600 s en el pasado</td>
+<td><strong>401</strong> · «fuera de ventana temporal»</td>
+</tr>
+<tr>
+<td>destino fuera de <code>^FLOTA</code>, firmado</td>
+<td><strong>404</strong></td>
+</tr>
+<tr>
+<td>destino fuera de <code>^FLOTA</code>, anónimo</td>
+<td><strong>401</strong> (no revela)</td>
+</tr>
+<tr>
+<td>sobre no hexadecimal</td>
+<td><strong>400</strong></td>
+</tr>
+<tr>
+<td>maat recoge el buzón</td>
+<td><strong>0</strong> sobres de seshat</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="la-entrega-real-lo-que-las-negativas-no-prueban">La entrega real (lo que las negativas no prueban)</h3>
+<p>Un buzón que no entregara nada <strong>también pasaría las diez de arriba</strong>. Estas
+cuatro sí exigen que el sobre llegue al buzón correcto y a ningún otro:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Prueba de entrega</th>
+<th>Medido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>maat envía a seshat → <strong>seshat recoge</strong></td>
+<td><strong>1 sobre</strong> · <code>de:"maat"</code>, <code>sobre:"bb"</code> ✓</td>
+</tr>
+<tr>
+<td>maat recoge su propio buzón</td>
+<td><strong>0</strong> — no ve el correo ajeno ✓</td>
+</tr>
+<tr>
+<td>maat envía a thot → <strong>thot recoge</strong></td>
+<td><strong>1 sobre</strong> · <code>maat→thot:deadbeef</code> ✓</td>
+</tr>
+<tr>
+<td>seshat después del envío a thot</td>
+<td><strong>sigue con 1</strong>, no 2 ✓ (buzones independientes)</td>
+</tr>
+<tr>
+<td>thot con <code>--desde 1</code></td>
+<td><strong>0 nuevos</strong> (cursor) ✓</td>
+</tr>
+</tbody>
+</table></div>
+<p>En la PDB quedan <code>RELAY</code> 2 filas, <code>RELAYN</code> 2 y <code>RELAYSEQ</code> 3 — indexadas por la
+<strong>clave</strong> de cada destinatario, no por el nombre declarado.</p>
+<p>Las diez negativas se ejecutan solas:</p>
+<pre><code>python tools/prueba_relay.py --url http://127.0.0.1:8199    →    10/10
+</code></pre>
+<h2 id="estado-medido">Estado, medido</h2>
+<p><strong>Desplegado y funcionando en producción desde el 2026-12-11</strong> (nodo <code>neferu</code>,
+NAS DS216se, ARMv7 soft-float, puerto 8140):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Sonda</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /relay</code> anónimo, por internet</td>
+<td><strong>401 del sobre</strong> (<code>exige firma de nodo</code>) — no el 401 del gate de API key, que era el síntoma de que el binario aún no tenía la exención</td>
+</tr>
+<tr>
+<td>sobre firmado L13 → neferu</td>
+<td><code>{"de":"maat","id":1,"ok":true,"para":"neferu"}</code></td>
+</tr>
+<tr>
+<td><code>GET /relay?desde=N</code> firmado como <code>maat</code></td>
+<td>devuelve solo lo suyo (<code>n:1</code>), no lo dirigido a neferu</td>
+</tr>
+<tr>
+<td><code>^RELAY("seq")</code> en la PDB del faro</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>El envío de <code>maat</code> cruzó internet con el cliente del propio repo:
+<code>python tools/relay.py --dir ../expertos-demo/maat --nodo maat --url https://&lt;nodo-faro&gt; envia neferu &lt;hex&gt;</code>.</p>
+<p>Lo que <strong>no</strong> está verificado: la lectura firmada <strong>como <code>neferu</code> desde la
+propia NAS</strong>, porque su <code>python3</code> (3.8) no trae <code>cryptography</code> y en esa máquina
+no se instala nada. El aislamiento del buzón se comprobó por el lado de <code>maat</code>
+(ve lo suyo, no lo ajeno) y leyendo <code>^RELAY</code> en la PDB.</p>
+<h2 id="lo-que-el-relay-no-promete">Lo que el relay no promete</h2>
+<ul>
+<li><strong>No hay cifrado de extremo a extremo todavía.</strong> El faro transporta bytes
+  opacos, pero no se ha cableado <code>secure.rs</code>: quien tenga acceso a la base del
+  faro puede leer el contenido de un sobre. El cifrado con X25519 es un paso
+  aparte, y hasta entonces el relay <strong>no</strong> debe llevar secretos.</li>
+<li><strong>No hay aviso.</strong> El receptor pregunta; nadie le llama. Un sondeo cada pocos
+  segundos cuesta poco, pero un nodo que no pregunta no se entera.</li>
+<li><strong>Un sobre caduca a los 7 días</strong> y no se borra al entregar: si la respuesta
+  se pierde, el sobre sigue ahí. La poda corre <strong>en cada envío</strong>, no en un cron:
+  así un buzón que nadie toca no crece.</li>
+<li><strong>El buzón de cada nodo es independiente.</strong> El cursor es el <code>id</code> propio de ese
+  buzón, no una secuencia global. Un nodo que se salta ids solo los pierde si
+  pasaron de 200 en su propio buzón.</li>
+<li><strong>El faro puede caer.</strong> No hay réplica del buzón: si el faro se pierde, se
+  pierde lo no recogido.</li>
+</ul></main>
+<footer class="nav">
+<a href="/servidor-llm-08-rutas-dinamicas.html">← Rutas dinámicas</a>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=El%20relay%20entre%20nodos%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fservidor-llm-09-relay" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

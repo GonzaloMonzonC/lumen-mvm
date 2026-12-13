@@ -1,0 +1,397 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fallos del parser · LUMEN</title>
+<meta name="description" content="Se deja escrito el error a propósito: costó horas, y explica por qué el binario reescribe la base al arrancar.">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/parser-mlight-fallos">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Fallos del parser · LUMEN">
+<meta property="og:description" content="Se deja escrito el error a propósito: costó horas, y explica por qué el binario reescribe la base al arrancar.">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/parser-mlight-fallos">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Fallos del parser · LUMEN">
+<meta name="twitter:description" content="Se deja escrito el error a propósito: costó horas, y explica por qué el binario reescribe la base al arrancar.">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Fallos del parser</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html" class="on">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html" class="on">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>Fallos del parser</h1>
+<p>Cuatro comportamientos de M-Light, medidos con sondas reproducibles. Tres de
+ellos <strong>no son MUMPS estándar</strong> y no dan error: dan un resultado vacío o una
+rutina que desaparece, y eso cuesta horas. El primero es el caso contrario —
+ya <strong>es</strong> MUMPS estándar desde el 11-dic-2026, y se documenta aquí precisamente
+porque el error que sustituyó costó sesiones.</p>
+<hr>
+<h2 id="1-el-subindice-es-el-nombre-del-nodo-no-un-valor-con-tipo">1. El subíndice es el NOMBRE del nodo, no un valor con tipo</h2>
+<p><strong>Esto cambió el 11-dic-2026</strong> (commit <code>c2213a4</code>, «pdb: el subindice es el
+NOMBRE del nodo, no un valor con tipo — X11.1 §3.1»). Antes de ese día, <code>^X(14)</code>
+y <code>^X("14")</code> eran <strong>dos nodos distintos</strong> y <code>$O</code> los listaba duplicados. Ya no.</p>
+<p>Se deja escrito el error a propósito: costó horas, y explica por qué el binario
+reescribe la base al arrancar.</p>
+<p>Hoy el texto numérico <strong>se pliega a número al entrar</strong>, así que el tipo no decide
+a dónde apunta. Medido con <code>D ^%CANON</code> sobre el binario actual
+(<code>LUMEN M-Light 3.0.0-rust · lumen-mvm 0.3.1</code>):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Sonda</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>S ^T(1)="num"</code> y luego <code>S ^T("1")="str"</code></td>
+<td><code>$D(^T(1))=1</code>, <code>$D(^T("1"))=1</code>, valor <code>str</code> → <strong>un solo nodo, gana el último</strong></td>
+</tr>
+<tr>
+<td><code>S ^T("014")="cero"</code></td>
+<td><code>$D(^T(14))=1</code> → los ceros a la izquierda pliegan</td>
+</tr>
+<tr>
+<td><code>S ^T("+14")="mas"</code></td>
+<td><code>$G(^T(14))</code> = <code>mas</code></td>
+</tr>
+<tr>
+<td><code>S ^T("1.0")="uno"</code></td>
+<td><code>$G(^T(1))</code> = <code>uno</code></td>
+</tr>
+<tr>
+<td><code>$O</code> sobre <code>2, 10, "1", "014", "alfa", "-3"</code></td>
+<td><code>-3 1 2 10 14 alfa</code> → orden numérico, <strong>sin duplicados</strong></td>
+</tr>
+<tr>
+<td><code>"1,5"</code>, <code>"14a"</code>, <code>"1e"</code>, <code>"2026-12-10"</code></td>
+<td>se quedan texto; <code>^N(14)</code> y <code>^N(1)</code> dan <code>0</code> → no colisionan</td>
+</tr>
+<tr>
+<td><code>S ^N("15")="quince"</code></td>
+<td><code>$D(^N(15))=1</code> → <code>"15"</code> sí pliega a <code>15</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>La causa está en <code>value.rs</code> y no en un parche: <code>canonizado()</code> («la forma que se
+guarda y se ordena: texto numérico → <code>Number</code>»), y <code>Eq</code>/<code>Hash</code> por <strong>nombre
+canónico</strong>, para que <code>Number(14)</code> y <code>String("14")</code> caigan en la misma cubeta.</p>
+<p><strong>Consecuencia práctica:</strong> sigue siendo buena costumbre escribir <code>""_N</code> cuando
+el subíndice es un id, pero ya <strong>no es obligatorio para evitar duplicados</strong> —
+lo que evita es que un id con forma rara se te cuele como número donde no
+quieres.</p>
+<p><strong>Lo que sí sigue mordiendo:</strong> una base escrita por un binario anterior a
+<code>c2213a4</code> puede tener los dos nodos duplicados. Por eso el arranque migra
+(medido en producción: <strong>40.635 nodos migrados, 98 colapsados</strong>). Y por eso,
+antes de estrenar binario sobre una base viva, se copia la base.</p>
+<hr>
+<h2 id="2-una-variable-sin-definir-es-un-error-no-una-cadena-vacia">2. Una variable sin definir es un ERROR, no una cadena vacía</h2>
+<pre><code>I N,EST=&quot;&quot; S EST=$G(...)      →  ! undefined variable: EST
+</code></pre>
+<p>En MUMPS <code>EST</code> nacería como <code>""</code>. Aquí aborta la línea. Cualquier <code>I X</code> sobre una
+variable que puede no existir hay que inicializarla antes:</p>
+<pre><code class="language-mumps"> S QUIEN=&quot;&quot;,SALA=&quot;&quot;,TEX=&quot;&quot;
+</code></pre>
+<hr>
+<h2 id="3-una-linea-de-mas-de-255-caracteres-se-corta-sin-avisar">3. Una línea de más de ~255 caracteres se corta sin avisar</h2>
+<p>El límite clásico de M. Una línea de ~600 caracteres se trunca y el síntoma es
+«no pinta nada»: el resto de la línea nunca se ejecuta, sin error.</p>
+<p><strong>Arreglo:</strong> partir en varias sentencias cortas. Medir la longitud al generar la
+rutina es más rápido que depurar.</p>
+<hr>
+<h2 id="4-rutinas-manda-y-no-se-sobrescribe-sola">4. <code>^RUTINAS</code> manda, y no se sobrescribe sola</h2>
+<p>El binario carga los <code>.m</code> del directorio <strong>y después</strong> las rutinas de
+<code>^RUTINAS(...)</code>, que <strong>pisan</strong> a las del fichero. Consecuencias:</p>
+<ul>
+<li>Editas el <code>.m</code>, ejecutas, y corre la versión vieja de la PDB. Sin aviso.</li>
+<li><code>--recargar-rutinas</code> vuelca lo que hay <strong>en memoria</strong> — que ya es la versión de
+  la PDB — así que reescribe la vieja en lugar de sustituirla.</li>
+</ul>
+<p><strong>Procedimiento correcto tras editar un <code>.m</code> que vive en la PDB:</strong></p>
+<pre><code>./lumen-mvm -p BASE.db -e 'K ^RUTINAS(&quot;%RUTINA&quot;)'     ; borrar la copia vieja
+reiniciar el nodo                                     ; carga el fichero
+</code></pre>
+<p>Comprobación de que el cambio llegó de verdad:</p>
+<pre><code>./lumen-mvm -p BASE.db -e 'W $L($G(^RUTINAS(&quot;%RUTINA&quot;)))'
+</code></pre>
+<p>Cero significa que no hay copia en la PDB y corre la del fichero.</p>
+<hr>
+<h2 id="el-fallo-del-parser-con-comillas-encadenadas">El fallo del parser con comillas encadenadas</h2>
+<p><strong>Síntoma:</strong> el fichero se importa —está en <code>^RUTINAS</code>— pero <strong>ninguna etiqueta
+existe</strong>. <code>D ALGO^%RUTINA</code> responde <code>unknown label ALGO in %RUTINA</code> aunque la
+etiqueta esté escrita. <strong>No hay mensaje de error de compilación</strong>: la rutina
+simplemente no está.</p>
+<p>Pasó con <code>%FORO.m</code> (91 líneas) y costó varias sesiones darlo por «fallo raro».</p>
+<h3 id="como-se-aislo">Cómo se aisló</h3>
+<p><code>tools/aisla_parser.py</code> construye la rutina con las primeras N líneas más una
+etiqueta <strong>sonda</strong> al final y comprueba si la sonda se registra. Bisección sobre N:</p>
+<pre><code>fichero: routines/%FORO.m · 91 líneas
+el fichero COMPLETO ya rompe
+rompe a partir de la línea 13:
+ &gt;&gt;&gt;   12:  S TX=$P(RES,CQ_&quot;text&quot;_CQ_&quot;:&quot;_CQ,2)
+       13:  I TX=&quot;&quot; Q &quot;{&quot;&quot;error&quot;&quot;:&quot;&quot;&quot;_$E(RES,1,120)_&quot;&quot;&quot;}&quot;
+</code></pre>
+<h3 id="la-causa-hasta-donde-se-pudo-medir">La causa, hasta donde se pudo medir</h3>
+<p>Esa línea, <strong>sola</strong>, compila. El par 12+13, <strong>solo</strong>, compila. El fichero entero
+sin esa línea, <strong>compila</strong>. Es por tanto una <strong>interacción</strong> con el resto del
+fichero: secuencias de comillas dobles encadenadas (<code>""</code>) dentro de una rutina
+ya densa en comillas. No se ha llegado al mecanismo exacto del tokenizador; lo que
+está medido es el disparador y el arreglo.</p>
+<h3 id="el-arreglo">El arreglo</h3>
+<p>Construir las cadenas con <code>$C(34)</code> en vez de comillas escapadas:</p>
+<pre><code class="language-mumps"> I TX=&quot;&quot; S E=&quot;{&quot;_CQ_&quot;error&quot;_CQ_&quot;:&quot;_CQ_$E(RES,1,120)_CQ_&quot;}&quot; Q E
+</code></pre>
+<p>Con eso <code>%FORO.m</code> compila, y:</p>
+<pre><code>$$ESCAPA^%FORO(&quot;a&quot;&quot;b&quot;)  →  a\&quot;b
+</code></pre>
+<hr>
+<h2 id="las-reglas-al-escribir-rutinas">Las reglas al escribir rutinas</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subíndices con forma de número: se pliegan al entrar (<code>^X(14)</code> ≡ <code>^X("14")</code>)</td>
+<td>no hay duplicados desde <code>c2213a4</code>, pero una base vieja puede tenerlos: el arranque migra</td>
+</tr>
+<tr>
+<td>Inicializar las variables antes de leerlas</td>
+<td>una variable indefinida aborta la línea</td>
+</tr>
+<tr>
+<td>Sentencias cortas (&lt; 255 caracteres)</td>
+<td>el corte es silencioso: la línea deja de ejecutarse</td>
+</tr>
+<tr>
+<td>Cadenas JSON con <code>$C(34)</code>, no con <code>""</code></td>
+<td>las secuencias de comillas encadenadas pueden borrar la rutina entera</td>
+</tr>
+<tr>
+<td>Sin bucles anidados con bloque de puntos</td>
+<td>el parser deja de registrar las etiquetas siguientes</td>
+</tr>
+<tr>
+<td>Sin <code>Q</code> dentro de un bloque <code>F … D</code></td>
+<td>corta el bucle que lo contiene</td>
+</tr>
+<tr>
+<td>Tras editar un <code>.m</code> que está en <code>^RUTINAS</code>: <strong>borrar la entrada</strong> y reiniciar</td>
+<td>la PDB pisa al fichero y <code>--recargar-rutinas</code> reescribe la versión vieja</td>
+</tr>
+<tr>
+<td>Comprobar con <code>aisla_parser.py</code> al añadir líneas con muchas comillas</td>
+<td>el fallo no avisa: la rutina desaparece</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="herramientas">Herramientas</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools/aisla_parser.py</code></td>
+<td>bisecciona un <code>.m</code> y señala la línea donde deja de registrarse la sonda</td>
+</tr>
+<tr>
+<td><code>tools/prueba_parser.py</code></td>
+<td>prueba construcciones sueltas contra el parser y dice cuáles pasan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ambas son de usar antes de dar por hecho que «el intérprete no soporta» algo:
+casi siempre es una línea concreta.</p></main>
+<footer class="nav">
+<a href="/auto-mejora-self.html">← Auto-mejora (%SELF)</a>
+<a href="/servidor-llm.html">Introducción →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Fallos%20del%20parser%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fparser-mlight-fallos" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

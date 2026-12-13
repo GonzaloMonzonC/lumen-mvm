@@ -1,0 +1,597 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual del MVM · LUMEN</title>
+<meta name="description" content="Generado desde el código por tools/manual_mvm.py .">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/manual-mvm">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Manual del MVM · LUMEN">
+<meta property="og:description" content="Generado desde el código por tools/manual_mvm.py .">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/manual-mvm">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Manual del MVM · LUMEN">
+<meta name="twitter:description" content="Generado desde el código por tools/manual_mvm.py .">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Manual del MVM</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html" class="on">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html" class="on">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>Manual del MVM</h1>
+<p>Generado desde el código por <code>tools/manual_mvm.py</code>. <strong>No editar a mano.</strong></p>
+<p>Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos literales del fuente con <code>fichero:línea</code>, y las frases de la documentación que la mencionan. Nada está redactado por un modelo: lo que no aparece en el repo, no está aquí.</p>
+<h2 id="indice">Índice</h2>
+<p><strong>Cobertura: 37 de 37 símbolos con semántica escrita.</strong> Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.</p>
+<ul>
+<li><a href="#g"><code>$G</code></a> — intrinseca, 885 usos</li>
+<li><a href="#l"><code>$L</code></a> — intrinseca, 261 usos</li>
+<li><a href="#e"><code>$E</code></a> — intrinseca, 241 usos</li>
+<li><a href="#p"><code>$P</code></a> — intrinseca, 234 usos</li>
+<li><a href="#f"><code>$F</code></a> — intrinseca, 232 usos</li>
+<li><a href="#c"><code>$C</code></a> — intrinseca, 205 usos</li>
+<li><a href="#o"><code>$O</code></a> — intrinseca, 105 usos</li>
+<li><a href="#tr"><code>$TR</code></a> — intrinseca, 74 usos</li>
+<li><a href="#h"><code>$H</code></a> — intrinseca, 66 usos</li>
+<li><a href="#d"><code>$D</code></a> — intrinseca, 52 usos</li>
+<li><a href="#s"><code>$S</code></a> — intrinseca, 41 usos</li>
+<li><a href="#a"><code>$A</code></a> — intrinseca, 7 usos</li>
+<li><a href="#devicellmcall"><code>$DEVICE("llm:call")</code></a> — device, 102 usos</li>
+<li><a href="#devicellmprobe"><code>$DEVICE("llm:probe")</code></a> — device, 15 usos</li>
+<li><a href="#devicemcpcall"><code>$DEVICE("mcp:call")</code></a> — device, 15 usos</li>
+<li><a href="#devicehttpget"><code>$DEVICE("http:get")</code></a> — device, 14 usos</li>
+<li><a href="#devicellmlat"><code>$DEVICE("llm:lat")</code></a> — device, 8 usos</li>
+<li><a href="#devicellmfork"><code>$DEVICE("llm:fork")</code></a> — device, 6 usos</li>
+<li><a href="#devicellmawait"><code>$DEVICE("llm:await")</code></a> — device, 6 usos</li>
+<li><a href="#devicehttppost"><code>$DEVICE("http:post")</code></a> — device, 5 usos</li>
+<li><a href="#deviceragquery"><code>$DEVICE("rag:query")</code></a> — device, 3 usos</li>
+<li><a href="#devicesystop"><code>$DEVICE("sys:top")</code></a> — device, 3 usos</li>
+<li><a href="#deviceddppull"><code>$DEVICE("ddp:pull")</code></a> — device, 2 usos</li>
+<li><a href="#devicezroutinessave"><code>$DEVICE("zroutines:save")</code></a> — device, 2 usos</li>
+<li><a href="#devicesshexec"><code>$DEVICE("ssh:exec")</code></a> — device, 2 usos</li>
+<li><a href="#devicepdbcenso"><code>$DEVICE("pdb:censo")</code></a> — device, 1 usos</li>
+<li><a href="#deviceddpagent"><code>$DEVICE("ddp:agent")</code></a> — device, 1 usos</li>
+<li><a href="#deviceddpcache"><code>$DEVICE("ddp:cache")</code></a> — device, 1 usos</li>
+<li><a href="#deviceddppush"><code>$DEVICE("ddp:push")</code></a> — device, 1 usos</li>
+<li><a href="#deviceddphealth"><code>$DEVICE("ddp:health")</code></a> — device, 1 usos</li>
+<li><a href="#devicellmfree"><code>$DEVICE("llm:free")</code></a> — device, 1 usos</li>
+<li><a href="#deviceragstats"><code>$DEVICE("rag:stats")</code></a> — device, 1 usos</li>
+<li><a href="#devicespawnrun"><code>$DEVICE("spawn:run")</code></a> — device, 1 usos</li>
+<li><a href="#devicemcplist"><code>$DEVICE("mcp:list")</code></a> — device, 1 usos</li>
+<li><a href="#devicemcpping"><code>$DEVICE("mcp:ping")</code></a> — device, 1 usos</li>
+<li><a href="#devicemcptools"><code>$DEVICE("mcp:tools")</code></a> — device, 1 usos</li>
+<li><a href="#devicemcprun"><code>$DEVICE("mcp:run")</code></a> — device, 1 usos</li>
+</ul>
+<hr>
+<h2 id="g"><code>$G</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 885 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lee un global y devuelve un <strong>valor por defecto</strong> si no existe.</p>
+<p><em><code>$G(^CONFIG("x"),0)</code>. 40 usos</em></p>
+<pre><code class="language-m">%ADMIN.m:16  S R=R_&quot;&lt;header&gt;&lt;h1&gt;panel del foro · &quot;_$G(^SYSINFO(&quot;nodo&quot;))_&quot;&lt;/h1&gt;&lt;/header&gt;&lt;main&gt;&quot;
+%ADMIN.m:22  S REDS=$G(^FORO(&quot;redes&quot;,&quot;_lista&quot;)),TODAS=&quot;&quot;
+%ADMIN.m:28  S R=R_&quot;&lt;h2&gt;Rutas registradas&lt;/h2&gt;&quot;,V=$G(^RUTA(&quot;_lista&quot;))
+</code></pre>
+<blockquote>
+<ul>
+<li><strong>Refs DDP (montajes)</strong>: <code>^CONFIG("mount",NS)=NS_remoto</code> → <code>$G/$O/$D</code> del ns se…</li>
+</ul>
+</blockquote>
+<h2 id="l"><code>$L</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 261 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Longitud</strong>: de una cadena, o número de elementos de una lista.</p>
+<p><em><code>$L(txt)</code> / <code>$L(lista,",")</code></em></p>
+<pre><code class="language-m">%ADMIN.m:23  F I=1:1:$L(REDS,&quot;,&quot;) S RED=$P(REDS,&quot;,&quot;,I) I RED'=&quot;&quot; S V=$G(^FORO(&quot;red&quot;,RED,&quot;salas&quot;,&quot;_lista&quot;)) F J=1:1:$L(V,&quot;,&quot;) S S=$P(V,&quot;,&quot;,J) I S'=&quot;&quot; S TODAS=TODAS_
+%ADMIN.m:25  F I=1:1:$L(TODAS,&quot;,&quot;) S V=$P(TODAS,&quot;,&quot;,I) I V'=&quot;&quot; S S=$P(V,&quot;:&quot;,1),RED=$P(V,&quot;:&quot;,2),ULT=+$G(^FORO(&quot;sala&quot;,S,&quot;ult&quot;)),N=N+1,R=R_&quot;&lt;div class=&quot;&quot;f&quot;&quot;&gt;&lt;b&gt;&lt;a hre
+%ADMIN.m:30  F I=1:1:$L(V,&quot;,&quot;) S S=$P(V,&quot;,&quot;,I) I S'=&quot;&quot; S R=R_&quot;&lt;div class=&quot;&quot;f&quot;&quot;&gt;&lt;b class=&quot;&quot;n&quot;&quot;&gt;&quot;_S_&quot;&lt;/b&gt;&lt;span class=&quot;&quot;n&quot;&quot;&gt;%&quot;_$G(^RUTA(S,&quot;rutina&quot;))_&quot;&lt;/span&gt;&lt;span&gt;&quot;_$
+</code></pre>
+<h2 id="e"><code>$E</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 241 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Extrae</strong> una subcadena por posición: <code>$E(txt,1,9)</code>.</p>
+<pre><code class="language-m">%ARB.m:27  .. I $E(r,1,9)=&quot;LLM_ERROR&quot; S lr=-1
+%ARB.m:30  ... I lr=-1 W &quot;  X &quot;,id,&quot;: &quot;,$E(r,1,60),!
+%ARB.m:44  .. I $E(r,1,9)=&quot;LLM_ERROR&quot; S lr=-1
+</code></pre>
+<h2 id="p"><code>$P</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 234 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Devuelve un <strong>trozo</strong> entre separadores: <code>$P(h,",",2)</code>.</p>
+<pre><code class="language-m">%ADMIN.m:18  S R=R_&quot;&lt;h2&gt;Ahora en la red&lt;/h2&gt;&quot;,AH=$P($H,&quot;,&quot;,1)*86400+$P($H,&quot;,&quot;,2),N=&quot;&quot;,H=0
+%AG.m:38  I $P(V,P1,1)=V Q V
+%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
+</code></pre>
+<blockquote>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>12:  S TX=$P(RES,CQ_"text"<em>CQ</em>":"_CQ,2)</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</blockquote>
+<h2 id="f"><code>$F</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 232 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Busca</strong> una subcadena y devuelve su posición; <code>0</code> si no está.</p>
+<p><em><code>I $F(T,"LMDB")&gt;0</code>. 225 usos</em></p>
+<pre><code class="language-m">%ARB.m:16  I $F(fase,&quot;A&quot;)&gt;0 D COLA^%ARB(root,max)
+%ARB.m:17  I $F(fase,&quot;A&quot;)&gt;0 S ^ARBX(&quot;_ok&quot;)=0,^ARBX(&quot;_sk&quot;)=0
+%ARB.m:18  I $F(fase,&quot;A&quot;)&gt;0 S na=+$G(^ARBX(&quot;_n&quot;)) F i=1:1:na D
+</code></pre>
+<h2 id="c"><code>$C</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 205 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Carácter</strong> a partir de su código.</p>
+<pre><code class="language-m">%AG.m:37  S P1=$C(34)_&quot;tipo&quot;_$C(34)_&quot;:&quot;_$C(34)
+%AG.m:39  S P2=$C(34)_&quot;mode&quot;_$C(34)_&quot;:&quot;_$C(34)
+%AG.m:40  S P3=$C(34)_&quot;url&quot;_$C(34)_&quot;:&quot;_$C(34)
+</code></pre>
+<blockquote>
+<p>Construir las cadenas con <code>$C(34)</code> en vez de comillas escapadas:</p>
+</blockquote>
+<h2 id="o"><code>$O</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 105 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Devuelve el <strong>siguiente subíndice</strong> de un global (o el anterior con <code>-1</code>).</p>
+<p><em>Recorrido: <code>S k=$O(^X(k)) Q:k=""</code>. 96 usos medidos</em></p>
+<pre><code class="language-m">%ADMIN.m:19  F  S N=$O(^FORO(&quot;presencia&quot;,N)) Q:N=&quot;&quot;  S T=+$G(^FORO(&quot;presencia&quot;,N,&quot;ts&quot;)),K=+$G(^FORO(&quot;presencia&quot;,N,&quot;ttl&quot;)) I T&gt;0,K&lt;1 S K=120 I AH-T&lt;=K S H=H+1,R=R_&quot;
+%AG.m:8  F  S k=$O(^AGENTES(&quot;routing&quot;,k)) Q:k=&quot;&quot;  D
+%AG.m:15  F  S k=$O(^AGENTES(&quot;routing&quot;,k)) Q:k=&quot;&quot;  D
+</code></pre>
+<blockquote>
+<ul>
+<li><code>$O</code> en modo directo: <strong>~15,5 ms/fila</strong> en la NAS (1.000 filas = 15,5 s).</li>
+</ul>
+</blockquote>
+<h2 id="tr"><code>$TR</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 74 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Traduce</strong> caracteres uno a uno (no subcadenas).</p>
+<pre><code class="language-m">%B4SEED.m:25  ; rompe el parser (pitfall #12), y usar &quot;{}&quot; como marca NO vale: $TR sustituye
+%CONF.m:39  D T^%CONF(&quot;$TR(abc,b,-)&quot;,$TR(&quot;abc&quot;,&quot;b&quot;,&quot;-&quot;),&quot;a-c&quot;)
+%FARO.m:44  S TX=$TR(TX,$C(92),&quot;&quot;)
+</code></pre>
+<h2 id="h"><code>$H</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 66 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Fecha y hora</strong> interna del sistema (horolog).</p>
+<p><em><code>$P($H,",",2)</code> = segundos del día</em></p>
+<pre><code class="language-m">%F4.m:28  S ^PERSONALITY(P,&quot;creado&quot;)=$H
+%F5.m:49  S ^PERSONALITY(P,&quot;creado&quot;)=$H
+%FORO.m:37  K ^FORO(&quot;err&quot;) S ^FORO(&quot;latido&quot;)=$H W &quot;latido enviado · ttl &quot;,TTL,&quot;s&quot;,!
+</code></pre>
+<h2 id="d"><code>$D</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 52 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Dice si un nodo <strong>existe</strong>: <code>0</code> no existe, <code>1</code> existe sin descendientes, <strong><code>10</code> si tiene descendientes</strong>.</p>
+<p><em>Comprobar <code>!= 0</code>, no <code>= 1</code> (bug real corregido el 8-dic-2026)</em></p>
+<pre><code class="language-m">%B5SEED.m:25  I $D(^LCOG(&quot;b5&quot;,&quot;t&quot;,2,&quot;q&quot;)) W &quot;B5SEED: ya sembrada&quot;,! Q
+%CANON.m:7  W &quot;$D(1)=&quot;,$D(^T(1)),&quot; $D(&quot;&quot;1&quot;&quot;)=&quot;,$D(^T(&quot;1&quot;)),&quot; val=&quot;,$G(^T(1)),!
+%CANON.m:11  W &quot;$D(14)=&quot;,$D(^T(14)),&quot; val=&quot;,$G(^T(14)),!
+</code></pre>
+<blockquote>
+<p><code>has_value</code>/<code>has_children</code> reales → <strong><code>$D</code> exacto</strong> sin segunda llamada.</p>
+</blockquote>
+<h2 id="s"><code>$S</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 41 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Select</strong>: devuelve el valor del primer par condición:valor que se cumpla.</p>
+<pre><code class="language-m">%ADMIN.m:29  S R=R_$S(V=&quot;&quot;:&quot;&lt;div class=&quot;&quot;v&quot;&quot;&gt;ninguna&lt;/div&gt;&quot;,1:&quot;&quot;)
+%ARB.m:92  . S C2=CAM_$S(CAM=&quot;&quot;:&quot;&quot;,1:&quot;&gt;&quot;)_k
+%ARB.m:111  . S C2=CAM_$S(CAM=&quot;&quot;:&quot;&quot;,1:&quot;&gt;&quot;)_k
+</code></pre>
+<h2 id="a"><code>$A</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 7 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Código</strong> numérico de un carácter.</p>
+<pre><code class="language-m">%JEV.m:50  S JY=0 F  S JY=JY+1 Q:JY&gt;12  Q:$A($E(JV,1,1))&gt;45
+%LAPL.m:112  . S b=$A($E(s,i,i))
+%ML.m:24  S j=0 F  S j=j+1 Q:j&gt;12  Q:$A($E(v,1,1))&gt;47
+</code></pre>
+<h2 id="devicellmcall"><code>$DEVICE("llm:call")</code></h2>
+<p><strong>Device del nodo</strong> · 102 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Llama al modelo del nodo con un prompt. <strong>Cede el turno</strong>: la MVM reejecuta el programa.</p>
+<p><em>Por eso las rutinas que lo usan deben ser idempotentes</em></p>
+<pre><code class="language-m">%ARB.m:25  .. S r=$DEVICE(&quot;llm:call&quot;,pr,&quot;&quot;,&quot;deepseek&quot;,&quot;deepseek-flash&quot;)
+%ARB.m:42  .. S r=$DEVICE(&quot;llm:call&quot;,pr,&quot;&quot;,&quot;deepseek&quot;,&quot;deepseek-flash&quot;)
+%DIAG.m:8  S r=$DEVICE(&quot;llm:call&quot;,pr,&quot;&quot;,&quot;deepseek&quot;,&quot;deepseek-flash&quot;)
+</code></pre>
+<blockquote>
+<p><code>ddp:push</code>/<code>%DS</code>, <code>http:get</code> (LAN + Jina), <code>llm:call</code> y escala (2.000 filas +…</p>
+</blockquote>
+<h2 id="devicellmprobe"><code>$DEVICE("llm:probe")</code></h2>
+<p><strong>Device del nodo</strong> · 15 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Comprueba un proveedor y modelo con un prompt mínimo, sin gastar una respuesta completa.</p>
+<p><em>Devuelve latencia y si responde</em></p>
+<pre><code class="language-m">%B4SEED.m:21  ;   Ahora la sonda es: $DEVICE(&quot;llm:probe&quot;,PROV,MODELO,PROMPT,TOOLS_JSON)
+%LEVAL.m:114  . . S b4=$DEVICE(&quot;llm:probe&quot;,m,&quot;¿Qué hora es? Usa la herramienta get_time.&quot;)
+%LV3.m:38  S r=$DEVICE(&quot;llm:probe&quot;,mod,&quot;¿Qué hora es? Usa la herramienta get_time.&quot;)
+</code></pre>
+<h2 id="devicemcpcall"><code>$DEVICE("mcp:call")</code></h2>
+<p><strong>Device del nodo</strong> · 15 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Llama a una herramienta de otro nodo. <strong>No firma</strong>.</p>
+<p><em>Para ejecución remota usar <code>mcp:run</code></em></p>
+<pre><code class="language-m">%FORO.m:11  S RES=$DEVICE(&quot;mcp:call&quot;,FARO,TOOL,ARGS)
+%FORO.m:35  S RES=$DEVICE(&quot;mcp:call&quot;,FARO,&quot;foro_presencia&quot;,CUERPO)
+COLAB1.m:12  S resp=$DEVICE(&quot;mcp:call&quot;,&quot;asus&quot;,&quot;llm_chat&quot;,&quot;{&quot;&quot;prompt&quot;&quot;:&quot;&quot;&quot;_preg_&quot;&quot;&quot;}&quot;)
+</code></pre>
+<blockquote>
+<ul>
+<li>La firma de flota en <code>mcp:call</code> está en implementación; hasta que esté, esa…</li>
+</ul>
+</blockquote>
+<h2 id="devicehttpget"><code>$DEVICE("http:get")</code></h2>
+<p><strong>Device del nodo</strong> · 14 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Petición HTTP GET con cabeceras; devuelve el cuerpo.</p>
+<p><em>10 usos</em></p>
+<pre><code class="language-m">%FARO.m:41  S HD=$DEVICE(&quot;http:get&quot;,FARO_&quot;/flota&quot;,TOK)
+%FARO.m:62  S HD=$DEVICE(&quot;http:get&quot;,URL_&quot;/health&quot;,&quot;&quot;)
+%LATIDO.m:16  S R=$DEVICE(&quot;http:get&quot;,U_&quot;/foro.json?desde=&quot;_C)
+</code></pre>
+<blockquote>
+<p><code>ddp:push</code>/<code>%DS</code>, <code>http:get</code> (LAN + Jina), <code>llm:call</code> y escala (2.000 filas +…</p>
+</blockquote>
+<h2 id="devicellmlat"><code>$DEVICE("llm:lat")</code></h2>
+<p><strong>Device del nodo</strong> · 8 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Latencia de la última llamada: `net_ms\</p>
+<p><em>total_ms<code>.</code>net` es </em><em>solo</em><em> el HTTP.</em></p>
+<pre><code class="language-m">%LEVAL.m:9  ;   $DEVICE(&quot;llm:lat&quot;,id) → &quot;net_ms|total_ms&quot; (net = SOLO el HTTP, medido DESPUÉS del
+%LEVAL.m:88  . . S ltb=$DEVICE(&quot;llm:lat&quot;,idb)
+%LEVAL.m:103  . . S q2=$DEVICE(&quot;llm:lat&quot;,id2)
+</code></pre>
+<blockquote>
+<p><strong><code>llm:lat</code> — la latencia, desglosada.</strong> En vez de «tardó 2,5 segundos», dice…</p>
+</blockquote>
+<h2 id="devicellmfork"><code>$DEVICE("llm:fork")</code></h2>
+<p><strong>Device del nodo</strong> · 6 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lanza una llamada y devuelve un <strong>id</strong> en vez de esperar.</p>
+<p><em>Se recoge con <code>llm:await</code></em></p>
+<pre><code class="language-m">%LEVAL.m:86  . . S idb=$DEVICE(&quot;llm:fork&quot;,&quot;responde solo: ok&quot;,&quot;&quot;,prov,mm)
+%LEVAL.m:98  . . S id2=$DEVICE(&quot;llm:fork&quot;,&quot;(a) 7*6= (b) en cinco palabras, qué es una ciudad de libros&quot;,&quot;&quot;,prov,mm)
+%LEVAL.m:99  . . S id3=$DEVICE(&quot;llm:fork&quot;,&quot;¿Qué imprime exactamente este código Python: print('hola'[::-1])? Responde solo el resultado.&quot;,&quot;&quot;,prov,mm)
+</code></pre>
+<blockquote>
+<p>**<code>llm:fork</code> + `ll</p>
+</blockquote>
+<h2 id="devicellmawait"><code>$DEVICE("llm:await")</code></h2>
+<p><strong>Device del nodo</strong> · 6 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Espera el resultado de un <code>llm:fork</code> por su id.</p>
+<p><em>Sin él, <code>fork</code> no sirve de nada</em></p>
+<pre><code class="language-m">%LEVAL.m:87  . . S r1=$DEVICE(&quot;llm:await&quot;,idb)
+%LEVAL.m:102  . . S r2=$DEVICE(&quot;llm:await&quot;,id2)
+%LEVAL.m:104  . . S r3=$DEVICE(&quot;llm:await&quot;,id3)
+</code></pre>
+<blockquote>
+<p><strong><code>llm:fork</code> + <code>llm:await</code> — el LLM no bloquea.</strong> El agente <strong>lanza</strong> la llamada y…</p>
+</blockquote>
+<h2 id="devicehttppost"><code>$DEVICE("http:post")</code></h2>
+<p><strong>Device del nodo</strong> · 5 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Petición HTTP POST con cuerpo JSON y cabeceras.</p>
+<p><em>4 usos</em></p>
+<pre><code class="language-m">%FARO.m:29  S RES=$DEVICE(&quot;http:post&quot;,FARO_&quot;/flota/registro&quot;,CUERPO,TOK)
+%JEV.m:42  S JR=$DEVICE(&quot;http:post&quot;,JU,JBD,JHD)
+%LAPL.m:178  S pr2=$DEVICE(&quot;http:post&quot;,ru,body,ph)
+</code></pre>
+<blockquote>
+<ul>
+<li>Las cabeceras de <code>http:post</code>/<code>http:get</code> van en <strong>JSON</strong>, no como una cadena…</li>
+</ul>
+</blockquote>
+<h2 id="deviceragquery"><code>$DEVICE("rag:query")</code></h2>
+<p><strong>Device del nodo</strong> · 3 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Busca en el corpus del nodo y devuelve los trozos con su <code>[id]</code>.</p>
+<p><em>Acepta umbral y modo diagnóstico</em></p>
+<pre><code class="language-m">%RAG.m:12  S CTX=$DEVICE(&quot;rag:query&quot;,P,NSP,KK,FF,MS)
+MCPRAG.m:12  S ^MCPOUT(&quot;a&quot;)=$DEVICE(&quot;rag:query&quot;,Q,&quot;RAG&quot;,4,&quot;&quot;,MS)
+</code></pre>
+<blockquote>
+<ul>
+<li><strong>Core</strong> (<code>host.rs</code>): <code>$DEVICE("rag:query","pregunta",[ns],[k])</code> — lee…</li>
+</ul>
+</blockquote>
+<h2 id="devicesystop"><code>$DEVICE("sys:top")</code></h2>
+<p><strong>Device del nodo</strong> · 3 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Foto del proceso y del sistema (CPU, memoria, uptime) más globales del nodo.</p>
+<p><em>Es la fuente de <code>/health</code></em></p>
+<pre><code class="language-m">%SS.m:2  ; Fuentes: $DEVICE(&quot;sys:top&quot;) (proceso/OS) + globals del nodo.
+%SS.m:4  S F=$DEVICE(&quot;sys:top&quot;)_&quot;;&quot;
+%WD.m:7  S F=$DEVICE(&quot;sys:top&quot;)_&quot;;&quot;
+</code></pre>
+<blockquote>
+<ul>
+<li><strong><code>sys:top</code></strong> (core, <code>host.rs</code>): <code>$DEVICE("sys:top")</code> → `pid/uptime_s/rss_kb/hwm_kb/…</li>
+</ul>
+</blockquote>
+<h2 id="deviceddppull"><code>$DEVICE("ddp:pull")</code></h2>
+<p><strong>Device del nodo</strong> · 2 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Trae los cambios de un espacio de nombres desde el hub DDP.</p>
+<p><em>El par se declara en <code>^CONFIG("mount",NS)</code></em></p>
+<pre><code class="language-m">%AG.m:34  W &quot;  &quot;,$DEVICE(&quot;ddp:pull&quot;,&quot;AGENTES&quot;),!
+%DS.m:11  W $DEVICE(&quot;ddp:pull&quot;,NS),!
+</code></pre>
+<blockquote>
+<p><code>$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")</code> implementado en el host del core…</p>
+</blockquote>
+<h2 id="devicezroutinessave"><code>$DEVICE("zroutines:save")</code></h2>
+<p><strong>Device del nodo</strong> · 2 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Guarda las rutinas del nodo en un fichero.</p>
+<p><em>Es lo que permite llevarse el código</em></p>
+<pre><code class="language-m">%SELF.m:58  S z=$DEVICE(&quot;zroutines:save&quot;,nom,nom)
+%Z.m:19  W $DEVICE(&quot;zroutines:save&quot;,N,D),!
+</code></pre>
+<blockquote>
+<p><code>X</code> del código copiado a un global, en el hijo, sin <code>zroutines:save</code>).</p>
+</blockquote>
+<h2 id="devicesshexec"><code>$DEVICE("ssh:exec")</code></h2>
+<p><strong>Device del nodo</strong> · 2 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Ejecuta un comando en otra máquina por SSH.</p>
+<p><em>Credenciales fuera del corpus</em></p>
+<pre><code class="language-m">%SH.m:4  W $DEVICE(&quot;ssh:exec&quot;,DEST,CMD),!
+%SH.m:7  W $DEVICE(&quot;ssh:exec&quot;,&quot;localhost&quot;,&quot;uptime&quot;),!
+</code></pre>
+<blockquote>
+<p><code>$DEVICE("ssh:exec","user@host","comando",[timeout_s])</code> spawnea el cliente…</p>
+</blockquote>
+<h2 id="devicepdbcenso"><code>$DEVICE("pdb:censo")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Censo de la base en solo agregados: espacios, claves, profundidad, bytes.</p>
+<p><em>Los espacios de sistema no publican sus claves</em></p>
+<pre><code class="language-m">%AUDITA.m:9  S C=$DEVICE(&quot;pdb:censo&quot;),ND=0,DR=0,OK=0
+</code></pre>
+<blockquote>
+<p>./lumen-mvm -p nodo.db --ro -e 'W $DEVICE("pdb:censo"),!'…</p>
+</blockquote>
+<h2 id="deviceddpagent"><code>$DEVICE("ddp:agent")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Envía un mensaje a otro agente por DDP.</p>
+<pre><code class="language-m">%AV.m:8  W $DEVICE(&quot;ddp:agent&quot;,SLUG,MSG,&quot;mvm-nas&quot;),!
+</code></pre>
+<blockquote>
+<p><code>%AV</code> (voz prestada: <code>$DEVICE("ddp:agent")</code> → <code>POST /ddp/agent/chat</code> del hub…</p>
+</blockquote>
+<h2 id="deviceddpcache"><code>$DEVICE("ddp:cache")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Estado de la caché DDP local.</p>
+<pre><code class="language-m">%DM.m:12  W &quot;cache: &quot;,$DEVICE(&quot;ddp:cache&quot;),!
+</code></pre>
+<blockquote>
+<p><code>D ^%DM("NS",0)</code> desmonta. <code>$DEVICE("ddp:cache")</code> = stats; <code>...,"clear"</code> limpia.</p>
+</blockquote>
+<h2 id="deviceddppush"><code>$DEVICE("ddp:push")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Empuja los cambios de un espacio de nombres al hub.</p>
+<pre><code class="language-m">%DS.m:7  W $DEVICE(&quot;ddp:push&quot;,NS),!
+</code></pre>
+<blockquote>
+<p><code>$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")</code> implementado en el host del core…</p>
+</blockquote>
+<h2 id="deviceddphealth"><code>$DEVICE("ddp:health")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Estado del enlace DDP: alcanzable, versión, desfase.</p>
+<pre><code class="language-m">%DS.m:19  W &quot;health: &quot;,$DEVICE(&quot;ddp:health&quot;),!
+</code></pre>
+<blockquote>
+<p><code>$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")</code> implementado en el host del core…</p>
+</blockquote>
+<h2 id="devicellmfree"><code>$DEVICE("llm:free")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Pide a la cadena de modelos gratuitos una respuesta.</p>
+<p><em>Sin <code>OPENROUTER_API_KEY</code> la cadena falla</em></p>
+<pre><code class="language-m">%LDISC.m:6  S l=$DEVICE(&quot;llm:free&quot;,u)
+</code></pre>
+<h2 id="deviceragstats"><code>$DEVICE("rag:stats")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Cuántos documentos y caracteres tiene el corpus del nodo.</p>
+<p><em><code>docs=N;chars=M</code></em></p>
+<pre><code class="language-m">%RAG.m:28  W &quot;  &quot;,$DEVICE(&quot;rag:stats&quot;),!
+</code></pre>
+<blockquote>
+<p>devuelve líneas <code>— [id] (s=…) texto</code>. <code>rag:stats</code> → <code>docs=N;chars=M</code>.</p>
+</blockquote>
+<h2 id="devicespawnrun"><code>$DEVICE("spawn:run")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Ejecuta un comando o script en un <strong>proceso hijo</strong> con tope de tiempo; si cuelga, la salida empieza por <code>TIMEOUT</code>.</p>
+<p><em>Es el sandbox que ya usa <code>%SELF</code> para probar código generado (18-sep)</em></p>
+<blockquote>
+<ol start="4">
+<li>PRUEBA   en un PROCESO HIJO con tope de tiempo ($DEVICE("spawn:run"))</li>
+</ol>
+</blockquote>
+<h2 id="devicemcplist"><code>$DEVICE("mcp:list")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lista los pares MCP registrados en <code>^SYS("MCP",…)</code>.</p>
+<pre><code class="language-m">MCPENTRENODOS.m:31  W &quot;lista  : &quot;,$DEVICE(&quot;mcp:list&quot;),!
+</code></pre>
+<h2 id="devicemcpping"><code>$DEVICE("mcp:ping")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Comprueba que un par responde.</p>
+<pre><code class="language-m">MCPENTRENODOS.m:34  W &quot;ping   : &quot;,$DEVICE(&quot;mcp:ping&quot;,par),!
+</code></pre>
+<h2 id="devicemcptools"><code>$DEVICE("mcp:tools")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lista las herramientas que expone un par.</p>
+<pre><code class="language-m">MCPENTRENODOS.m:35  W &quot;tools  : &quot;,$DEVICE(&quot;mcp:tools&quot;,par),!
+</code></pre>
+<h2 id="devicemcprun"><code>$DEVICE("mcp:run")</code></h2>
+<p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Ejecuta una rutina <code>MCP*</code> en otro nodo con <strong>firma</strong> ed25519, <code>^FLOTA</code> y <code>seq</code> contra replay.</p>
+<p><em>Devolverá evidencia, no respuestas largas: cede el turno</em></p>
+<pre><code class="language-m">MCPHOLA.m:2  ; La llama otro nodo con $DEVICE(&quot;mcp:run&quot;, &quot;neferu&quot;, &quot;MCPHOLA&quot;)
+</code></pre></main>
+<footer class="nav">
+<a href="/indexar-tu-corpus.html">← Indexar tu corpus</a>
+<a href="/manual-semantica.html">Semántica de los símbolos →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Manual%20del%20MVM%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fmanual-mvm" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

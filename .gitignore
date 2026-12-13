@@ -35,7 +35,13 @@ desktop.ini
 
 # Logs
 *.log
-site/
+# site/ SE VERSIONA: es la web publicada (lumen-mvm.cadences.app). El proyecto de
+# Cloudflare Pages NO esta conectado a git (Git Provider: No), asi que un push NO
+# despliega: hay que ejecutar
+#   python tools/site_gen.py
+#   wrangler pages deploy site --project-name lumen-mvm
+# Se commitea para que repo y web no diverjan (12-dic-2026: la web llevaba un dia
+# de retraso y le faltaban los tres documentos de medicion).
 lumen-mvm-x86_64-linux-musl
 lumen-mvm-armv7-linux-musleabi
 

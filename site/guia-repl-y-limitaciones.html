@@ -1,0 +1,593 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REPL y limitaciones · LUMEN</title>
+<meta name="description" content="Salida M → stdout ; banner/prompt/diagnóstico → stderr (pipeable).">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/guia-repl-y-limitaciones">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="REPL y limitaciones · LUMEN">
+<meta property="og:description" content="Salida M → stdout ; banner/prompt/diagnóstico → stderr (pipeable).">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/guia-repl-y-limitaciones">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="REPL y limitaciones · LUMEN">
+<meta name="twitter:description" content="Salida M → stdout ; banner/prompt/diagnóstico → stderr (pipeable).">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">REPL y limitaciones</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html" class="on">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html" class="on">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>REPL y limitaciones</h1>
+<blockquote>
+<p>Referencia del intérprete y de la consola. <strong>Validado en ARMv7 y x64</strong>
+(Synology DS216se y equipo de desarrollo, sep-dic 2026). Las limitaciones que
+aparecen aquí son las que se han comprobado ejecutando el binario, no las que
+se suponen.</p>
+</blockquote>
+<h2 id="comandos-del-repl">Comandos del REPL</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:help</code> · <code>?</code> · <code>:?</code></td>
+<td>esta ayuda</td>
+</tr>
+<tr>
+<td><code>:q</code> <code>:quit</code> <code>:exit</code></td>
+<td>salir</td>
+</tr>
+<tr>
+<td><code>:mem</code></td>
+<td>pico RSS del proceso (VmHWM)</td>
+</tr>
+<tr>
+<td><code>:info</code></td>
+<td>filas/namespaces/rutinas cargados</td>
+</tr>
+<tr>
+<td><code>:routines</code></td>
+<td>rutinas cargadas (dir de <code>-r</code>)</td>
+</tr>
+<tr>
+<td><code>:vars</code></td>
+<td>variables locales actuales (persisten entre líneas)</td>
+</tr>
+<tr>
+<td><code>:save NOM</code></td>
+<td>guarda <code>^EDIT(NOM)</code> en <code>routines/&lt;NOM&gt;.m</code> y recarga (editor <code>%E</code>) — <strong>también desde la consola web</strong>: <code>/m :save NOM</code></td>
+</tr>
+<tr>
+<td><code>&lt;código M&gt;</code></td>
+<td>se compila y ejecuta contra el host persistente</td>
+</tr>
+</tbody>
+</table></div>
+<p>Salida M → <strong>stdout</strong>; banner/prompt/diagnóstico → <strong>stderr</strong> (pipeable).</p>
+<p><strong>Consola conversacional (web)</strong>: los meta-comandos (<code>:save</code>, <code>:vars</code>, <code>:mem</code>, <code>:routines</code>…) funcionan igual que en el REPL — <code>/m :save NOM</code> o <code>:save NOM</code> directo (fix 16-sep-2026; antes <code>/m :save</code> caía al evaluador M → «undefined variable»).</p>
+<p><strong>Persistencia</strong> (semántica de proceso MUMPS):
+- <strong>Locales</strong>: persisten entre líneas del REPL (el CLI arrastra <code>vars</code> y el estado
+  de <code>$R</code> entre VMs; cada línea es un programa nuevo por debajo).
+- <strong>Globals</strong>: persisten en la PDB SQLite — y entre <strong>procesos y máquinas</strong>
+  (<code>S ^SYS("X")="v"</code> en un proceso se lee en el siguiente ✔).
+- <code>K</code> dentro de una línea aplica ya en la siguiente; <code>:vars</code> los lista.</p>
+<h2 id="utilidades-g-estilo-msm-rutinas-m-puras">Utilidades %G (estilo MSM) — rutinas M puras</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Utilidad</th>
+<th>Qué hace</th>
+<th>Invocación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%G</code></td>
+<td>menú de utilidades</td>
+<td><code>D ^%G</code></td>
+</tr>
+<tr>
+<td><code>%SS</code></td>
+<td>estado del sistema (nodo, versión, PDB, rutinas, pico RSS, <code>$H</code>)</td>
+<td><code>D ^%SS</code></td>
+</tr>
+<tr>
+<td><code>%GD</code></td>
+<td>directorio de globals (namespaces + filas + rutinas)</td>
+<td><code>D ^%GD</code></td>
+</tr>
+<tr>
+<td><code>%GL</code></td>
+<td>listado de un global (subárbol recursivo)</td>
+<td><code>D ^%GL("KANBAN")</code> · <code>D ^%GL("SYS",LIMITE)</code></td>
+</tr>
+<tr>
+<td><code>%GS</code></td>
+<td>volcar un global como sentencias M (export/replay)</td>
+<td><code>D ^%GS("KANBAN")</code></td>
+</tr>
+<tr>
+<td><code>%E</code></td>
+<td>editor de líneas (<code>^EDIT</code>) con guardado en caliente</td>
+<td><code>D ^%E("NAS")</code> → <code>:save NAS</code></td>
+</tr>
+<tr>
+<td><code>%DS</code></td>
+<td>sync DDP con el hub (estado/pull/push)</td>
+<td><code>D ^%DS</code> · <code>D ^%DS("NS")</code> · <code>D ^%DS("NS","U")</code></td>
+</tr>
+<tr>
+<td><code>%DM</code></td>
+<td>refs DDP: montar/listar/desmontar nss</td>
+<td><code>D ^%DM("KANBAN")</code> · <code>D ^%DM("KANBAN",0)</code></td>
+</tr>
+<tr>
+<td><code>%AG</code></td>
+<td>agentes: nodo + ecosistema (roster; <code>D ^%AG("R")</code> refresca del hub)</td>
+<td><code>D ^%AG</code> · <code>D ^%AG("R")</code></td>
+</tr>
+<tr>
+<td><code>%NA</code></td>
+<td>crear agente nativo (identidad vía <code>%MR</code> gratis) / ficha</td>
+<td><code>D ^%NA("slug","brief")</code> · <code>D ^%NA("slug")</code></td>
+</tr>
+<tr>
+<td><code>%AV</code></td>
+<td>voz prestada: hablar con un agente de otra MVM vía hub DDP</td>
+<td><code>D ^%AV("slug","mensaje")</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Son <strong>M puro</strong> y leen <code>^SYSINFO</code> (lo siembra el host al arrancar y antes de
+  cada comando, solo en memoria) → <strong>portables tal cual a la MVM Light y a la
+  MVM grande</strong> (allí lo sembrará su host). <code>%GS</code> genera sentencias listas para
+  pegar en otra MVM.</li>
+<li>Editor <code>%E</code> <strong>disponible</strong>: modo líneas sobre <code>^EDIT</code> + <code>:save</code> (ver abajo);
+  <code>%VI</code> pantalla completa sigue en fase posterior (F3).</li>
+<li><code>%DS</code>/<code>%DM</code>: sync y refs DDP (ver sección DDP abajo).</li>
+<li>Nota M-Light: las sub-llamadas internas usan <code>D SUB^RUTINA</code> (las llamadas a
+  etiquetas locales <code>D SUB</code> a secas no resuelven dentro de rutinas).</li>
+</ul>
+<h3 id="editor-e-lineas-flujo">Editor %E (líneas) — flujo</h3>
+<ol>
+<li><code>D ^%E("NAS")</code> copia la fuente a <code>^EDIT("NAS",n)</code> y la muestra numerada.</li>
+<li>Edita con SET/K sobre <code>^EDIT</code> — <strong>usa n NUMÉRICO</strong> (<code>S ^EDIT("NAS",2)="..."</code>;
+   <code>"2"</code> con comillas es OTRA clave: M-Light no canonicaliza string↔número).</li>
+<li><code>:save NAS</code> → escribe <code>routines/NAS.m</code> (preserva la caja del fichero) y
+   recarga en caliente; <code>%GD</code> refleja el nuevo nº de líneas al instante.</li>
+<li>Para empezar de cero: <code>K ^EDIT("NAS")</code> y repite <code>%E</code>.</li>
+</ol>
+<h3 id="jit-mrust-desactivado-en-el-nodo">JIT (M→Rust) — desactivado en el nodo</h3>
+<p>El core trae un JIT experimental que transpila rutinas "calientes" y las compila
+con <code>cargo</code> en un workspace externo. En la NAS no hay toolchain → <code>lumen-mvm</code> lo
+desactiva por defecto (<code>MVM_NO_JIT=1</code>); <code>--jit</code> lo reactiva solo para pruebas.
+Con JIT activo sin workspace: avisa una vez, no reintenta y sigue interpretando.</p>
+<h3 id="ddp-f2-sync-con-el-hub">DDP (F2) — sync con el hub</h3>
+<p><code>$DEVICE("ddp:health")</code> · <code>$DEVICE("ddp:pull","NS",[limit],[depth])</code> (trae y
+APLICA en local, devuelve nº aplicado) · <code>$DEVICE("ddp:push","NS")</code> (sube el
+subárbol local). Firma HMAC legacy <code>ts+datos+clave</code> (GET firma path+query, POST
+firma el body — byte exacto). Config: <code>S ^CONFIG("ddp_peer")=...</code> +
+<code>S ^CONFIG("ddp_hmac_key")=...</code>. Utilidad: <code>D ^%DS</code> (estado) · <code>D ^%DS("NS")</code>
+(pull) · <code>D ^%DS("NS","U")</code> (push). Validado NAS↔hub 14-sep-2026.</p>
+<h3 id="refs-ddp-f2c-montajes-sin-materializar">Refs DDP (F2c) — montajes sin materializar</h3>
+<p><code>S ^CONFIG("mount","KANBAN")="KANBAN"</code> → <code>$G</code>/<code>$O</code>/<code>$D</code> del ns se traen del hub
+<strong>bajo demanda</strong> (chunk = hijos del padre; caché LRU acotada en RAM, nunca se
+vuelca a la PDB local). <code>D ^%DM</code> lista montajes · <code>D ^%DM("NS")</code> monta ·
+<code>D ^%DM("NS",0)</code> desmonta. <code>$DEVICE("ddp:cache")</code> = stats; <code>...,"clear"</code> limpia.
+Writes siguen locales (bandeja → <code>%DS("NS","U")</code>). El server entrega
+<code>has_value</code>/<code>has_children</code> reales → <strong><code>$D</code> exacto</strong> sin segunda llamada.</p>
+<h3 id="http-directo-f2b">HTTP directo (F2b)</h3>
+<p><code>$DEVICE("http:get", url)</code> con minreq+rustls: HTTPS a internet OK en ARMv7
+soft-float (medido). <strong>SSRF guard</strong>: LAN bloqueada salvo
+<code>S ^CONFIG("http_allow")="10.0.0.10"</code> (allowlist de hosts). Para abrir webs:
+<code>https://r.jina.ai/&lt;url&gt;</code> (Jina reader → texto limpio; <strong>pasar
+<code>{""User-Agent"":""curl/8.5.0""}</code></strong> — con el UA de navegador por defecto del
+core, Cloudflare le responde un challenge 403).</p>
+<h3 id="llm-f2b-el-nodo-llama-al-modelo-directamente">LLM (F2b) — el nodo llama al modelo directamente</h3>
+<p><code>$DEVICE("llm:call", prompt, [system], [provider], [model])</code> → texto. Pool
+asíncrono del core (<code>llm:fork</code>/<code>llm:await</code>/<code>llm:chain</code>); el REPL/one-shot
+cede rebanadas mientras espera. <strong>Keys</strong>: env del proceso
+(<code>DEEPSEEK_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, <code>LINGYI_API_KEY</code>,
+<code>ANTHROPIC_AUTH_TOKEN</code>) o <strong><code>^CONFIG("llm_key_&lt;proveedor&gt;")</code></strong> (el env gana) —
+en la NAS está <code>llm_key_deepseek</code> en su PDB. Verificado en destino:
+«NAS-OK» en 703 ms (deepseek-v4-flash). <strong>Nota</strong>: si el router (Livebox) tiene
+un hipo de DNS (episodios conocidos), <code>llm:call</code>/<code>http:get</code> fallan con
+<code>EAI_AGAIN</code> transitorio — reintentar; el resolver del nodo se recupera solo.</p>
+<h3 id="router-gratis-mr-consola-conversacional-lumen-chat">Router gratis (%MR) + consola conversacional LUMEN (--chat)</h3>
+<p><strong><code>%MR</code></strong> (patrón ecos/simulador): <code>D ^%MR("prompt") [,"system"]</code> intenta la
+lista <strong>gratis</strong> <code>^LLMFREE(1..N)</code> (OpenRouter <code>:free</code>, $0) y <strong>solo si todas
+fallan</strong> pasa a <strong>DeepSeek</strong> (excepcional). Resultado en <code>^ROUTER("ultima")</code> +
+stats en <code>^ROUTER("stats")</code>; <code>^QUIET("mr")=1</code> lo silencia.</p>
+<p><strong><code>--chat</code></strong>: consola conversacional — hablas en lenguaje natural y responde
+<strong>LUMEN</strong> (persona de los libros + contexto vivo del nodo), ruteando por <code>%MR</code>:
+<code>lumen-mvm -p mini-pdb.db -r routines --chat</code> · <code>/m &lt;cmd&gt;</code> M directo · <code>/salir</code>.
+Orden gratis probado (14-sep): nemotron-3-super-120b → ultra-550b →
+nex-n2.5-pro → lightning → gemma. <code>minimax-m3:free</code> ya no existe (confirmado).</p>
+<h3 id="latido-programado-f4">Latido programado (F4)</h3>
+<p><code>%HB</code> (latido→hub) · <code>%SY</code> (sync TNODO+CRÓNICA) · <code>%WD</code> (pico RSS+filas→
+<code>^SALUD</code>) — tareas DSM ids 4/5/6 (cada 15 min / hora) vía <code>f4/run.sh</code>.</p>
+<h3 id="agentes-f5-roster-creacion-y-voz-prestada">Agentes (F5) — roster, creación y voz prestada</h3>
+<p><code>D ^%AG</code> lista los agentes <strong>del nodo</strong> (<code>^AGENTES("routing",slug)</code> = <code>"local"</code>/<code>"nodo"</code>)
+y los del <strong>ecosistema</strong> (valor JSON <code>{"tipo":…,"url"/"mode":…}</code>); <code>D ^%AG("R")</code> hace
+<code>ddp:pull</code> de <code>^AGENTES</code> desde el hub y refresca. <code>D ^%NA("slug","brief")</code> crea un
+agente nativo (identidad vía <code>%MR</code> gratis) y lo registra como <code>"nodo"</code>; la ficha es
+<code>D ^%NA("slug")</code>. <code>D ^%AV("slug","msg")</code> habla con un agente de otra MVM vía
+<code>$DEVICE("ddp:agent")</code> (→ <code>POST /ddp/agent/chat</code> del hub; resuelve workers y modos
+de Poli; timeout 120 s). Chat: <code>/ag</code> · <code>/ag &lt;slug&gt;</code> (modo agente) · <code>/ag lumen</code>
+(volver) · <code>/nuevo slug: brief</code> · <code>/voz slug: msg</code>. <strong><code>--chat &lt;slug&gt;</code></strong> (o
+<code>--chat=slug</code>) arranca el chat <strong>ya en modo agente</strong> (p.ej. <code>--chat vigia</code>); el
+modo persiste en <code>^SESSION("chat","mode")</code> entre sesiones.</p>
+<h3 id="agencia-del-chat-f5c-el-nodo-actua-no-dicta">Agencia del chat (F5c) — el nodo actúa, no dicta</h3>
+<p>El chat (LUMEN o agente) lleva <strong>CONDUCTA</strong>: nunca te da recetas de M («ejecuta
+D ^%X…») — si el dato está en su <strong>contexto vivo</strong> (estado, filas, pico, hub y
+último latido, agentes, <code>^SALUD</code>, <code>^CRONICA</code>, stats del router, lista REAL de
+rutinas y devices cargados) lo responde directo; y si no, <strong>se ofrece</strong>: escribe
+<code>§HACER: &lt;comando M&gt;</code> y al responder <strong>«sí»</strong> el nodo LO EJECUTA (con confirmación)
+y te cuenta el resultado en su voz. <strong>Anti-invención</strong>: solo existe lo listado en
+su contexto — nada de rutinas fantasma. Respuestas breves, en español, sin markdown.</p>
+<h3 id="ss-top-top-vivo-defaults-f6">%SS top + /top vivo + defaults (F6)</h3>
+<p><code>D ^%SS</code> = <strong>SYSTEM STATUS estilo MSM</strong>: proceso (pid, uptime, RSS, pico, CPU%,
+threads, fds — vía <code>$DEVICE("sys:top")</code>, que lee <code>/proc</code> en Linux), sistema (RAM
+libres, load), PDB, <strong>jobs programados</strong> (%WD/%SY/%HB con sus últimos valores),
+DDP, router LLM y agentes. En el chat, <strong><code>/top [n]</code></strong> repite la vista cada 2 s
+(limpia pantalla si hay tty; <code>Ctrl-C</code> para salir). <strong>Defaults</strong>: sin <code>-p</code>/<code>-r</code> el
+binario ya carga <code>mini-pdb.db</code> y <code>routines/</code> (cwd o junto al binario).</p>
+<h3 id="rag-local-rag-f7">RAG local — %RAG (F7)</h3>
+<p>Recuperación <strong>BM25</strong> (k1=1,2 · b=0,75) sobre <code>^RAG("doc",id,"texto")</code>: <code>D RAGIDX^%RAG("CRONICA")</code>
+indexa la crónica; <code>D ^%RAG("pregunta")</code> recupera el top-k y responde con <code>%MR</code>
+(gratis) <strong>citando [id]</strong>; <code>D ^%RAG("stats")</code> da docs/chars. En el chat: <code>/rag
+&lt;pregunta&gt;</code> · <code>/ragidx</code>. Sin dependencias (nada de ONNX): tokeniza, pondera con BM25 y devuelve
+los trozos con su <code>id</code> para poder citarlos. Los identificadores cortos con dígito
+(<code>F4</code>, <code>Q1</code>) y los acentos se tratan aparte, para que una pregunta sobre <code>$DATA</code>
+encuentre la ficha de <code>$DATA</code> y no una genérica. El corpus es <code>^RAG</code> y <strong>se sincroniza por DDP</strong> (<code>D ^%DS("RAG","U")</code>).</p>
+<p><strong>Quircs M-Light para rutinas nuevas (14-sep):</strong> <code>Q</code> dentro de un bloque de puntos
+<strong>corta el bucle FOR entero</strong> (no es "continue" de iteración) → para saltar
+iteraciones, usa una etiqueta auxiliar (<code>I cond D LABEL^RUT</code>) o condiciones
+independientes por línea; <code>I cond D  Q</code> + bloque de puntos (la D vacía) rompe y
+se ejecuta siempre; dos <code>I</code> en la misma línea rompen; <code>S x=… D …</code> en la misma
+línea rompe. <code>D ^RUTINA(args)</code> con labels que empiezan por <code>S/I/F/D/K/Q/N/W/Z</code>
+ya no se rompe (fix de core 14-sep, pero evítalos por si corres un binario viejo).</p>
+<h2 id="sintaxis-ifelse-soportada">Sintaxis IF/ELSE soportada</h2>
+<p>✅ <strong>Bloques con puntos</strong> (multilínea; en <code>-e</code> con salto de línea o fichero <code>.m</code>):</p>
+<pre><code>I cond D
+.comandos...
+E  D
+.comandos...
+</code></pre>
+<p>✅ <strong>Llaves</strong> (una línea):</p>
+<pre><code>I cond {cmds} E {cmds}
+</code></pre>
+<p>❌ ELSE "inline clásico" (<code>I 0 W "a" E  W "b"</code>): la parte tras el cuerpo se
+ignora — usar una de las dos formas de arriba.</p>
+<h2 id="rread">R/READ</h2>
+<ul>
+<li><strong>One-shot</strong> (<code>-e</code> / fichero): si stdin NO es terminal, sus líneas se precargan
+  como entrada → <code>echo HOLA | lumen-mvm -e 'R X W "["_X_"]",!'</code> → <code>[HOLA]</code> ✔</li>
+<li><strong>REPL interactivo</strong>: <code>R</code> lee de un buffer interno (vacío sin precarga) →
+  devuelve <code>""</code>. Para leer de verdad, usa one-shot con pipe.</li>
+</ul>
+<h2 id="robustez-de-consola-fixes-14-sep-2026">Robustez de consola (fixes 14-sep-2026)</h2>
+<ul>
+<li><code>W ((((</code> (paréntesis desbalanceado) → <strong>error limpio</strong> («paréntesis
+  desbalanceados…»). Antes: <strong>SIGSEGV</strong> por desbordamiento de pila (recursión
+  sobre la misma cadena en <code>eval_atom</code>; guarda <code>MAX_EXPR_DEPTH</code> en <code>eval_expr</code>).</li>
+<li>Flechas/ESC (secuencias ANSI): <strong>se ignoran limpiamente</strong> (antes: «undefined
+  variable: <code>\u{1b}</code>»).</li>
+<li><code>-mem</code> es alias de <code>--mem</code>; <code>?</code> es alias de <code>:help</code>.</li>
+<li>En one-shot se muestra <code>· N slices</code> cuando el gas fuerza varias rebanadas.</li>
+</ul>
+<h3 id="la-consola-no-tiene-editor-de-linea-una-limitacion-tres-sintomas">La consola no tiene editor de línea (una limitación, tres síntomas)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Las flechas sacan <code>^[[D</code> / <code>^[[C</code></td>
+<td>no hay editor de línea: se lee con <code>read_line</code> plano, sin modo crudo</td>
+</tr>
+<tr>
+<td>La línea que escribes se corrompe</td>
+<td>la salida del nodo (spinner, <code>modelo: … ms</code>) aterriza <strong>en medio</strong> de tu línea y nadie la repinta</td>
+</tr>
+<tr>
+<td>Shift+PgUp/PgDn no pagina</td>
+<td>la consola pierde su memoria al entrar el framebuffer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los tres son el mismo problema: la consola no tiene historial propio ni control de
+línea. <strong>Mientras no se resuelva, el REPL sirve para ejecutar, no para editar</strong>:
+para trabajo cómodo, usa la consola web (<code>/m</code>) o un fichero <code>.m</code> con <code>-e</code>.</p>
+<h2 id="limitaciones-conocidas-por-diseno-o-pendientes">Limitaciones conocidas (por diseño o pendientes)</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Comportamiento</th>
+<th>Workaround</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ZW</code>/<code>ZWRITE</code>, <code>ZL</code>/<code>ZLOAD</code>, <code>ZP</code></td>
+<td>no implementados (se parsean como etiqueta; no listan nada)</td>
+<td><code>:info</code>, <code>:routines</code>, <code>:vars</code></td>
+</tr>
+<tr>
+<td>Referencias <em>naked</em> <code>^(subs)</code></td>
+<td>no soportadas (error «invalid namespace­»)</td>
+<td>usar nombre completo <code>^NS(subs)</code></td>
+</tr>
+<tr>
+<td><code>_</code> en nombres</td>
+<td>el guion bajo es <strong>concatenación M</strong>: <code>^NO_X</code> se lee <code>^NO</code>·<code>X</code></td>
+<td>nombres sin <code>_</code>; subscripts entre comillas</td>
+</tr>
+<tr>
+<td>Global raíz inexistente (lectura directa)</td>
+<td>devuelve <code>""</code> sin error (lenidad M-Light)</td>
+<td>usar <code>$D</code> (0/1/10/11)</td>
+</tr>
+<tr>
+<td>División por cero</td>
+<td>devuelve <code>0</code>, sin error</td>
+<td>documentado en scripts</td>
+</tr>
+<tr>
+<td><code>+"12abc"</code></td>
+<td><code>0</code> (conversión estricta; M clásico daría 12)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>$J</code></td>
+<td>siempre <code>0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>$DEVICE</code> HTTP</td>
+<td>habilitado (minreq+TLS); LAN solo con <code>^CONFIG("http_allow")</code>; loopback bloqueado por defecto</td>
+<td><code>http:get</code> · <code>llm:call</code></td>
+</tr>
+<tr>
+<td>Comandos de consola MSM/DSM (<code>NS</code>, <code>SS</code>, <code>GD</code>, <code>GL</code>, <code>%GL</code>…)</td>
+<td>no existen en M-Light</td>
+<td><code>:info</code>/<code>:routines</code></td>
+</tr>
+<tr>
+<td><code>R</code> en REPL</td>
+<td>devuelve <code>""</code> (ver arriba)</td>
+<td>one-shot con pipe</td>
+</tr>
+<tr>
+<td><code>Q</code> en bloque dot de un <code>F</code></td>
+<td><strong>mata el <code>F</code> entero</strong> (no salta la iteración)</td>
+<td>guardas positivas (<code>I cond D</code> + doble-dot); único <code>Q</code> válido: el de la línea <code>F</code> (<code>Q:k=""</code>)</td>
+</tr>
+<tr>
+<td>Cargar rutinas: <strong><code>^RUTINAS</code> de la PDB gana al directorio <code>-r</code></strong></td>
+<td>si la rutina ya está importada en la base, el fichero <code>.m</code> del directorio <strong>no se relee</strong></td>
+<td><code>K ^RUTINAS</code> y volver a arrancar (se reimporta del disco)</td>
+</tr>
+<tr>
+<td><code>K</code> <code>N</code> <code>S</code> <code>I</code> <code>Q</code> como <strong>variables</strong></td>
+<td>chocan con las órdenes KILL, NEW, SET, IF, QUIT: a veces funcionan y a veces fallan en silencio</td>
+<td>nombres como <code>ND</code>, <code>CL</code>, <code>HD</code>, <code>TX</code></td>
+</tr>
+<tr>
+<td>Textos de corpus de más de <strong>~520 caracteres</strong></td>
+<td>no se cargan en <code>^RAG</code> y el fallo es silencioso</td>
+<td>trocear por debajo de ese tope (el indexador ya lo hace)</td>
+</tr>
+<tr>
+<td><code>I a I b D</code> (condicional encadenado + bloque)</td>
+<td><strong>corregido 2026-09-18 en el core</strong>: la cadena se normaliza a AND con short-circuit (<code>I a, b D</code>) — antes: bloque incondicional, o «undefined variable» con literales</td>
+<td>ninguna con el binario al día (binarios antiguos: flag local <code>S go=0</code> … <code>I go=1 D</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bateria-de-validacion">Batería de validación</h2>
+<pre><code class="language-bash"># la batería de validación vive en el repo privado de operación;
+# lo que se mide aquí está descrito en cada sección
+</code></pre>
+<p>Cubre: sesión core completa (regresión), locales/<code>:vars</code>, <code>W ((((</code>, <code>?</code>, ANSI,
+<code>R</code> con pipe, <code>H</code>, slices por gas, ELSE llaves/bloques, persistencia
+cross-proceso, file-mode, errores de CLI (rc 1/2), <code>--mem</code>/<code>-mem</code>, <code>--help</code>,
+DDP (health/pull/push), refs (<code>%DM</code>: <code>$G</code>/<code>$O</code>/<code>$D</code>/caché), HTTP LAN, HTTPS/Jina,
+LLM directo y SSRF. </p></main>
+<footer class="nav">
+<a href="/manual-semantica.html">← Semántica de los símbolos</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF) →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=REPL%20y%20limitaciones%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fguia-repl-y-limitaciones" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

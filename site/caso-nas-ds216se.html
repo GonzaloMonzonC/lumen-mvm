@@ -1,0 +1,658 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caso: NAS DS216se · LUMEN</title>
+<meta name="description" content="→ «No cabe. No es que vaya justo: no entra ni contando el 100 % de la RAM.» Conclusión correcta — pero medida con un banco de pruebas que incluía el…">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/caso-nas-ds216se">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Caso: NAS DS216se · LUMEN">
+<meta property="og:description" content="→ «No cabe. No es que vaya justo: no entra ni contando el 100 % de la RAM.» Conclusión correcta — pero medida con un banco de pruebas que incluía el…">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/caso-nas-ds216se">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Caso: NAS DS216se · LUMEN">
+<meta name="twitter:description" content="→ «No cabe. No es que vaya justo: no entra ni contando el 100 % de la RAM.» Conclusión correcta — pero medida con un banco de pruebas que incluía el…">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Caso: NAS DS216se</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html" class="on">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html" class="on">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>Caso: NAS DS216se</h1>
+<p><strong>Fecha:</strong> 12–13 sep 2026 · <strong>Estado:</strong> ✅ <strong>DESPLEGADO Y MEDIDO en la NAS</strong>
+<strong>Componente:</strong> <strong>lumen-mvm</strong> (este repo; el binario se llamó <code>mvm-nas</code> antes de la fusión) · <strong>Hardware:</strong> Synology DS216se — Marvell PJ4B
+(ARMv7, 800 MHz, 1 núcleo), 256 MB RAM, DSM 7.1.1-42962, <strong>kernel 3.2.101</strong>, solo LAN.</p>
+<hr>
+<h2 id="1-el-punto-de-partida-por-que-parecia-imposible">1. El punto de partida (por qué parecía imposible)</h2>
+<p>Medición del 12-sep-2026 del MVM completo (modo <code>direct</code>, PDB de producción, 205.222 filas):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pico RSS del MVM</td>
+<td><strong>416,7 MB</strong></td>
+</tr>
+<tr>
+<td>RAM total de la DS216se</td>
+<td>256 MB</td>
+</tr>
+<tr>
+<td>RAM libre real con DSM</td>
+<td>~13 MB (available ~88 MB)</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ «No cabe. No es que vaya justo: no entra ni contando el 100 % de la RAM.»
+Conclusión correcta — pero medida con un banco de pruebas que <strong>incluía el intérprete
+Python</strong>: de los 22,5 MB de pico con PDB <em>vacía</em>, ~17 MB eran el propio Python.</p>
+<h2 id="2-la-hipotesis">2. La hipótesis</h2>
+<p>El coste en crudo del MVM era mucho menor que el medido. Sin Python (CLI nativo Rust
+sobre la API directa del crate) y con features mínimas (<code>sqlite</code> sí;
+<code>minreq</code>/<code>rustls</code>/<code>ring</code>/<code>libloading</code> no), un <strong>nodo mínimo</strong> podía caber de sobra.</p>
+<h2 id="3-metodo">3. Método</h2>
+<ul>
+<li>CLI <code>lumen-mvm</code> (entonces <code>mvm-nas</code>): REPL/one-shot sobre <code>Compiler</code> / <code>MemoryHost</code> / <code>Vm</code> (API Rust directa,
+  sin FFI/ctypes/Python). Salida M → stdout; diagnóstico → stderr.</li>
+<li>PDB mínima: 15 filas (SYS/POLI/AGENTES/KANBAN) + 3 rutinas M (<code>SALUDO^NAS</code>, <code>HB^NAS</code>,
+  <code>RESUMEN^NAS</code>; el heartbeat persiste en SQLite).</li>
+<li>Medición instrumentada en el propio binario (<code>--mem</code>): <code>VmHWM</code> en Linux,
+  <code>PeakWorkingSet</code> en Windows — el proceso <strong>se mide a sí mismo</strong>.</li>
+<li>Cross-compile: <strong>Docker</strong> con <code>messense/rust-musl-cross:armv7-musleabi</code> (rustc +
+  musl-cross, gcc 12.4.0 soft-float). La vía <code>cargo zigbuild</code> se probó y <strong>no es
+  utilizable</strong> en la máquina de desarrollo: zig no está instalado y el
+  <code>cargo zigbuild</code> falla con <code>Failed to find zig</code>. Target final:
+  <strong><code>armv7-unknown-linux-musleabi</code></strong> (soft-float, static).</li>
+</ul>
+<h2 id="4-resultados">4. Resultados</h2>
+<h3 id="41-medicion-local-x86_64-referencia">4.1 Medición local (x86_64, referencia)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>PDB</th>
+<th>Filas</th>
+<th>Fichero</th>
+<th>Pico RSS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mini-pdb.db</code></td>
+<td>15</td>
+<td>12 KB</td>
+<td>5,6 MB</td>
+</tr>
+<tr>
+<td><code>mini-pdb-2k.db</code></td>
+<td>2.015</td>
+<td>164 KB</td>
+<td>6,8 MB</td>
+</tr>
+<tr>
+<td><code>mini-pdb-10k.db</code></td>
+<td>10.015</td>
+<td>776 KB</td>
+<td>12,2 MB</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-medicion-en-destino-ds216se-real-13-sep-2026">4.2 🎯 Medición en destino (DS216se) — REAL, 13-sep-2026</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>PDB</th>
+<th>Filas</th>
+<th><strong>Pico VmHWM</strong></th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mini-pdb.db</code></td>
+<td>15</td>
+<td><strong>1,3 MB</strong></td>
+<td>con rutinas cargadas: 1,4 MB</td>
+</tr>
+<tr>
+<td><code>mini-pdb-2k.db</code></td>
+<td>2.015</td>
+<td><strong>2,1 MB</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>mini-pdb-10k.db</code></td>
+<td>10.015</td>
+<td><strong>5,1 MB</strong></td>
+<td>muestra <code>$O</code> (1.000 filas): 5,7 MB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>RAM libre antes/después de toda la batería: 13 → 17 MB (sin impacto; available ~88 MB).</li>
+<li>Criterio de éxito (&lt;25 MB): ✅ <strong>cumplido con margen ×5–20</strong>.</li>
+<li><code>RESUMEN^NAS</code>: 2,5 ms · <code>HB^NAS</code>: ~0,5 s/run (escritura SQLite en soft-float) ·
+  heartbeat persistente <strong>por máquina y entre máquinas</strong> (HB#1 local → #2, #3 en NAS).</li>
+<li>En ARMv7 32-bit el pico es ~⅓ del de x86_64 (menos punteros + soft-float).</li>
+</ul>
+<h2 id="5-bugs-de-plataforma-cazados-y-sus-fixes">5. 🐛 Bugs de plataforma cazados (y sus fixes)</h2>
+<h3 id="51-sigill-en-la-primera-operacion-f64-hard-float">5.1 SIGILL en la primera operación f64 (hard-float)</h3>
+<p><code>armv7-unknown-linux-musleabihf</code> (hard-float) <strong>muere con SIGILL</strong> en la primera operación
+de coma flotante en este PJ4B — pese a que <code>/proc/cpuinfo</code> declara <code>vfp vfpv3 vfpv3d16</code>.
+Repro mínimo: <code>src/bin/float_min.rs</code> (imprime por pasos; el hard muere en v2, el soft llega a v12).</p>
+<p><strong>Fix:</strong> compilar para <strong><code>armv7-unknown-linux-musleabi</code></strong> (soft-float). Sin VFP no hay
+SIGILL posible; el coste es rendimiento en M numérico (aceptable para un nodo demo).</p>
+<h3 id="52-stdtime-panickea-vdso-de-reloj-roto-en-kernel-32">5.2 <code>std::time</code> panickea (vDSO de reloj roto en kernel 3.2)</h3>
+<p>El kernel 3.2.101 de DSM tiene el <strong>vDSO de reloj roto</strong> (devuelve <code>EINVAL</code>); musl confía
+en el vDSO sin fallback → <code>clock_gettime</code> falla → <code>SystemTime::now()</code> panickea
+(y con él, todo arranque del VM: <code>default_rng_state()</code> usa el reloj).</p>
+<p>Diagnóstico: <code>src/bin/time_probe.rs</code> (syscall 263 = OK; syscall 403 = ENOSYS; musl = EINVAL).</p>
+<p><strong>Fix:</strong> <code>src/time_shim.rs</code> — sustituye el símbolo <code>clock_gettime</code> en el binario final y
+usa <strong>directamente el syscall clásico 263</strong> (sin vDSO). Layout <strong>time32</strong> de musl b32/arm
+(<code>{tv_sec: i32, tv_nsec: i32}</code>, 8 bytes — NO <code>{i64,i64}</code>: el llamante lee <code>tv_nsec</code> en
+offset 4). Verificado con <code>src/bin/time_probe_b2.rs</code> (deltas exactos de 500 ms).</p>
+<h3 id="53-notas-de-rendimiento-soft-float">5.3 Notas de rendimiento (soft-float)</h3>
+<ul>
+<li><code>$O</code> en modo directo: <strong>~15,5 ms/fila</strong> en la NAS (1.000 filas = 15,5 s).
+  → datasets de demo pequeños; la <em>carga</em> inicial es instantánea incluso con 10k filas.</li>
+<li>Carga de 10.015 filas: pico 5,1 MB, arranque &lt; 1 s.</li>
+</ul>
+<h3 id="54-validacion-interactiva-y-fixes-del-cli-14-sep-2026">5.4 Validación interactiva y fixes del CLI (14-sep-2026)</h3>
+<p>Batería de <strong>21 casos en destino</strong> (<code>nas_battery.py</code> → <code>tests/battery_report.txt</code>),
+todos en verde. Dos bugs reales corregidos por el camino:</p>
+<ul>
+<li><strong>SEGFAULT con paréntesis desbalanceados</strong> (<code>W ((((</code>): desbordamiento de pila por
+  recursión sobre la MISMA cadena en <code>eval_atom</code> → guarda de profundidad en
+  <code>eval_expr</code> (<code>MAX_EXPR_DEPTH=256</code>) + error limpio «paréntesis desbalanceados».
+  En Windows se veía como «has overflowed its stack»; en la NAS era SIGSEGV (rc=139).</li>
+<li><strong>Los locales no persistían entre líneas del REPL</strong> (<code>S A=5</code> → <code>W A</code> = undefined):
+  ahora el CLI arrastra <code>vars</code> y el estado de <code>$R</code> entre VMs (semántica de proceso
+  MUMPS), y <code>:vars</code> los lista.</li>
+</ul>
+<p>Mejoras de consola: alias <code>-mem</code> y <code>?</code>, <code>:vars</code>, ignorar secuencias ANSI de las
+flechas, sufijo <code>· N slices</code> en one-shot, <code>R/READ</code> con precarga de stdin en modo
+one-shot. Guía completa + limitaciones conocidas:
+<a href="/guia-repl-y-limitaciones.html"><code>guia-repl-y-limitaciones.md</code></a>.</p>
+<h3 id="55-f1-consola-g-estilo-msm-y-fixes-de-core-del-mvm-14-sep-2026">5.5 F1 — Consola <code>%G</code> (estilo MSM) y fixes de core del MVM (14-sep-2026)</h3>
+<p>Implementadas como <strong>rutinas M puras</strong> (recarga en caliente; portables a
+Light/grande) sobre la convención <code>^SYSINFO</code> — el host la siembra <strong>solo en
+memoria</strong> (cero escrituras SQLite) antes de cada comando:
+<code>%G</code> (menú) · <code>%SS</code> (estado) · <code>%GD</code> (directorio de globals) · <code>%GL</code> (subárbol
+recursivo con límite) · <code>%GS</code> (dump como sentencias M, listo para replay en
+otra MVM). Validadas en destino — <strong>batería v3, 27/27 verde</strong>.</p>
+<p>Por el camino, 4 bugs del <strong>core</strong> (<code>implementations/rust/lumen-m-light/src/vm.rs</code>, repo lumen-protocol) cazados con sondas:</p>
+<ol>
+<li><code>D ^RUTINA(args)</code> no bindeaba argumentos al primer label (solo funcionaba
+   <code>D LABEL^RUTINA(args)</code>) → ahora mapeo posicional contra el primer label.</li>
+<li>Las llamadas a etiquetas LOCALES dentro de rutinas (<code>D SUB</code>, <code>D SUB(args)</code>)
+   resolvían contra el programa EXTERIOR → «unknown label»; ahora el programa
+   anidado se activa como contexto durante su ejecución.</li>
+<li><code>parse_global</code> con grupos sucesivos <code>^G(a)(b)</code> (lo que produce la
+   indirección de valor <code>@R(k)</code> sobre una ref con subs) rompía los subíndices
+   (se usaba un único <code>rfind</code>) → parser de grupos de paréntesis.</li>
+<li><strong>Los formales no se restauraban tras la llamada</strong> → la recursión se pisaba
+   sus propios parámetros (N=2→0→0). Ahora save/restore en los 3 caminos de
+   llamada (nivel de proceso MUMPS correcto).</li>
+</ol>
+<p>Estos fixes benefician a <strong>todos los MVM</strong> (Light/grande/edge), no solo al nodo.</p>
+<p>Ampliación (14-sep): editor <strong><code>%E</code></strong> de líneas (<code>^EDIT</code> + <code>:save</code> con recarga en
+caliente y preservación de caja del fichero) y <strong>JIT contenido</strong> — desactivado
+por defecto en el nodo (<code>MVM_NO_JIT=1</code>), con guarda de workspace y sin reintentos
+tras fallo (<code>compilation.rs</code>). Batería v4: <strong>28/28</strong>.</p>
+<h3 id="56-f2-ddp-via-hmac-nodo-hub-14-sep-2026">5.6 F2 — DDP vía HMAC: nodo ↔ hub (14-sep-2026)</h3>
+<p><code>$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")</code> implementado en el host del core
+(<code>host.rs</code> + nuevo <code>ddp_client.rs</code>): HTTP/1.1 plano por <code>TcpStream</code> (<strong>sin
+minreq</strong> — evita rustls/ring en ARM soft-float) + HMAC-SHA256 legacy
+<code>ts+datos+clave</code> (GET firma path+query; POST firma el body exacto). Config en
+caliente: <code>^CONFIG("ddp_peer")</code> + <code>^CONFIG("ddp_hmac_key")</code>; utilidad <code>%DS</code>
+(estado/pull/push). <strong>Validado NAS↔hub</strong> (10.0.0.10:8081, vm_api): health ✓ ·
+pull TESTF2 ✓ (aplicado local) · push ✓ (hub aplicó) · roundtrip ✓.</p>
+<h3 id="57-f2bf2c-httptls-directo-refs-ddp-hub-sql-directo-14-sep-2026">5.7 F2b/F2c — HTTP/TLS directo + refs DDP + hub SQL-directo (14-sep-2026)</h3>
+<ul>
+<li><strong>HTTP/TLS en el nodo</strong>: build con minreq+rustls para ARMv7 soft-float —
+  compila, enlaza y ejecuta (medido en NAS: HTTPS a internet OK, RSS 1,4→2,4 MB,
+  cero SIGILL). La LAN queda bajo allowlist <code>^CONFIG("http_allow")</code> (el guard
+  SSRF del core ya respeta <code>LUMEN_HTTP_ALLOW</code>; el nodo lo cablea en caliente).</li>
+<li><strong>Refs DDP (montajes)</strong>: <code>^CONFIG("mount",NS)=NS_remoto</code> → <code>$G/$O/$D</code> del ns se
+  sirven del hub bajo demanda (chunks de hijos, caché LRU acotada), sin volcar
+  nada a la PDB local. <code>%DM</code> + <code>$DEVICE("ddp:cache")</code>. <code>$D</code> exacto (10/11) con
+  <code>has_value</code>/<code>has_children</code> reales del server.</li>
+<li><strong>Hub vm_api SQL-directo</strong> (causa raíz de lentitud, medida): cada request
+  ejecutaba M → el MVM cargaba la PDB entera (211.567 filas/254 MB) en RAM
+  (~1,5 s/request); los pulls hacían <code>_m_get</code>/<code>_m_has</code> por nodo (85 s KANBAN
+  raíz). Fix: <code>_collect/_push/_cordone/_allocate</code> → SQL directo con
+  encode/decode_subkey; <code>ThreadingHTTPServer</code> + <code>_WRITE_LOCK</code> (contador atómico);
+  launcher con stdout a fichero (deadlock de pipe). Medido: health
+  <strong>1.500→26 ms</strong>, raíz <strong>85 s→64 ms</strong>, chunks 38-54 ms.</li>
+<li><strong>Verificado end-to-end (x86↔hub)</strong>: <code>$G("niche_4","name")</code> = «Consola MVM»
+  (42 ms), <code>$O</code> lista niches, <code>$D</code> 10/1 exactos, escritura local persiste,
+  push/allocate OK. Commit local lumen-protocol <code>7e8ea3b</code>.</li>
+</ul>
+<h3 id="58-suite-de-tests-en-m-hallazgo-dns-y-retry-14-sep-2026">5.8 Suite de tests en M + hallazgo DNS y retry (14-sep-2026)</h3>
+<ul>
+<li><strong>Suite narrativa</strong> (<code>tests/</code>: rutinas <code>T01NODO…TCRONICA</code> + runner + evidencia):
+  8 casos que usan TODAS las piezas del nodo desde M — <code>^SYSINFO</code>, PDB, refs DDP,
+  <code>ddp:push</code>/<code>%DS</code>, <code>http:get</code> (LAN + Jina), <code>llm:call</code> y escala (2.000 filas +
+  recorrido remoto). Ejecutada en destino: <strong>8/8 · pico RSS 1,6–3,2 MB</strong> (256 MB
+  de RAM). Respuestas reales generadas por el nodo en <code>T06</code>/<code>TCRONICA</code>.</li>
+<li><strong>Hallazgo DNS</strong>: la resolución de musl en la NAS falla ESPORÁDICAMENTE
+  (~1 de cada N lookups, «Try again»/<code>EAI_AGAIN</code>, siempre ~101 ms) mientras
+  <code>nslookup</code>/python3 (glibc) resuelven bien. Diagnóstico con sondas propias
+  (<code>dnsprobe/</code>, 12 rondas main+thread): ni threads ni shim — fallo aislado y el
+  MISMO lookup 20 ms después OK (rate-limit/pérdida del primer salto UDP DNS).</li>
+<li><strong>Fix</strong>: <code>minreq_send_retry</code> en el core (host.rs) — reconstruye la request y
+  reintenta hasta 3 veces con backoff SOLO errores de lookup/conexión (aplicado
+  a <code>http_full_request</code>, <code>do_llm_call</code> y <code>smith_llm_call</code>). Con el retry, la
+  suite quedó 8/8 estable (T06 cayó antes justo en un hipo).</li>
+<li><strong>Multi-<code>-r</code></strong>: el CLI acepta <code>-r dir1 -r dir2</code> (rutinas + tests).</li>
+</ul>
+<h3 id="59-f4-el-nodo-late-solo-tareas-programadas-dsm-14-sep-2026">5.9 F4 — El nodo late solo: tareas programadas DSM (14-sep-2026)</h3>
+<ul>
+<li><strong>3 tareas registradas</strong> en el planificador de DSM
+  (<code>/usr/syno/etc/synoschedule.d/root/{4,5,6}.task</code> — el dir es del grupo
+  <code>administrators</code> → el usuario del nodo gestiona los ficheros SIN sudo;
+  <code>synoschedtask --sync</code> sí requiere sudo):</li>
+<li><strong>LUMEN heartbeat</strong> (id=4) — cada <strong>15 min</strong> → <code>f4/run.sh hb</code> → <code>%HB</code>
+    (sella <code>^TNODO("corazon")</code> + push al hub).</li>
+<li><strong>LUMEN sync</strong> (id=5) — cada <strong>hora</strong> → <code>f4/run.sh sy</code> → <code>%SY</code>
+    (push <code>^TNODO</code> + <code>^CRONICA</code> al hub).</li>
+<li><strong>LUMEN watchdog</strong> (id=6) — cada <strong>hora</strong> → <code>f4/run.sh wd</code> → <code>%WD</code>
+    (pico RSS + filas → <code>^SALUD</code>; alerta si pico &gt; 64 MB).</li>
+<li><strong>Verificación E2E</strong> (<code>synoschedtask --run id=N check_time=0 check_status=0</code>):</li>
+<li>heartbeat → <code>latido 67827,5451 -&gt; hub</code> · push <code>{"success": true, "count": 3}</code></li>
+<li>sync → TNODO (3) + <strong>CRÓNICA (10 nodos)</strong> → «sync hecho»</li>
+<li>watchdog → <code>salud: pico 1.3 MB · 77 filas</code> (pico real <code>--mem</code>: 1.7 MB)</li>
+<li><strong>roundtrip del hub</strong>: <code>origen: NAS02 (DS216se)</code> + latido ✓</li>
+<li><strong>Cómo funciona el scheduler de DSM 7.1</strong>: la CLI <code>synoschedtask</code> no tiene
+  <code>--add</code>; las tareas viven como ficheros <code>N.task</code> (clave=valor; el comando va
+  en <code>cmd=</code> <strong>base64</strong>) en <code>synoschedule.d/root/</code>; <code>--sync</code> recarga el demonio.</li>
+<li><strong>Pitfall</strong>: scripts <code>.sh</code> copiados desde Windows llegan con CRLF →
+  <code>/bin/sh^M: bad interpreter</code>; <code>sed -i 's/\r$//'</code> obligatorio en el deploy.</li>
+<li>Evidencia cruda: <code>f4/evidencia/{hb,sy,wd}.log</code> · artefactos: <code>routines/%HB.m</code>
+  <code>%SY.m</code> <code>%WD.m</code> · <code>f4/run.sh</code> · <code>nas_f4_tasks.py</code> · <code>nas_f4_sudo.py</code>.</li>
+</ul>
+<h3 id="510-lumen-conversacional-chat-router-gratis-0-14-sep-2026">5.10 LUMEN conversacional (--chat) + router gratis ($0) (14-sep-2026)</h3>
+<ul>
+<li><strong><code>--chat</code></strong>: consola en lenguaje natural → responde <strong>LUMEN</strong> (persona de
+  los libros + contexto vivo: nodo/versión/PDB/filas/pico/hub). <code>/m &lt;cmd&gt;</code> M
+  directo · <code>/ayuda</code> · <code>/salir</code>. La consulta se rutea por <strong><code>%MR</code></strong>.</li>
+<li><strong><code>%MR</code> (patrón ecos/simulador)</strong>: prueba modelos <strong>OpenRouter <code>:free</code></strong> en
+  orden (<code>^LLMFREE(1..N)</code>): nemotron-3-super-120b → ultra-550b → nex-n2.5-pro →
+  lightning → gemma; <strong>solo si TODOS fallan</strong> → DeepSeek (excepcional). Stats
+  en <code>^ROUTER("stats")</code>; silencioso con <code>^QUIET("mr")=1</code>. <code>minimax-m3:free</code> ya
+  no existe (verificado); se usan los gratis que van bien.</li>
+<li><strong>Verificado en la NAS</strong>: «Soy LUMEN, el nodo que reside en la NAS Synology
+  DS216se…» (46 s en frío / 2,3 s) y «el estado del nodo se consulta con %SS»;
+  router: free_ok=2 · fail=0 (nemotron-3-super-120b, <strong>$0</strong>).</li>
+<li><strong>Quircs M-Light cazados</strong> (para futuras rutinas): <code>$L(str,",")</code> devuelve
+  longitud, no piezas; <code>$P</code> fuera de rango <strong>repite</strong> la última pieza (no
+  devuelve <code>""</code>); <code>D</code> sin argumentos seguido de código en la misma línea rompe
+  el parser; <strong>3+ args en el label de entrada no bindean</strong> (máx 2); un
+  <code>^QUIET</code> residual de un proceso abortado silencia los siguientes.</li>
+</ul>
+<h3 id="511-f5-agentes-roster-creacion-nativa-y-voz-prestada-14-sep-2026">5.11 F5 — Agentes: roster, creación nativa y voz prestada (14-sep-2026)</h3>
+<p>El nodo entra al <strong>registro de agentes del ecosistema</strong> (<code>^AGENTES("routing")</code>):</p>
+<ul>
+<li><strong>Rutinas M nuevas</strong> (puras, portables): <code>%AG</code> (roster nodo + ecosistema;
+  <code>D ^%AG("R")</code> → <code>ddp:pull</code> y refresca), <code>%NA</code> (crear agente nativo — identidad
+  vía <code>%MR</code> gratis — + <code>^PERSONALITY</code> + routing <code>"nodo"</code>; ficha con <code>D ^%NA(slug)</code>),
+  <code>%AV</code> (voz prestada: <code>$DEVICE("ddp:agent")</code> → <code>POST /ddp/agent/chat</code> del hub
+  con HMAC; resuelve workers y modos de Poli; tiempo de espera 120 s).</li>
+<li><strong>Core</strong> (<code>lumen-m-light</code>): acción <code>ddp:agent</code> en <code>host.rs</code> + timeout de lectura
+  configurable en <code>ddp_client.rs</code>.</li>
+<li><strong>Chat</strong> (<code>main.rs</code>): modos <code>/ag</code>, <code>/ag &lt;slug&gt;</code>, <code>/nuevo slug: brief</code>,
+  <code>/voz slug: msg</code>; el system prompt pasa a ser la identidad del agente activo
+  (<code>^PERSONALITY(slug,"identity")</code>). <strong><code>--chat &lt;slug&gt;</code></strong> (o <code>--chat=slug</code>)
+  <strong>arranca ya en modo agente</strong> — verificado en la NAS: <code>(vigia) »</code> responde en
+  su voz, <code>/ag</code> lista los 24 agentes, <code>/ag lumen</code> vuelve (evidencia
+  <code>f5/evidencia-chat-agente.txt</code>).</li>
+<li><strong>F5c — agencia del chat</strong>: rediseño de prompts = persona + <strong>CONDUCTA</strong>
+  (nunca recetas M; ofrecerse; anti-invención) + <strong>contexto vivo RAG-lite</strong>
+  (nodo/filas/pico, hub+último latido, agentes, <code>^SALUD</code>, <code>^CRONICA</code>, stats del
+  router, lista REAL de rutinas y devices) + protocolo <strong><code>§HACER</code></strong>: el modelo
+  propone un comando, el chat pide confirmación («sí») y <strong>LO EJECUTA</strong> (las
+  expresiones sueltas tipo <code>$DEVICE(…)</code> se envuelven en <code>W …,!</code>), devolviendo el
+  resultado al modelo para que lo cuente en su voz. Verificado local: fetch real
+  de <code>https://example.com</code> (200) iniciado por el propio chat. Lección: al
+  inyectar texto en strings M, doblar comillas y <strong>no dejar comillas huérfanas</strong>
+  (una <code>"</code> suelta en la plantilla cerraba el string y el <code>;</code> comentaba el resto).</li>
+</ul>
+<p><strong>3 bugs reales del core cazados con el E2E</strong> (19/19 tras los fixes):</p>
+<ol>
+<li><strong>Strip de marcadores DO por SUBCADENA</strong> (vía <code>D ^RUTINA(args)</code>): quitaba
+   <code>" D S"</code>/<code>" D F"</code>/… de líneas como <code>D SUB^X</code> → los labels que empiezan por
+   <code>S/I/F/D/K/Q/N/W/Z</code> se comían la <code>D</code> (<code>undefined variable: SUB^…</code>). Fix:
+   exigir <strong>palabra completa</strong>. Solo afectaba a la vía inline.</li>
+<li><strong><code>exec_for</code> pisaba <code>state.ip</code> al ceder</strong> (device/LLM dentro de un FOR): el
+   <code>run_slice</code> hacía <code>ip -= 1</code> sobre el ip pisado → <strong>underflow</strong> cuando la
+   llamada estaba en el índice 0 de un programa one-shot (muerte a los ~100 ms
+   con «completed · 2 slices»). Fix: no pisar <code>state.ip</code> cuando <code>inline_depth &gt; 0</code>.</li>
+<li><strong>Resume de frames inline anidados</strong>: con <code>D ^NA</code> → <code>D ^MR</code> (dos frames con
+   <code>first_line=1</code>) el resume cogía el frame <strong>más profundo</strong> (<code>position</code>). Fix:
+   <code>rposition</code> (el último) — cada nivel consume su frame.</li>
+</ol>
+<p><strong>Hub</strong> (<code>vm_api.py</code>): <code>_agent_registry_get</code> hacía lookup exacto por subkey
+canónica, pero el MVM escribe con terminador <code>\xff</code> extra → «no registrado».
+Fix: <strong>fallback tolerante</strong> (escaneo del rango <code>routing</code> + comparación por
+subkey decodificada). Hub reiniciado con el fix el 14-sep.</p>
+<p><strong>Verificado en la NAS</strong> (evidencia en <code>f5/</code>): roster con <strong>23 agentes</strong> del
+ecosistema (+ <code>vigia</code> local = 24) · <code>vigia</code> creado en la propia NAS (identidad
+994 chars, $0, 9,5 s) · <strong>voz prestada NAS→porto</strong>: <em>«Recibido, Porto operativo.
+Mensaje íntegro vía DDP desde el nodo NAS DS216se — sin ruido ni truncamiento en
+el payload.»</em> (~28 s; primera prueba 68 s con análisis de datos reales del
+ecosistema). Batería completa tras el deploy: <strong>22/22</strong> (+1 negativo esperado).
+E2E local aislado (hub test :8199 + eco): <strong>19/19</strong>.</p>
+<h3 id="512-f6-tui-ss-top-y-defaults-14-sep-2026">5.12 F6 — TUI, %SS top y defaults (14-sep-2026)</h3>
+<ul>
+<li><strong>Defaults</strong> (<code>apply_defaults</code>): sin <code>-p</code>/<code>-r</code> el binario carga <code>mini-pdb.db</code> +
+  <code>routines/</code> (cwd o junto al binario). Los tests pasan rutas explícitas (sin cambio).</li>
+<li><strong><code>sys:top</code></strong> (core, <code>host.rs</code>): <code>$DEVICE("sys:top")</code> → <code>pid/uptime_s/rss_kb/hwm_kb/
+  threads/fds/cpu_ticks/cpu_pct/load1-5-15/mem_total_kb/mem_avail_kb</code> leídos de
+  <code>/proc</code> (Linux); en otros S.O. solo <code>pid</code>.</li>
+<li><strong><code>%SS</code> v2</strong>: SYSTEM STATUS estilo MSM con proceso, sistema, PDB, jobs (%WD/%SY/%HB),
+  DDP, router y agentes. <strong>Quirk cazado</strong>: <code>$P</code> de M-Light devuelve el string ENTERO
+  cuando el delimitador no existe (no «») → guarda <code>I $P(T,K_"=",1)=T Q "n/d"</code>
+  (mismo patrón que <code>$$EXT^%AG</code>).</li>
+<li><strong><code>/top [n]</code></strong>: <code>D ^%SS</code> en bucle (2 s), limpia pantalla en tty (ANSI).</li>
+<li><strong>TUI</strong>: <code>paint()</code>/<code>spinner_start()</code>/<code>answer()</code> — naranja 256 (<code>38;5;173</code>), dim,
+  spinner «✻ ✳ ✶» en hilo con verbos, acciones <code>⏺ hacer(...)</code>, resultados <code>⎿</code> (8
+  líneas máx), bala <code>⏺</code> en respuestas. Todo plano si <code>!isatty</code> (pipes intactos).</li>
+</ul>
+<h3 id="513-f7-rag-local-tf-idf-14-sep-2026">5.13 F7 — RAG local TF-IDF (14-sep-2026)</h3>
+<ul>
+<li><strong>Core</strong> (<code>host.rs</code>): <code>$DEVICE("rag:query","pregunta",[ns],[k])</code> — lee
+  <code>^RAG("doc",id,"texto")</code> de <code>self.values</code>, tokeniza (lowercase + alnum +
+  stopwords ES + ≥3 chars), calcula df/idf y puntúa Σ tf_norm·idf² por doc;
+  devuelve líneas <code>— [id] (s=…) texto</code>. <code>rag:stats</code> → <code>docs=N;chars=M</code>.
+  Sin red y sin dependencias — válido para ARMv7 musl + 256 MB.</li>
+<li><strong><code>%RAG</code></strong>: <code>D RAGIDX^%RAG("CRONICA")</code> (indexa <code>^CRONICA(ts,"texto")</code> →
+  <code>^RAG("doc","CRONICA:ts",…)</code>), <code>D ^%RAG("pregunta")</code> (contexto → <code>%MR</code> con
+  <em>«responde breve, cita [id], no copies»</em>), <code>D ^%RAG("stats")</code>. En el chat:
+  <code>/rag</code>, <code>/ragidx</code>; el contexto vivo incluye el estado del corpus.</li>
+<li><strong>Verificado NAS</strong>: 5 docs reales de la crónica (1714 chars) → respuesta
+  sintetizada con citas («entre 56 y 71 filas… latido del hub por DDP…
+  llm:call») vía free; y por el chat <code>/rag</code> (21 s free). Corpus = ns <code>^RAG</code>
+  → sincronizable por DDP.</li>
+<li>Nota: los modelos free a veces parafrasean de más o copian el contexto; el
+  prompt pide brevedad (1-3 frases) y cita.</li>
+</ul>
+<p><strong>F7b — libros indexados (14-sep-2026)</strong>: <code>build_books_rag.py</code> extrae el texto de
+<code>libros-cadenceslab/dist/libro/&lt;libro&gt;/&lt;cap&gt;/index.html</code> (<code>&lt;article id="readerContent"&gt;</code>),
+trocea 3.200 chars (solape 200) → <code>corpus_rag.m</code> (<strong>12 libros, 189 caps, 570 docs,
+1,48 MB</strong>). Import en la NAS ~130 s (21× el PC — ARM softfloat) y <strong>push al hub</strong>
+(<code>D ^%DS("RAG","U")</code> → <code>{"success": true, "count": 1000}</code>). Retrieval con el corpus
+completo: 192 ms (PC) · <strong>820 ms (NAS)</strong>. Preguntas verificadas: <em>«Smith… router
+destinado a enlazar con otra PDB… [V10-LA-MAQUINA:c13:p2]»</em> · <em>«La octava capa…
+insinuada por el modelo de Marina… [V10-LA-MAQUINA:c18:p1]»</em>. ⚠️ Lección paramiko:
+los procesos largos en la NAS mueren al desconectar. Se lanzan con <code>setsid nohup</code>,
+la entrada desde <code>/dev/null</code> y en segundo plano; el avance se sigue por polling en
+la misma sesión (reanudar es idempotente).</p>
+<h3 id="514-f8-device-ssh-el-nodo-tiene-manos-16-sep-2026">5.14 F8 — Device SSH: el nodo tiene manos (16-sep-2026)</h3>
+<p>Idea de Gonzalo (15-sep): «quiero las MVM tengan un Device telnet o ssh». PoC
+SSH implementado y verificado E2E por la mañana del 16-sep:</p>
+<ul>
+<li><strong>Core</strong> (<code>lumen-m-light</code>): módulo nuevo <code>ssh.rs</code> + arm <code>"ssh"</code> en
+  <code>MemoryHost::device_call</code> (feature gate <code>ssh</code>, opt-in; no entra en WASM).
+  <code>$DEVICE("ssh:exec","user@host","comando",[timeout_s])</code> spawnea el cliente
+  <code>ssh</code> del sistema (<code>BatchMode=yes</code>, <code>ConnectTimeout=8</code>, <code>accept-new</code>,
+  <code>ServerAlive…</code>), drena stdout/stderr con cap de 4 KB, timeout duro
+  (15 s def / 120 máx) con kill; salida combinada + <code>[ssh rc=N]</code> si ≠0.
+  Allowlist <code>^CONFIG("ssh_allow")</code> (separada por comas, <code>user@host</code>);
+  <code>localhost</code> siempre permitido. 4 tests unitarios (<code>--features ssh</code> → 4/4).</li>
+<li><strong>Rutina</strong> <code>%SH</code>: <code>D ^%SH</code> (ayuda + allowlist), <code>D TOP^%SH</code> (demo), y
+  <code>D ^%SH("user@host","comando")</code> (exec libre).</li>
+<li><strong>E2E verificado</strong>:</li>
+<li>PC→NAS desde el MVM x86: <code>DESDE-MVM en NAS02 como admin</code> (975 ms).</li>
+<li><strong>NAS (ARM, binario desplegado)</strong>: <code>D TOP^%SH</code> → uptime real vía ssh
+    localhost (723 ms); <code>D ^%SH("localhost","uname -a; echo demo-ok")</code> →
+    <code>Linux NAS02 3.2.101 armv7l GNU/Linux synology_armada370_216se</code>.
+    El residente <code>--cron</code> fue relanzado por el keeper con el binario nuevo.</li>
+<li><strong>Piezas</strong>: clave ed25519 propia de <code>admin</code> generada EN la NAS (añadida
+  a su <code>~/.ssh/authorized_keys</code>; HOME=<code>/var/services/homes/admin</code>) y clave
+  del PC subida por paramiko.</li>
+<li>⚠️ <strong>SFTP del DSM deshabilitado</strong> → subidas por <code>cat-over-ssh</code> (sesión
+  paramiko: <code>exec_command("cat &gt; fichero")</code> + <code>sendall</code>); swap del binario en
+  uso con el truco <code>mv -f</code>.</li>
+<li>Fase 2: telnet (legacy LAN) · promoción de <code>ssh</code> a feature default si
+  convence · más hosts en <code>^CONFIG("ssh_allow")</code>.</li>
+</ul>
+<h2 id="6-reproduccion">6. Reproducción</h2>
+<pre><code class="language-bash"># 1. Sembrar las PDBs (wrapper Python del ecosistema)
+python seed_mini.py
+python seed_mini.py --db mini-pdb-2k.db  --extra-rows 2000
+python seed_mini.py --db mini-pdb-10k.db --extra-rows 10000
+
+# 2. Build local
+cargo build --release
+
+# 3. Cross para la NAS (SOFT-FLOAT obligatorio)
+#    Por Docker: la vía `cargo zigbuild` NO está disponible en la máquina de
+#    desarrollo (zig no instalado) y se abandonó tras comprobarlo. La imagen
+#    messense/rust-musl-cross trae rustc + musl-cross con gcc soft-float.
+#    Target dir FUERA del repo para no ensuciarlo.
+MSYS_NO_PATHCONV=1 docker run --rm \
+  -v &quot;$PWD&quot;:/home/rust/src \
+  -v $HOME/ct-build-armv7:/home/rust/target \
+  -e CARGO_TARGET_DIR=/home/rust/target \
+  -w /home/rust/src \
+  messense/rust-musl-cross:armv7-musleabi \
+  cargo build --release --target armv7-unknown-linux-musleabi
+# coste medido: 10 m 32 s (2026-12-11, L13)
+
+# 4. Verificar el ELF antes de enviarlo: EM_ARM, flags 0x5000200 (soft-float),
+#    estático, 32 bits. Un hard-float muere con SIGILL en la primera operación.
+python $HOME/elfcheck.py \
+  $HOME/ct-build-armv7/armv7-unknown-linux-musleabi/release/lumen-mvm
+
+# 5. Despliegue (SSH). La NAS NO tiene subsistema sftp: `scp` falla con
+#    &quot;subsystem request failed on channel 0&quot;. Se envía por tubería y se
+#    comprueba el hash en destino.
+cat lumen-mvm | ssh nasdedavid@192.168.1.14 'cat &gt; /volume1/backup/neferu/lumen-mvm.new'
+ssh nasdedavid@192.168.1.14 'chmod +x /volume1/backup/neferu/lumen-mvm.new &amp;&amp; sha256sum /volume1/backup/neferu/lumen-mvm.new'
+</code></pre>
+<h2 id="7-trazabilidad">7. Trazabilidad</h2>
+<ul>
+<li>Decisión: thinking server (nodo mínimo sujeto a medición → <strong>medido y aceptado</strong>).</li>
+<li>Kanban: <code>task_133</code> (nicho «Consola MVM») · <code>task_141</code> (F2c + hub SQL-directo).</li>
+<li>Skill: <code>mvm-rust-dev</code> §«CLI mínimo» + <code>references/cli-minimo-nas.md</code>.</li>
+<li>Repo: <code>github.com/GonzaloMonzonC/lumen-mvm</code> (privado). El histórico
+  <code>github.com/GonzaloMonzonC/mvm-nas</code> quedó <strong>archivado en solo lectura</strong> el
+  2026-12-11: no mandar ahí a nadie, era el mismo servidor con otro nombre.</li>
+</ul>
+<h2 id="8-proximos-pasos-opcionales">8. Próximos pasos (opcionales)</h2>
+<ul>
+<li>[ ] Heartbeat programado en la NAS (DSM Task Scheduler) como demo continua.</li>
+<li>[ ] Commit upstream de los parches locales de <code>lumen-m-light</code> (stubs <code>minreq</code> + guarda anti-desbordamiento en <code>eval_expr</code>).</li>
+<li>[ ] Ejecutar <code>nas_battery.py</code> tras cada cambio del binario (v6: 36 casos; v5 verde 14-sep-2026).</li>
+<li>[x] HTTP/LLM en el nodo: <strong>hecho</strong> (minreq+TLS, F2b — keys del LLM por env del proceso).</li>
+</ul></main>
+<footer class="nav">
+<a href="/exponer-un-nodo.html">← Exponer un nodo</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Caso%3A%20NAS%20DS216se%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fcaso-nas-ds216se" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

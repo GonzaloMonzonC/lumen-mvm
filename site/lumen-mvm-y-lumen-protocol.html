@@ -1,0 +1,335 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Los dos repositorios · LUMEN</title>
+<meta name="description" content="No son versiones de lo mismo: son el mismo motor con dos propósitos.">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/lumen-mvm-y-lumen-protocol">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Los dos repositorios · LUMEN">
+<meta property="og:description" content="No son versiones de lo mismo: son el mismo motor con dos propósitos.">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/lumen-mvm-y-lumen-protocol">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Los dos repositorios · LUMEN">
+<meta name="twitter:description" content="No son versiones de lo mismo: son el mismo motor con dos propósitos.">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">Los dos repositorios</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html" class="on">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html" class="on">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>Los dos repositorios</h1>
+<p><strong>Qué es cada uno y cómo se relacionan.</strong></p>
+<hr>
+<blockquote>
+<p><strong>La pregunta que este documento responde.</strong> Al llegar aquí surge de inmediato:
+<em>«esto se parece mucho a <code>lumen-protocol</code> — ¿en qué se diferencian? ¿por qué dos
+repositorios?»</em></p>
+</blockquote>
+<hr>
+<h2 id="1-la-respuesta-en-una-frase">1. La respuesta en una frase</h2>
+<blockquote>
+<p><strong><code>lumen-protocol</code> es la LIBRERÍA.</strong> El motor M-Light, la PDB, el transporte,
+la identidad de flota. MIT, pública, sin binario que arrancar.</p>
+<p><strong><code>lumen-mvm</code> es el PRODUCTO.</strong> Un binario que envuelve ese motor y arranca en
+un aparato real: consola M, gateway OpenAI-compatible, servidor MCP, y una PDB
+propia al lado.</p>
+</blockquote>
+<p><strong>No son versiones de lo mismo: son el mismo motor con dos propósitos.</strong> El
+protocolo define <em>cómo hablan</em> los agentes; este repo resuelve <em>cómo cualquier máquina se
+convierte en un nodo sin instalar nada</em>.</p>
+<hr>
+<h2 id="2-no-es-una-opinion-es-una-dependencia-de-compilacion">2. No es una opinión: es una dependencia de compilación</h2>
+<p>Este repo <strong>consume</strong> <code>lumen-protocol</code> como librería, por git:</p>
+<pre><code class="language-toml">[dependencies]
+lumen-m-light = { git = &quot;https://github.com/GonzaloMonzonC/lumen-protocol&quot;,
+                  branch = &quot;main&quot;, default-features = false,
+                  features = [&quot;sqlite&quot;, &quot;minreq&quot;, &quot;ssh&quot;, &quot;zroutines&quot;, &quot;spawn&quot;, &quot;lmdb&quot;] }
+lumen-nodo    = { git = &quot;https://github.com/GonzaloMonzonC/lumen-protocol&quot;, branch = &quot;main&quot; }
+lumen-znet    = { git = &quot;https://github.com/GonzaloMonzonC/lumen-protocol&quot;, branch = &quot;main&quot; }
+</code></pre>
+<p>Consecuencia práctica: <code>git clone</code> + <code>cargo build</code> <strong>funciona sin nada más</strong> —
+cargo trae el protocolo solo. No hace falta clonar repos hermanos a mano ni
+registrar crates.</p>
+<p>Y esa dependencia va en un solo sentido: <strong>el protocolo no sabe que este repo
+existe.</strong> Aquí se eligen las <em>features</em> que el nodo necesita (<code>lmdb</code>, <code>minreq</code>,
+<code>ssh</code>, <code>spawn</code>) y todo lo que hay alrededor: la consola, el gateway, el MCP y el
+despliegue. El protocolo aporta el motor; este repo, el binario.</p>
+<hr>
+<h2 id="3-los-dos-lado-a-lado">3. Los dos, lado a lado</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>lumen-protocol</strong></th>
+<th><strong>lumen-mvm</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qué es</strong></td>
+<td>la <strong>librería</strong> y la especificación</td>
+<td><strong>un producto</strong>: un binario que arranca</td>
+</tr>
+<tr>
+<td><strong>Pregunta que responde</strong></td>
+<td><em>¿cómo hablan los agentes entre sí?</em></td>
+<td><em>¿cómo hago que este PC viejo sea un nodo?</em></td>
+</tr>
+<tr>
+<td><strong>Alcance</strong></td>
+<td>multi-lenguaje: C#, PHP, Python, Rust, TypeScript</td>
+<td>un lenguaje: Rust, estático</td>
+</tr>
+<tr>
+<td><strong>Entregable</strong></td>
+<td>crates y MCP server para instalar en Hermes</td>
+<td>un <strong>binario</strong> (7,4 MB x64 · 5,8 MB ARMv7, medido 9-dic-2026)</td>
+</tr>
+<tr>
+<td><strong>Plataformas</strong></td>
+<td>donde corra el lenguaje anfitrión</td>
+<td>x64, ARMv7 soft-float, musl estático</td>
+</tr>
+<tr>
+<td><strong>Expone</strong></td>
+<td>protocolo, transporte, identidad</td>
+<td>consola M, <code>/v1/chat/completions</code>, <code>/mcp</code></td>
+</tr>
+<tr>
+<td><strong>Licencia</strong></td>
+<td>MIT</td>
+<td>MIT <em>or</em> Apache-2.0 (dual)</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="4-que-usa-este-repo-del-protocolo">4. Qué usa este repo del protocolo</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Del protocolo</th>
+<th>Para qué en el nodo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lumen-m-light</code></td>
+<td>el motor M-Light: <code>$O</code>, <code>$D</code>, <code>$G</code>, arrays, <code>$DEVICE</code></td>
+</tr>
+<tr>
+<td><code>lumen-m-light::host</code></td>
+<td>la PDB sobre LMDB o SQLite (mmap, sin precarga)</td>
+</tr>
+<tr>
+<td><code>lumen-flota</code></td>
+<td>anuncio firmado ed25519, identidad del nodo, capacidades</td>
+</tr>
+<tr>
+<td><code>lumen-nodo</code></td>
+<td>hechos firmados, cadena de hashes, <code>^FLOTA</code>, <code>mcp_run</code></td>
+</tr>
+<tr>
+<td><code>lumen-znet</code></td>
+<td>transporte QUIC y réplica de hechos por referencia</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lo que este repo añade encima:</strong> el CLI (<code>-p</code>, <code>-r</code>, <code>-e</code>, <code>--serve</code>, <code>--chat</code>,
+<code>--cron</code>), el gateway compatible con OpenAI, el servidor MCP del nodo, el RAG
+sobre <code>^RAG</code>, y el empaquetado para hardware concreto.</p>
+<hr>
+<h2 id="5-y-si-solo-quiero-el-protocolo">5. ¿Y si solo quiero el protocolo?</h2>
+<p>Entonces no necesitas este repo. Ve a
+<a href="https://github.com/GonzaloMonzonC/lumen-protocol"><code>lumen-protocol</code></a> y usa los
+crates directamente: tendrás el motor M-Light y la PDB <strong>sin</strong> el gateway ni el
+servidor MCP del nodo, en tu propio proceso y con tu propio ciclo de vida.</p>
+<p>Este repo existe porque <strong>arrancar</strong> un nodo —con su puerto, su PDB, su
+descubrimiento y su servicio— es un trabajo distinto al de incrustar un motor.</p></main>
+<footer class="nav">
+<a href="/caso-nas-ds216se.html">← Caso: NAS DS216se</a>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=Los%20dos%20repositorios%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Flumen-mvm-y-lumen-protocol" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

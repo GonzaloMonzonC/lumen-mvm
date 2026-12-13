@@ -1,0 +1,384 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De cero a un nodo · LUMEN</title>
+<meta name="description" content="La vía rápida: descargarlo. No hay nada que instalar — es un ejecutable estático.">
+<link rel="canonical" href="https://lumen-mvm.pages.dev/empezar">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0f'/><path d='M11.5 7.5v17h10' fill='none' stroke='%2322d3ee' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LUMEN">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="De cero a un nodo · LUMEN">
+<meta property="og:description" content="La vía rápida: descargarlo. No hay nada que instalar — es un ejecutable estático.">
+<meta property="og:url" content="https://lumen-mvm.pages.dev/empezar">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="De cero a un nodo · LUMEN">
+<meta name="twitter:description" content="La vía rápida: descargarlo. No hay nada que instalar — es un ejecutable estático.">
+
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
+--dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
+*{box-sizing:border-box}
+/* barras de desplazamiento: las del tema, no las nativas del sistema.
+   Las nativas claras (con flechas) rompian el negro del resto de la pagina. */
+html{scrollbar-color:#2b2b3b var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262634;border:3px solid transparent;border-radius:99px;
+ background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a3a52;border:3px solid transparent;
+ background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+pre::-webkit-scrollbar,pre::-webkit-scrollbar-track{background:transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:#2a2a3a;border:2px solid transparent;
+ background-clip:content-box}
+pre::-webkit-scrollbar-thumb:hover{background:#3d3d55;border:2px solid transparent;
+ background-clip:content-box}
+body{margin:0;background:var(--bg);color:var(--tx2);min-height:100vh;
+ font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,211,238,.05),transparent 70%),
+  linear-gradient(to right,rgba(26,26,36,.55) 1px,transparent 1px),
+  linear-gradient(to bottom,rgba(26,26,36,.55) 1px,transparent 1px);
+ background-size:100% 100%,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1260px;margin:0 auto;
+ gap:2.4rem;padding:0 1.4rem}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+ padding:1.3rem 0 1rem;border-bottom:1px solid var(--line);position:relative}
+header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple))}
+header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx)}
+header.top .brand span{color:var(--cyan)}
+header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--faint)}
+nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
+ overflow:auto;padding:1.1rem 0 3rem;font-size:.92rem}
+/* .idx vale para el indice lateral Y para el desplegable de movil: antes solo
+   se estilaba "nav.side a", asi que en pantallas pequenas los enlaces del
+   <details> salian en linea, pegados unos a otros, sin separacion. */
+.idx h4{margin:1.4rem 0 .45rem;font:.68rem/1 "JetBrains Mono",monospace;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.idx a{display:block;padding:.26rem 0;color:var(--tx2);border-left:2px solid transparent;
+ padding-left:.7rem;margin-left:-.7rem;transition:color .2s,border-color .2s}
+.idx a:hover{color:var(--tx);text-decoration:none;border-color:var(--line)}
+.idx a.on{color:var(--cyan);border-color:var(--cyan);font-weight:500}
+main{padding:1.7rem 0 6rem;min-width:0}
+main h1{font:600 2rem/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--tx);margin:.1rem 0 1.5rem}
+main h2{font:600 1.28rem/1.3 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);
+ margin:2.6rem 0 .8rem;padding-top:.9rem;border-top:1px solid var(--line)}
+main h3{font:600 1.02rem/1.4 Inter,sans-serif;color:var(--tx);margin:1.8rem 0 .5rem}
+main p,main li{max-width:76ch;color:var(--tx2)}
+main strong{color:var(--tx)}
+main ul,main ol{padding-left:1.2rem}
+main li::marker{color:var(--faint)}
+code{font-family:"JetBrains Mono",monospace;background:#0e0e14;border:1px solid var(--line);
+ border-radius:5px;padding:.1em .38em;font-size:.86em;color:var(--cyan)}
+pre{background:#08080c;border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;
+ overflow:auto;font-size:.845rem;line-height:1.65;position:relative}
+pre code{background:none;border:0;padding:0;color:var(--tx2);font-size:inherit}
+blockquote{margin:1.3rem 0;padding:.7rem 1.1rem;border-left:2px solid var(--cyan);
+ background:rgba(34,211,238,.045);border-radius:0 10px 10px 0;color:var(--dim)}
+blockquote p{margin:.35rem 0;max-width:76ch}
+blockquote strong{color:var(--tx)}
+.tabla{overflow:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#0e0e15;color:var(--tx);font:600 .78rem/1.4 "JetBrains Mono",monospace;
+ letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(34,211,238,.03)}
+footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
+ border-top:1px solid var(--line);padding:1.5rem 0 3rem;font-size:.92rem}
+.hero{padding:3.2rem 0 2rem;max-width:72ch}
+.hero .kicker{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--cyan);margin-bottom:1.1rem}
+.hero h1{font:600 2.7rem/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:0 0 1.1rem;color:var(--tx)}
+.hero p{font-size:1.06rem;color:var(--dim);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:2.2rem 0}
+.card{display:block;border:1px solid var(--line);background:rgba(17,17,24,.8);border-radius:14px;
+ padding:1rem 1.1rem;transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
+.card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
+.card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+details.mob{display:none}
+footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
+ padding:1.3rem 0 2.6rem;font-size:.86rem;color:var(--faint)}
+footer.site .quien{max-width:34ch}
+footer.site a{color:var(--dim)}
+footer.site a:hover{color:var(--cyan);text-decoration:none}
+footer.site .acciones{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+footer.site .acciones a{white-space:nowrap}
+@media(max-width:880px){
+ .wrap{grid-template-columns:1fr;gap:0}
+ nav.side{position:static;max-height:none;display:none;border-bottom:1px solid var(--line)}
+ nav.side.open{display:block}
+ details.mob{display:block;margin:.9rem 0;color:var(--dim);font-size:.95rem}
+ details.mob summary{cursor:pointer;padding:.55rem 0;color:var(--tx2)}
+ /* el indice desplegable: misma separacion por entrada que en escritorio,
+    pero con mas area de toque */
+ details.mob .idx{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem}
+ details.mob .idx h4:first-child{margin-top:.7rem}
+ details.mob .idx a{padding:.45rem 0}
+ .hero h1{font-size:2rem}
+ main h1{font-size:1.6rem}
+ footer.site{font-size:.82rem}
+}
+</style></head><body><div class="wrap" id="top">
+<header class="top"><div class="brand">LUMEN <span>·</span> documentación</div>
+<div class="sub">De cero a un nodo</div></header>
+<details class="mob"><summary>Índice</summary><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html" class="on">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></details>
+<nav class="side"><div class="idx"><h4>Empezar</h4>
+<a href="/empezar.html" class="on">De cero a un nodo</a>
+<a href="/como-funciona-todo.html">Cómo funciona todo</a>
+<a href="/indexar-tu-corpus.html">Indexar tu corpus</a>
+<h4>El lenguaje</h4>
+<a href="/manual-mvm.html">Manual del MVM</a>
+<a href="/manual-semantica.html">Semántica de los símbolos</a>
+<a href="/guia-repl-y-limitaciones.html">REPL y limitaciones</a>
+<a href="/auto-mejora-self.html">Auto-mejora (%SELF)</a>
+<a href="/parser-mlight-fallos.html">Fallos del parser</a>
+<h4>El gateway</h4>
+<a href="/servidor-llm.html">Introducción</a>
+<a href="/servidor-llm-01-diseno.html">Diseño</a>
+<a href="/servidor-llm-02-api.html">API</a>
+<a href="/servidor-llm-03-claves.html">Claves y roles</a>
+<a href="/servidor-llm-04-memoria-rag.html">Memoria y corpus</a>
+<a href="/servidor-llm-05-flota-mcp.html">Flota y MCP</a>
+<a href="/servidor-llm-06-operacion.html">Operación</a>
+<a href="/servidor-llm-07-foro.html">El foro entre nodos</a>
+<a href="/servidor-llm-08-rutas-dinamicas.html">Rutas dinámicas</a>
+<a href="/servidor-llm-09-relay.html">El relay entre nodos</a>
+<h4>La base</h4>
+<a href="/pdb-espacios-de-nombres.html">Espacios de nombres</a>
+<a href="/pdb-pasar-la-db-por-puntero.html">Pasar la base</a>
+<a href="/cron-interno.html">Trabajos periódicos</a>
+<a href="/arbol-conocimiento.html">Árbol de conocimiento</a>
+<h4>Operar</h4>
+<a href="/operacion-diagnostico.html">Diagnóstico</a>
+<a href="/exponer-un-nodo.html">Exponer un nodo</a>
+<a href="/caso-nas-ds216se.html">Caso: NAS DS216se</a>
+<a href="/lumen-mvm-y-lumen-protocol.html">Los dos repositorios</a>
+<h4>Mediciones</h4>
+<a href="/embeddings-en-el-nodo.html">Embeddings en el nodo</a>
+<a href="/rag-semantico-medicion.html">¿Mejora el RAG semántico?</a>
+<a href="/expansion-de-consulta-medida.html">Expansión de consulta</a></div></nav>
+<main><h1>De cero a un nodo</h1>
+<p>Cinco minutos, sin configuración. Todo lo que hay aquí está ejecutado y medido
+(10-dic-2026, x64 Windows y ARMv7 DSM).</p>
+<h2 id="1-conseguir-el-binario">1. Conseguir el binario</h2>
+<p><strong>La vía rápida: descargarlo.</strong> No hay nada que instalar — es un ejecutable estático.</p>
+<pre><code class="language-bash">curl -L -o lumen-mvm \
+  https://github.com/GonzaloMonzonC/lumen-mvm/releases/latest/download/lumen-mvm-x86_64-linux-musl
+chmod +x lumen-mvm
+</code></pre>
+<p><strong>Si prefieres compilarlo</strong> (necesitas Rust y git):</p>
+<pre><code class="language-bash">git clone https://github.com/GonzaloMonzonC/lumen-mvm
+cd lumen-mvm
+cargo build --release --bin lumen-mvm     # deja target/release/lumen-mvm
+</code></pre>
+<p>Deja un binario de ~7,4 MB (x64) o ~5,9 MB (ARMv7 musl). No necesita base de
+datos, ni servicio, ni Python: si el binario arranca, el nodo existe.</p>
+<blockquote>
+<p><strong>Sin instalar nada:</strong> el <a href="../examples/colab/lumen_quickstart.ipynb">cuaderno de Colab</a>
+hace todo esto en el navegador, en cinco minutos.</p>
+</blockquote>
+<h2 id="2-arrancar">2. Arrancar</h2>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142
+</code></pre>
+<ul>
+<li><code>-p nodo.db</code> — la base (SQLite o LMDB según la extensión; se crea si no existe).</li>
+<li><code>-r routines</code> — dónde están las rutinas <code>.m</code>.</li>
+<li><code>--bind 127.0.0.1</code> — <strong>solo local</strong>. Para exponerlo hace falta token: el
+  binario <strong>se niega</strong> a escuchar en <code>0.0.0.0</code> sin autenticación.</li>
+</ul>
+<p>Comprueba que está vivo:</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:8142/health
+{&quot;ok&quot;:true,&quot;nodo&quot;:&quot;mi-nodo&quot;,&quot;uptime_s&quot;:3,&quot;clave_pub&quot;:&quot;e7a3…&quot;,&quot;public_url&quot;:&quot;&quot;}
+</code></pre>
+<p><code>clave_pub</code> es la identidad del nodo. Es pública: sirve para que otro nodo
+verifique quién responde detrás de una URL.</p>
+<h2 id="3-preguntarle-algo">3. Preguntarle algo</h2>
+<p>Hay <strong>dos claves distintas</strong> y conviene no confundirlas:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Para qué</th>
+<th>Dónde va</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>del modelo</strong> (DeepSeek, OpenRouter…)</td>
+<td>que el nodo pueda llamar a un LLM</td>
+<td>dentro del nodo, en <code>^CONFIG</code></td>
+</tr>
+<tr>
+<td><strong>del nodo</strong> (LUMEN)</td>
+<td>que <strong>tú</strong> puedas llamar al nodo</td>
+<td>en la cabecera <code>Authorization</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Primero la del modelo — se guarda en la base del nodo, nunca en el corpus:</p>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db -e 'S ^CONFIG(&quot;llm_key_deepseek&quot;)=&quot;sk-…&quot;'
+</code></pre>
+<p>Y un token para ti, el que pedirá el gateway:</p>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db -e 'S ^CONFIG(&quot;llm_tokens&quot;)=&quot;yo:mi-token-secreto&quot;'
+</code></pre>
+<p>Con <code>llm_tokens</code> configurado el nodo exige credencial en cada petición; sin él,
+solo escucha en local. Ahora sí:</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:8142/v1/chat/completions \
+  -H &quot;Authorization: Bearer yo:mi-token-secreto&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;model&quot;:&quot;lumen-auto&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;¿qué rutinas hay?&quot;}]}'
+</code></pre>
+<p>Es compatible con OpenAI: sirve cualquier cliente que hable <code>/v1/chat/completions</code>.</p>
+<blockquote>
+<p><strong>Sin clave de modelo también sirve.</strong> La recuperación no necesita LLM:
+devuelve los trozos con su origen. Es la forma de comprobar que el nodo sabe
+algo antes de gastar en un modelo.</p>
+<p><code>bash
+./lumen-mvm -p nodo.db -e 'S R=$DEVICE("rag:query","¿qué hace $DATA?",3,"",0) W R,!'</code></p>
+</blockquote>
+<h2 id="4-darle-conocimiento">4. Darle conocimiento</h2>
+<p>Un nodo sin corpus contesta de memoria (y se lo inventa). Con corpus <strong>cita</strong>:</p>
+<pre><code class="language-bash"># indexa un repo entero como corpus
+python tools/indexar_repo.py --repo . --incluir routines docs \
+    --corpus corpus/nodo.m --manifiesto corpus/nodo.json
+
+# lo carga en la base
+./lumen-mvm -p nodo.db -r routines corpus/nodo.m
+
+# comprueba
+./lumen-mvm -p nodo.db -e 'W $DEVICE(&quot;rag:stats&quot;),!'
+docs=2046;chars=517547
+</code></pre>
+<p>Y pregunta:</p>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db -e 'S R=$DEVICE(&quot;rag:query&quot;,&quot;qué devuelve $DATA&quot;,4,&quot;&quot;,0) W R,!'
+— [docs/pdb/espacios-de-nombres.md#9] (s=0.96) $DATA(^X) devuelve 10 si hay descendientes…
+</code></pre>
+<p>Si no hay nada que responda, el nodo dice <strong><code>NO_CONSTA</code></strong> en vez de improvisar.
+Un nodo que cita es un nodo que se puede auditar.</p>
+<h2 id="5-ver-la-base-sin-poder-tocarla">5. Ver la base sin poder tocarla</h2>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db --ro -e 'W $DEVICE(&quot;pdb:censo&quot;),!'
+ns=RAG   claves=2046 prof=3 bytes=517547 nivel1=doc
+ns=CONFIG claves=7   prof=1 bytes=78      nivel1=(sistema: solo agregados)
+</code></pre>
+<p><code>--ro</code> lee todo y <strong>no persiste nada</strong>: las escrituras se quedan en memoria. Es
+lo que usa el sandbox para probar código sin tocar la base del nodo.</p>
+<h2 id="6-dos-nodos-que-se-hablan">6. Dos nodos que se hablan</h2>
+<p>En el nodo B:</p>
+<pre><code class="language-bash">./lumen-mvm -p b.db -r routines --serve --bind 127.0.0.1 --port 8143
+</code></pre>
+<p>En el nodo A, registra a B <strong>verificando su clave</strong> (la de B tiene que estar en
+<code>^FLOTA</code> de A):</p>
+<pre><code class="language-m">S ^FLOTA(&quot;nodo-b&quot;,&quot;clave&quot;)=&quot;&lt;clave_pub de B&gt;&quot;
+S ^PEER(&quot;url&quot;)=&quot;http://127.0.0.1:8143&quot;
+D REGISTRA^%PEER
+</code></pre>
+<pre><code>registrado nodo-b -&gt; http://127.0.0.1:8143/mcp
+</code></pre>
+<p>Si la clave no coincide, <strong>no se registra</strong>. Una URL nueva no es un nodo nuevo.</p>
+<h2 id="7-fuera-de-la-lan">7. Fuera de la LAN</h2>
+<p>Un nodo detrás de NAT no puede recibir conexiones, pero <strong>sí puede salir</strong>. Con
+un túnel de Cloudflare (u otro) cada nodo queda en una URL HTTPS estable:</p>
+<pre><code class="language-bash">cloudflared tunnel --url http://127.0.0.1:8142
+# → https://algo-al-azar.trycloudflare.com
+</code></pre>
+<p>Y entonces el registro es igual, con esa URL. Medido: asus en red móvil →
+neferu por su URL pública, <code>830 ms</code>, clave verificada.</p>
+<p>Para que esto sea un directorio y no una lista de URLs a mano está el <strong>faro</strong>:</p>
+<pre><code class="language-m">S ^CONFIG(&quot;faro_url&quot;)=&quot;https://faro.ejemplo&quot;
+S ^CONFIG(&quot;public_url&quot;)=&quot;https://yo.ejemplo&quot;
+D PUBLICAR^%FARO        ; me doy de alta
+D SINCRONIZA^%FARO      ; leo la lista (cada par se verifica con %PEER)
+</code></pre>
+<h2 id="lo-que-no-hace-falta">Lo que no hace falta</h2>
+<ul>
+<li><strong>Nada que instalar</strong> además del binario.</li>
+<li><strong>Ningún servicio central</strong>: cada nodo lleva su base, sus rutinas y su clave.</li>
+<li><strong>Ningún ORM ni migraciones</strong>: la PDB son globales jerárquicos.</li>
+</ul>
+<h2 id="si-algo-no-arranca">Si algo no arranca</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Lo que ves</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RECHAZADO: --bind 0.0.0.0:8142 sin token</code></td>
+<td>el binario se niega a publicarse sin autenticación: configura <code>llm_tokens</code> o usa <code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td><code>Address already in use</code></td>
+<td>ya hay un nodo en ese puerto; cambia <code>--port</code> o para el anterior</td>
+</tr>
+<tr>
+<td><code>database is locked</code></td>
+<td>dos procesos escribiendo la misma base SQLite; para uno, o abre el segundo con <code>--ro</code></td>
+</tr>
+<tr>
+<td>Cambiaste una rutina y no se aplica</td>
+<td>la rutina ya está en la base y <strong>la base gana al directorio <code>-r</code></strong>: <code>K ^RUTINAS</code> y vuelve a arrancar</td>
+</tr>
+<tr>
+<td>Responde con seguridad pero sin citar</td>
+<td>el corpus no está llegando: mira <code>rag:index:stats</code> (¿<code>ausente</code>?), el <code>rag_scope</code> y el umbral del nodo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para cualquier otra cosa, <a href="/operacion-diagnostico.html"><code>operacion/diagnostico.md</code></a> va por
+síntoma, empezando por lo que hay que medir.</p>
+<h2 id="siguiente-lectura">Siguiente lectura</h2>
+<ul>
+<li><a href="/manual-mvm.html"><code>manual-mvm.md</code></a> — el lenguaje: cada símbolo, qué hace y cómo se usa.</li>
+<li><a href="/como-funciona-todo.html"><code>como-funciona-todo.md</code></a> — el sistema completo.</li>
+<li><a href="/guia-repl-y-limitaciones.html"><code>guia-repl-y-limitaciones.md</code></a> — lo que el intérprete <strong>no</strong> hace.</li>
+<li><a href="/auto-mejora-self.html"><code>auto-mejora-self.md</code></a> — cómo se escribe código a sí mismo y qué puertas tiene.</li>
+</ul></main>
+<footer class="nav">
+<span></span>
+<a href="/como-funciona-todo.html">Cómo funciona todo →</a>
+</footer>
+<footer class="site"><div class="quien">LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href="mailto:gonzalo@cadenceslab.com">gonzalo@cadenceslab.com</a></div><div class="acciones"><a href="https://x.com/intent/post?text=De%20cero%20a%20un%20nodo%20%C2%B7%20documentaci%C3%B3n%20de%20LUMEN&amp;url=https%3A%2F%2Flumen-mvm.pages.dev%2Fempezar" target="_blank" rel="noopener">Compartir en X</a><a href="https://github.com/GonzaloMonzonC/lumen-mvm" target="_blank" rel="noopener">Código en GitHub</a><a href="#top">Volver arriba</a></div></footer>
+</div></body></html>

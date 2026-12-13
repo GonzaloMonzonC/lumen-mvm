@@ -384,7 +384,7 @@ cargo build --release
 #    Target dir FUERA del repo para no ensuciarlo.
 MSYS_NO_PATHCONV=1 docker run --rm \
   -v "$PWD":/home/rust/src \
-  -v C:/Users/gonzalo/ct-build-armv7:/home/rust/target \
+  -v $HOME/ct-build-armv7:/home/rust/target \
   -e CARGO_TARGET_DIR=/home/rust/target \
   -w /home/rust/src \
   messense/rust-musl-cross:armv7-musleabi \
@@ -393,8 +393,8 @@ MSYS_NO_PATHCONV=1 docker run --rm \
 
 # 4. Verificar el ELF antes de enviarlo: EM_ARM, flags 0x5000200 (soft-float),
 #    estático, 32 bits. Un hard-float muere con SIGILL en la primera operación.
-python C:/Users/gonzalo/elfcheck.py \
-  C:/Users/gonzalo/ct-build-armv7/armv7-unknown-linux-musleabi/release/lumen-mvm
+python $HOME/elfcheck.py \
+  $HOME/ct-build-armv7/armv7-unknown-linux-musleabi/release/lumen-mvm
 
 # 5. Despliegue (SSH). La NAS NO tiene subsistema sftp: `scp` falla con
 #    "subsystem request failed on channel 0". Se envía por tubería y se

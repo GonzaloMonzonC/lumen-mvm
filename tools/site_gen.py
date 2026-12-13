@@ -206,7 +206,7 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="twitter:description" content="{desc}">
 {og_image}
 <style>{css}</style></head><body><div class="wrap" id="top">
-<header class="top"><a class="brand" href="/">LUMEN <span>·</span> documentación</a>
+<header class="top"><a class="brand" href="/">LUMEN <span>MVM</span></a>
 <div class="sub">{sub}</div></header>
 <details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
 <nav class="side"><div class="idx">{nav}</div></nav>

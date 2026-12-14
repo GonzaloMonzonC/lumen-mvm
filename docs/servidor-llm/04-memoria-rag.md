@@ -126,6 +126,31 @@ Un `*` tratado como prefijo literal no encuentra nada: el contexto llega vacío 
 el modelo responde de memoria. Es el fallo más silencioso de todo el sistema,
 porque el nodo sigue contestando con seguridad.
 
+### Excluir sin enumerar (`-` o `!` delante)
+
+Hasta el 14-dic-2026 el alcance solo era lista de permitidos: apagar un corpus
+(p. ej. el de código, que va con prefijo `codigo/`) obligaba a enumerar todos los
+prefijos de la documentación. Ahora un elemento con **`-`** o **`!`** delante
+excluye:
+
+```
+"codigo/"              → solo el corpus de código
+"*,-codigo/"           → todo MENOS lo que empieza por codigo/   (igual: "*,!codigo/")
+"docs/|!docs/borradores/" → docs/ salvo lo que empiece por docs/borradores/
+```
+
+Separadores: `,` `;` `|` (los mismos que ya aceptaba `rag_scope`). Vacío o `*` =
+sin filtro. Se aplica en los tres sitios que filtran (scan, índice invertido y
+vectores) y el índice recalcula `N` y `avgdl` sobre el subconjunto que queda.
+
+Apagar el corpus de código en un nodo que lo tiene cargado:
+
+```bash
+S ^CONFIG("rag_scope")="*,-codigo/"
+```
+
+y para volver a tenerlo todo, se borra la clave o se pone `"*"`.
+
 ## Cómo se comprueba que sirve
 
 Con **bancos de preguntas**, no con impresiones:

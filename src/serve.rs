@@ -16,7 +16,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use lumen_mlight::{
-    llm_call_sync_json_stats, Compiler, Execution, Host, LlmCallStats, MemoryHost, Subscript, Value,
+    llm_call_stream_json, llm_call_sync_json_stats, Compiler, Execution, Host, LlmCallStats, MemoryHost, Subscript, Value,
     Vm,
 };
 use serde_json::{json, Value as J};
@@ -1040,9 +1040,10 @@ fn handle_conn(
                 &session,
                 memory_header,
                 &auth,
+                Some(&mut w),
             );
             let ms_chat = t_chat.elapsed().as_millis() as u64;
-            let r = respond(&mut w, code, ctype, &payload);
+            let r = if code == 0 { Ok(()) } else { respond(&mut w, code, ctype, &payload) };
             eprintln!(
                 "[llmsrv] tiempos: hasta-chat={} ms · chat={} ms · total={} ms · respuesta={} B",
                 t_chat.duration_since(t_conn).as_millis(),
@@ -1616,6 +1617,7 @@ fn handle_chat(
     session: &str,
     memory_header: bool,
     auth: &Auth,
+    mut stream_sock: Option<&mut TcpStream>,
 ) -> (u16, &'static str, String) {
     let t_in = Instant::now();
     let req: J = match serde_json::from_slice(body) {
@@ -1837,6 +1839,9 @@ fn handle_chat(
 
     let t_preloop = Instant::now();
     let t0 = Instant::now();
+    // streaming real: la cabecera SSE se escribe UNA vez, al primer delta
+    let mut stream_cabecera = false;
+    let mut stream_roto = false;
     let mut attempts: Vec<J> = Vec::new();
     // (modelo ganador, message relayado, finish_reason, usage upstream, via)
     let mut winner: Option<(String, J, String, J, String)> = None;
@@ -1883,7 +1888,46 @@ fn handle_chat(
             if noreason_on && !oblig.iter().any(|x| x == m) {
                 b["reasoning"] = json!({"enabled": false});
             }
-            let (mut r, mut st) = llm_call_sync_json_stats(provider.as_str(), &b);
+            // ── STREAMING REAL (14-dic-2026): con stream:true y socket, se pide el
+            // upstream en modo SSE y se reemiten los deltas al cliente según llegan.
+            // Nada se escribe hasta el primer delta: si el intento falla sin texto, la
+            // cadena sigue probando el siguiente proveedor como siempre.             ──
+            let (mut r, mut st) = if want_stream && stream_sock.is_some() && !stream_roto {
+                let t_stream = Instant::now();
+                let mut res: Result<J, String> = Err("stream".to_string());
+                let mut roto = false;
+                if let Some(sock) = stream_sock.as_deref_mut() {
+                    res = llm_call_stream_json(provider.as_str(), &b, |delta| {
+                        if roto {
+                            return;
+                        }
+                        if !stream_cabecera {
+                            if sse_cabecera(sock).is_err() {
+                                roto = true;
+                                return;
+                            }
+                            stream_cabecera = true;
+                        }
+                        if sse_delta(sock, delta).is_err() {
+                            roto = true;
+                        }
+                    });
+                }
+                if roto {
+                    stream_roto = true;
+                    res = Err("escritura SSE fallida".to_string());
+                }
+                (
+                    res,
+                    LlmCallStats {
+                        ms_llamada: t_stream.elapsed().as_millis() as u64,
+                        ms_pacing: 0,
+                        intentos: 1,
+                    },
+                )
+            } else {
+                llm_call_sync_json_stats(provider.as_str(), &b)
+            };
             // 🩹 APRENDER del 400: si el endpoint exige razonamiento, se reintenta UNA vez sin el
             // parámetro y se apunta para no volver a ofenderle. Sin esto, el modelo queda muerto
             // en la cadena para siempre (bug medido el 26-sep-2026 con stealth y lfm).
@@ -1994,6 +2038,10 @@ fn handle_chat(
                 entrada["send_intentos"] = json!(s.intentos);
             }
             attempts.push(entrada);
+            // Si ya se reemitió algo por SSE, no se puede «responder» con otra cosa: se cierra.
+            if stream_cabecera {
+                break;
+            }
             // Un 401 del DS explícito es terminal; en auto se prueba la cadena free.
             if k == AUTH_ABORT && (es_ds || es_ds_pro || provider.as_str() == "openrouter") {
                 break;
@@ -2152,12 +2200,32 @@ fn handle_chat(
                 "[llmsrv] marcas: pre(parse+cadena)={pre} ms · loop(llm+pacing)={ms} ms · escrituras(PDB)={escrituras} ms · serializar={serial} ms · handler≈{handler_ms} ms · descartes={descartes} ms"
             );
             if want_stream {
-                (200, "text/event-stream", sse_body(&message, &finish, &m))
+                if stream_cabecera {
+                    // ya se reemitió por trozos: falta el pie que añade `anotar` (si lo
+                    // hay) y el cierre. Nada de mandar otra cabecera HTTP.
+                    if let Some(sock) = stream_sock.as_deref_mut() {
+                        let completo = message.get("content").and_then(|v| v.as_str()).unwrap_or("");
+                        let sufijo = completo.strip_prefix(out_txt.as_str()).unwrap_or("");
+                        if !sufijo.is_empty() {
+                            let _ = sse_delta(sock, sufijo);
+                        }
+                        let _ = sse_fin(sock, &finish);
+                    }
+                    (0, "text/event-stream", String::new())
+                } else {
+                    (200, "text/event-stream", sse_body(&message, &finish, &m))
+                }
             } else {
                 (200, "application/json", resp.to_string())
             }
         }
         None => {
+            if stream_cabecera {
+                if let Some(sock) = stream_sock.as_deref_mut() {
+                    let _ = sse_fin(sock, "stop");
+                }
+                return (0, "text/event-stream", String::new());
+            }
             // ── Atribución honesta del fallo (C) ──────────────────────────────────
             // Antes TODA cadena vacía se anunciaba como «cadena free agotada», aunque el
             // alias estuviera pinneado a DeepSeek y la cadena free no hubiera participado
@@ -5248,6 +5316,37 @@ footer{{max-width:1100px;margin:14px auto;color:var(--dim);font-size:11px}}
         ancv = cog_ancv,
         hss = hss
     )
+}
+
+/* ── SSE por trozos (14-dic-2026): cabecera SIN Content-Length y flush por delta ──
+ * El cliente lee hasta que se cierra la conexión (Connection: close), así que cada
+ * `data: {...}` sale en cuanto el upstream lo produce.                              */
+fn sse_cabecera(w: &mut TcpStream) -> std::io::Result<()> {
+    w.write_all(
+        b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\nCache-Control: no-cache\r\nX-Accel-Buffering: no\r\nConnection: close\r\n\r\n",
+    )?;
+    w.flush()
+}
+
+fn sse_delta(w: &mut TcpStream, texto: &str) -> std::io::Result<()> {
+    let secs = epoch_secs();
+    let ev = json!({
+        "id": format!("chatcmpl-mvm-{secs}"), "object": "chat.completion.chunk", "created": secs,
+        "choices": [{"index": 0, "delta": {"content": texto}, "finish_reason": null}]
+    });
+    w.write_all(format!("data: {ev}\n\n").as_bytes())?;
+    w.flush()
+}
+
+fn sse_fin(w: &mut TcpStream, finish: &str) -> std::io::Result<()> {
+    let secs = epoch_secs();
+    let ev = json!({
+        "id": format!("chatcmpl-mvm-{secs}"), "object": "chat.completion.chunk", "created": secs,
+        "choices": [{"index": 0, "delta": {}, "finish_reason": finish}]
+    });
+    w.write_all(format!("data: {ev}\n\n").as_bytes())?;
+    w.write_all(b"data: [DONE]\n\n")?;
+    w.flush()
 }
 
 fn respond(w: &mut TcpStream, code: u16, ctype: &str, body: &str) -> std::io::Result<()> {

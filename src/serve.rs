@@ -16,7 +16,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use lumen_mlight::{
-    llm_call_stream_json, llm_call_sync_json_stats, Compiler, Execution, Host, LlmCallStats, MemoryHost, Subscript, Value,
+    llm_call_stream_json, llm_call_sync_json_stats, ultimo_ttft_ms, Compiler, Execution, Host, LlmCallStats, MemoryHost, Subscript, Value,
     Vm,
 };
 use serde_json::{json, Value as J};
@@ -1429,11 +1429,14 @@ fn memory_apply(
     // sustituye: medido, quedarse sólo con la reescritura hunde el hit@10 de 34%
     // a 23% porque pierde los términos que discriminaban.
     let q_rag = if expandir {
+        let t_exp = Instant::now();
         let rw = reescribe_consulta(&user_text);
+        let ms_exp = t_exp.elapsed().as_millis();
         if rw.trim().is_empty() {
+            eprintln!("[llmsrv] expansion: fallida ({ms_exp} ms)");
             user_text.clone()
         } else {
-            eprintln!("[llmsrv] expansion: «{rw}»");
+            eprintln!("[llmsrv] expansion: «{rw}» ({ms_exp} ms)");
             format!("{user_text} {rw}")
         }
     } else {
@@ -1684,9 +1687,12 @@ fn handle_chat(
     let expandir = model == "lumen-ds-memory-plus"
         && get_str(host, "CONFIG", &["llm_memory_expand"]).trim() != "0";
     let mut memory_info: Option<MemoryInfo> = None;
+    let mut ms_memoria: u64 = 0;
     if memory_mode {
+        let t_mem = Instant::now();
         let msgs_vec = up["messages"].as_array().cloned().unwrap_or_default();
         let (merged, info) = memory_apply(host, &msgs_vec, client, session, expandir);
+        ms_memoria = t_mem.elapsed().as_millis() as u64;
         up["messages"] = json!(merged);
         memory_info = Some(info);
     }
@@ -1923,6 +1929,7 @@ fn handle_chat(
                         ms_llamada: t_stream.elapsed().as_millis() as u64,
                         ms_pacing: 0,
                         intentos: 1,
+                        ms_ttft: ultimo_ttft_ms(),
                     },
                 )
             } else {
@@ -2141,7 +2148,11 @@ fn handle_chat(
                     // `serializar` queda fuera porque se midió 0 ms (respuestas de <2 KB).
                     let mut d = String::new();
                     if let Some(s) = &last_stats {
-                        d = format!("llamada {} ms · pacing {} ms", s.ms_llamada, s.ms_pacing);
+                        d = if s.ms_ttft > 0 {
+                            format!("primer trozo {} ms · llamada {} ms · pacing {} ms", s.ms_ttft, s.ms_llamada, s.ms_pacing)
+                        } else {
+                            format!("llamada {} ms · pacing {} ms", s.ms_llamada, s.ms_pacing)
+                        };
                         if s.intentos > 1 {
                             d.push_str(&format!(" · {} intentos HTTP", s.intentos));
                         }
@@ -2197,7 +2208,7 @@ fn handle_chat(
             }
             let serial = t_postwrite.elapsed().as_millis() as u64;
             eprintln!(
-                "[llmsrv] marcas: pre(parse+cadena)={pre} ms · loop(llm+pacing)={ms} ms · escrituras(PDB)={escrituras} ms · serializar={serial} ms · handler≈{handler_ms} ms · descartes={descartes} ms"
+                "[llmsrv] marcas: pre(parse+cadena)={pre} ms · loop(llm+pacing)={ms} ms · escrituras(PDB)={escrituras} ms · serializar={serial} ms · handler≈{handler_ms} ms · descartes={descartes} ms · memoria={ms_memoria} ms"
             );
             if want_stream {
                 if stream_cabecera {

@@ -1377,6 +1377,27 @@ fn memory_ids(context: &str) -> Vec<String> {
 ///
 /// Devuelve "" si el proveedor falla: entonces se busca sólo con la pregunta
 /// original, que es el comportamiento del modo normal. Nunca aborta la petición.
+/// CACHÉ DE LA REESCRITURA DE CONSULTA (14-dic-2026).
+///
+/// `reescribe_consulta` es una llamada ENTERA al modelo (medido: 2.513 ms de los
+/// 2.611 ms del `pre` con `lumen-ds-memory-plus`). Para preguntas repetidas (demos,
+/// reintentos, el mismo banco) la reescritura es la misma: se guarda por pregunta
+/// normalizada y, si vuelve, no se llama al modelo.
+/// Vive en proceso y con tope: si pasa de 512 entradas se vacía (no crece sin freno;
+/// se pierde al reiniciar el nodo, y está bien: es una caché, no un dato).
+static CACHE_RW: std::sync::OnceLock<Mutex<std::collections::HashMap<String, String>>> =
+    std::sync::OnceLock::new();
+
+fn cache_rw() -> &'static Mutex<std::collections::HashMap<String, String>> {
+    CACHE_RW.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
+}
+
+/// Clave de la caché: espacios colapsados y minúsculas (la reescritura no depende
+/// de mayúsculas ni de espacios de más).
+fn clave_rw(texto: &str) -> String {
+    texto.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
 fn reescribe_consulta(texto: &str) -> String {
     let prompt = format!(
         "Reescribe esta pregunta tecnica usando el VOCABULARIO que apareceria en la \
@@ -1430,13 +1451,30 @@ fn memory_apply(
     // a 23% porque pierde los términos que discriminaban.
     let q_rag = if expandir {
         let t_exp = Instant::now();
-        let rw = reescribe_consulta(&user_text);
+        let clave = clave_rw(&user_text);
+        let en_cache = cache_rw().lock().ok().and_then(|c| c.get(&clave).cloned());
+        let de_cache = en_cache.is_some();
+        let rw = match en_cache {
+            Some(v) => v,
+            None => reescribe_consulta(&user_text),
+        };
         let ms_exp = t_exp.elapsed().as_millis();
         if rw.trim().is_empty() {
             eprintln!("[llmsrv] expansion: fallida ({ms_exp} ms)");
             user_text.clone()
         } else {
-            eprintln!("[llmsrv] expansion: «{rw}» ({ms_exp} ms)");
+            if !de_cache {
+                if let Ok(mut c) = cache_rw().lock() {
+                    if c.len() >= 512 {
+                        c.clear();
+                    }
+                    c.insert(clave, rw.clone());
+                }
+            }
+            eprintln!(
+                "[llmsrv] expansion: «{rw}» ({ms_exp} ms{})",
+                if de_cache { " · caché" } else { "" }
+            );
             format!("{user_text} {rw}")
         }
     } else {
@@ -5545,5 +5583,17 @@ mod descubrimiento_firmado {
                              "1700000000502", &cuerpo_lista).is_err(),
             "una firma de llamada NO debe autorizar el descubrimiento"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests_cache_rw {
+    use super::clave_rw;
+
+    #[test]
+    fn normaliza_espacios_y_mayusculas() {
+        assert_eq!(clave_rw("  ¿Qué  es\n el DIGEST? "), "¿qué es el digest?");
+        assert_eq!(clave_rw("¿qué es el digest?"), clave_rw("¿Qué es el digest?"));
+        assert_ne!(clave_rw("hola"), clave_rw("hola mundo"));
     }
 }

@@ -1413,7 +1413,14 @@ fn reescribe_consulta(texto: &str) -> String {
         // 800 y no menos: deepseek-flash gasta el presupuesto RAZONANDO y con un
         // tope bajo devuelve 502 (medido 12-dic-2026, dos veces en el mismo día).
         "max_tokens": 800,
-        "temperature": 0.0
+        "temperature": 0.0,
+        // APAGAR EL RAZONAMIENTO EN LA REESCRITURA (medido 14-dic-2026, tools/sonda_razonamiento.py):
+        // sin esto el modelo razona ~3.4k chars, tarda ~3.0 s y con tope 800 acaba en
+        // finish=length con content VACIO (de ahí las «expansión fallida (3315 ms)»).
+        // Con reasoning_effort:"none": 470-510 ms, razon=0, finish=stop, 13 tokens y una
+        // reescritura utilizable («¿Qué es el digest recalculable en verifyIntegrity?»).
+        // (Efecto equivalente: thinking.type=disabled o model=deepseek-chat, 486-508 ms.)
+        "reasoning_effort": "none"
     });
     let (r, _stats) = llm_call_sync_json_stats("deepseek", &body);
     match r {

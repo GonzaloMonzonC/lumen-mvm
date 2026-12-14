@@ -48,6 +48,27 @@ curl -s http://127.0.0.1:8142/health
 `clave_pub` es la identidad del nodo. Es pública: sirve para que otro nodo
 verifique quién responde detrás de una URL.
 
+### Cómo se llama el nodo y dónde se guarda
+
+El nombre del nodo **se guarda en la PDB**, en `^CONFIG`:
+
+| clave | qué es |
+|---|---|
+| `^CONFIG("nombre_nodo")` | el nombre que tú le pones; es el que se ve en `/health` |
+| `^CONFIG("nodo_id")` | identidad para el anuncio a la flota (si está, manda sobre el anterior) |
+
+Orden de autoridad al mostrarse: `nombre_nodo` > `^SYS("NODO")` (la identidad
+que la semilla trae de la máquina donde se creó) > hostname real. Para
+anunciarse en la flota: `nodo_id` > `nombre_nodo` > hostname.
+
+Importa porque **es lo que el nodo dice ser**: con ese nombre aparece en
+`/health`, en `^FLOTA` y en el descubrimiento de la red. Sin `nombre_nodo`, un
+nodo nuevo se llama como su máquina; para darle otro nombre:
+
+```bash
+./lumen-mvm -p nodo.db -e 'S ^CONFIG("nombre_nodo")="asus-lumen"'
+```
+
 ## 3. Preguntarle algo
 
 Hay **dos claves distintas** y conviene no confundirlas:

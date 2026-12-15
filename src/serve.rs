@@ -1784,6 +1784,16 @@ fn handle_chat(
     // POR MODELO dentro del bucle, y el nodo APRENDE del 400: reintenta sin el parámetro y
     // apunta el modelo en `^CONFIG("llm_reason_oblig")` para no volver a pedírselo.
     let noreason_on = get_str(host, "CONFIG", &["llm_noreason"]) != "0";
+    // razonamiento apagado PEDIDO POR EL CLIENTE (reasoning_effort, p.ej. "none"): es
+    // param de DeepSeek; en OpenRouter el equivalente es `reasoning` (noreason_on) y no
+    // se mandan los dos a la vez. Medido 15-dic-2026 (tools/sonda_respuesta.py):
+    // con razonamiento 2.567-2.858 ms y 2 de 3 finish=length (una vacia); con "none"
+    // 1.020-1.595 ms, finish=stop y la misma calidad.
+    let razon_cliente: Option<String> = req
+        .get("reasoning_effort")
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
     let oblig = reason_oblig(host);
     let in_txt = serde_json::to_string(up.get("messages").unwrap_or(&J::Null)).unwrap_or_default();
 
@@ -1923,6 +1933,11 @@ fn handle_chat(
         let (kind, err_text): (Option<String>, String) = loop {
             let mut b = up.clone();
             b["model"] = json!(m);
+            if provider.as_str() == "deepseek" {
+                if let Some(re) = &razon_cliente {
+                    b["reasoning_effort"] = json!(re);
+                }
+            }
             match cap_actual {
                 Some(c) => {
                     b["max_tokens"] = json!(c);

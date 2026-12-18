@@ -234,6 +234,34 @@ hace todo esto en el navegador, en cinco minutos.</p>
 </code></pre>
 <p><code>clave_pub</code> es la identidad del nodo. Es pública: sirve para que otro nodo
 verifique quién responde detrás de una URL.</p>
+<h3 id="como-se-llama-el-nodo-y-donde-se-guarda">Cómo se llama el nodo y dónde se guarda</h3>
+<p>El nombre del nodo <strong>se guarda en la PDB</strong>, en <code>^CONFIG</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>clave</th>
+<th>qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^CONFIG("nombre_nodo")</code></td>
+<td>el nombre que tú le pones; es el que se ve en <code>/health</code></td>
+</tr>
+<tr>
+<td><code>^CONFIG("nodo_id")</code></td>
+<td>identidad para el anuncio a la flota (si está, manda sobre el anterior)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Orden de autoridad al mostrarse: <code>nombre_nodo</code> &gt; <code>^SYS("NODO")</code> (la identidad
+que la semilla trae de la máquina donde se creó) &gt; hostname real. Para
+anunciarse en la flota: <code>nodo_id</code> &gt; <code>nombre_nodo</code> &gt; hostname.</p>
+<p>Importa porque <strong>es lo que el nodo dice ser</strong>: con ese nombre aparece en
+<code>/health</code>, en <code>^FLOTA</code> y en el descubrimiento de la red. Sin <code>nombre_nodo</code>, un
+nodo nuevo se llama como su máquina; para darle otro nombre:</p>
+<pre><code class="language-bash">./lumen-mvm -p nodo.db -e 'S ^CONFIG(&quot;nombre_nodo&quot;)=&quot;asus-lumen&quot;'
+</code></pre>
 <h2 id="3-preguntarle-algo">3. Preguntarle algo</h2>
 <p>Hay <strong>dos claves distintas</strong> y conviene no confundirlas:</p>
 <div class="tabla"><table>

@@ -335,6 +335,22 @@ reescritura). La reescritura sola empeora el resultado: se suma, no se sustituye
 <p>Un <code>*</code> tratado como prefijo literal no encuentra nada: el contexto llega vacío y
 el modelo responde de memoria. Es el fallo más silencioso de todo el sistema,
 porque el nodo sigue contestando con seguridad.</p>
+<h3 id="excluir-sin-enumerar-o-delante">Excluir sin enumerar (<code>-</code> o <code>!</code> delante)</h3>
+<p>Hasta el 14-dic-2026 el alcance solo era lista de permitidos: apagar un corpus
+(p. ej. el de código, que va con prefijo <code>codigo/</code>) obligaba a enumerar todos los
+prefijos de la documentación. Ahora un elemento con <strong><code>-</code></strong> o <strong><code>!</code></strong> delante
+excluye:</p>
+<pre><code>&quot;codigo/&quot;              → solo el corpus de código
+&quot;*,-codigo/&quot;           → todo MENOS lo que empieza por codigo/   (igual: &quot;*,!codigo/&quot;)
+&quot;docs/|!docs/borradores/&quot; → docs/ salvo lo que empiece por docs/borradores/
+</code></pre>
+<p>Separadores: <code>,</code> <code>;</code> <code>|</code> (los mismos que ya aceptaba <code>rag_scope</code>). Vacío o <code>*</code> =
+sin filtro. Se aplica en los tres sitios que filtran (scan, índice invertido y
+vectores) y el índice recalcula <code>N</code> y <code>avgdl</code> sobre el subconjunto que queda.</p>
+<p>Apagar el corpus de código en un nodo que lo tiene cargado:</p>
+<pre><code class="language-bash">S ^CONFIG(&quot;rag_scope&quot;)=&quot;*,-codigo/&quot;
+</code></pre>
+<p>y para volver a tenerlo todo, se borra la clave o se pone <code>"*"</code>.</p>
 <h2 id="como-se-comprueba-que-sirve">Cómo se comprueba que sirve</h2>
 <p>Con <strong>bancos de preguntas</strong>, no con impresiones:</p>
 <ul>

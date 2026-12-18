@@ -28,7 +28,10 @@ la pública por el mapa de Montgomery del punto Edwards `(1+y)/(1-y)`. Así la
 clave X25519 de un nodo se obtiene de la misma `clave` que ya está en `^FLOTA`
 (`^FLOTA(nodo,"clave")` es la Ed25519; la X25519 se calcula, no se publica).
 Clave simétrica: X25519 efímero → HKDF-SHA256(sal = epk||pk_destino,
-info = "lumen-relay-e2e1") → ChaCha20-Poly1305 con AAD "lumen-relay/v1|<para>".
+info = "lumen-relay-e2e1") → ChaCha20-Poly1305 con AAD "lumen-relay/v1|<para>|<de>".
+
+El AAD lleva `<de>` (el remitente declarado) y `<para>`: el destinatario comprueba así que
+el remitente que dice el faro es el que cifró, y que el sobre no vale para otro buzón.
 
     python tools/relay.py --dir ../expertos-demo/maat --nodo maat \\
         --url http://127.0.0.1:8160 envia seshat "hola" --para-clave <pub_seshat>
@@ -138,7 +141,7 @@ def _clave_over(shared: bytes, epk: bytes, pk_destino: bytes) -> bytes:
                 info=E2E_INFO).derive(shared)
 
 
-def cifrar_a(claro: bytes, pk_x25519_hex: str, para: str) -> str:
+def cifrar_a(claro: bytes, pk_x25519_hex: str, para: str, de: str = "") -> str:
     """Sobre `e2e1:` cifrado para la X25519 pública dada (hex)."""
     dest = bytes.fromhex(pk_x25519_hex.strip().lower())
     if len(dest) != 32:
@@ -149,11 +152,12 @@ def cifrar_a(claro: bytes, pk_x25519_hex: str, para: str) -> str:
     shared = efectivo.exchange(X25519PublicKey.from_public_bytes(dest))
     clave = _clave_over(shared, epk, dest)
     nonce = os.urandom(12)
-    ct = ChaCha20Poly1305(clave).encrypt(nonce, claro, ("lumen-relay/v1|" + para).encode())
+    aad = ("lumen-relay/v1|" + para + "|" + de).encode()
+    ct = ChaCha20Poly1305(clave).encrypt(nonce, claro, aad)
     return (E2E_MAGIC + epk + nonce + ct).hex()
 
 
-def descifrar_sobre(sobre: str, sk: X25519PrivateKey, para: str) -> bytes:
+def descifrar_sobre(sobre: str, sk: X25519PrivateKey, para: str, de: str = "") -> bytes:
     """Abre un sobre `e2e1:` con la clave X25519 propia. Lanza ValueError."""
     try:
         crudo = bytes.fromhex(sobre)
@@ -169,7 +173,7 @@ def descifrar_sobre(sobre: str, sk: X25519PrivateKey, para: str) -> bytes:
                                        serialization.PublicFormat.Raw)
     shared = sk.exchange(X25519PublicKey.from_public_bytes(epk))
     clave = _clave_over(shared, epk, rpk)
-    return ChaCha20Poly1305(clave).decrypt(nonce, ct, ("lumen-relay/v1|" + para).encode())
+    return ChaCha20Poly1305(clave).decrypt(nonce, ct, ("lumen-relay/v1|" + para + "|" + de).encode())
 
 
 # ── firmas y llamadas HTTP ──────────────────────────────────────────────────
@@ -256,7 +260,7 @@ def main() -> int:
         if a.para_clave:
             try:
                 pk_x = ed25519_pub_a_x25519(a.para_clave)
-                sobre = cifrar_a(a.sobre.encode("utf-8"), pk_x.hex(), a.para)
+                sobre = cifrar_a(a.sobre.encode("utf-8"), pk_x.hex(), a.para, a.nodo)
             except Exception as ex:              # noqa: BLE001
                 print(json.dumps({"error": "no se pudo cifrar: %s" % ex}, ensure_ascii=False))
                 return 1
@@ -267,7 +271,7 @@ def main() -> int:
             sk, _ = x25519_de_semilla(semilla_de(pathlib.Path(a.dir) / "clave.key"))
             for m in out["mensajes"]:
                 try:
-                    m["claro"] = descifrar_sobre(m.get("sobre", ""), sk, a.nodo).decode("utf-8", "replace")
+                    m["claro"] = descifrar_sobre(m.get("sobre", ""), sk, a.nodo, m.get("de", "")).decode("utf-8", "replace")
                 except Exception as ex:          # noqa: BLE001
                     m["claro"] = None
                     m["claro_error"] = str(ex) or type(ex).__name__

@@ -292,7 +292,10 @@ mandarlo: <code>envia ... --para-clave &lt;clave_ed25519_destino&gt;</code> y al
 <li><strong>Sobre</strong>: <code>hex("LSE1" | epk(32) | nonce(12) | ct+tag)</code>. El faro exige hex
   puro, así que la marca <code>LSE1</code> va dentro de los bytes, no como prefijo de texto.</li>
 <li><strong>Clave simétrica</strong>: X25519 efímero → HKDF-SHA256(sal = epk||pk_destino,
-  info = <code>lumen-relay-e2e1</code>) → ChaCha20-Poly1305, AAD <code>lumen-relay/v1|&lt;para&gt;</code>.</li>
+  info = <code>lumen-relay-e2e1</code>) → ChaCha20-Poly1305, AAD <code>lumen-relay/v1|&lt;para&gt;|&lt;de&gt;</code>.
+  El <code>&lt;de&gt;</code> ata el remitente que dice el faro: si el faro miente (en <code>^FLOTA</code> o en
+  la fila), el descifre falla con <code>InvalidTag</code>; y <code>&lt;para&gt;</code> impide reusar el sobre
+  en otro buzón.</li>
 <li><strong>Medido</strong> (faro local de prueba, 19-dic-2026): maat→seshat con <code>--para-clave</code>
   → <code>recoge --descifra</code> de seshat abre «hola cifrado e2e»; el buzón de maat
   recoge 0 (no ve el correo ajeno); a thot con la clave de seshat le llega el

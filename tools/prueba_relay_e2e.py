@@ -60,28 +60,30 @@ def main() -> int:
     caso("claves x25519 distintas entre nodos", pkx_m != pkx_s)
 
     # 2) Ida y vuelta maat -> seshat
-    sobre = relay.cifrar_a("hola seshat".encode("utf-8"), pkx_s.hex(), "seshat")
+    sobre = relay.cifrar_a("hola seshat".encode("utf-8"), pkx_s.hex(), "seshat", "maat")
     caso("sobre es hex puro con marca LSE1", sobre == sobre.lower() and sobre.startswith(relay.E2E_MAGIC.hex()) and all(c in "0123456789abcdef" for c in sobre))
     caso("el sobre no lleva el claro", "hola seshat" not in sobre)
-    caso("seshat descifra", relay.descifrar_sobre(sobre, sk_s, "seshat") == b"hola seshat")
+    caso("seshat descifra", relay.descifrar_sobre(sobre, sk_s, "seshat", "maat") == b"hola seshat")
 
     # 3) Negativas
     caso("maat NO puede descifrar el correo de seshat",
-         isinstance(lanza(lambda: relay.descifrar_sobre(sobre, sk_m, "seshat")), Exception))
+         isinstance(lanza(lambda: relay.descifrar_sobre(sobre, sk_m, "seshat", "maat")), Exception))
+    caso("AAD: remitente falso (el faro miente con 'de') no descifra",
+         isinstance(lanza(lambda: relay.descifrar_sobre(sobre, sk_s, "seshat", "thot")), Exception))
     caso("AAD cambia si el destinatario es otro (no descifra como 'maat')",
-         isinstance(lanza(lambda: relay.descifrar_sobre(sobre, sk_s, "maat")), Exception))
+         isinstance(lanza(lambda: relay.descifrar_sobre(sobre, sk_s, "maat", "maat")), Exception))
     crudo = bytes.fromhex(sobre)
     roto = (crudo[:-1] + bytes([crudo[-1] ^ 1])).hex()
     caso("sobre manipulado: el AEAD lo rechaza",
-         isinstance(lanza(lambda: relay.descifrar_sobre(roto, sk_s, "seshat")), Exception))
+         isinstance(lanza(lambda: relay.descifrar_sobre(roto, sk_s, "seshat", "maat")), Exception))
     caso("sobre en claro (hex a pelo) no se finge e2e",
-         isinstance(lanza(lambda: relay.descifrar_sobre("00112233", sk_s, "seshat")), Exception))
+         isinstance(lanza(lambda: relay.descifrar_sobre("00112233", sk_s, "seshat", "maat")), Exception))
     caso("clave ed25519 basura se rechaza",
          isinstance(lanza(lambda: relay.ed25519_pub_a_x25519("ff" * 32)), Exception))
 
     # 4) Dos cifrados del mismo texto son distintos (epk y nonce efímeros)
-    a = relay.cifrar_a(b"mismo", pkx_s.hex(), "seshat")
-    b = relay.cifrar_a(b"mismo", pkx_s.hex(), "seshat")
+    a = relay.cifrar_a(b"mismo", pkx_s.hex(), "seshat", "maat")
+    b = relay.cifrar_a(b"mismo", pkx_s.hex(), "seshat", "maat")
     caso("epk y nonce efímeros: dos sobres distintos", a != b)
 
     print("\nRESUMEN: %d ok · %d mal" % (ok, mal))

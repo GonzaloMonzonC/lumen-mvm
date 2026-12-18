@@ -158,6 +158,7 @@ footer.nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;
 .card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);text-decoration:none}
 .card b{display:block;font:600 .98rem/1.35 Inter,sans-serif;color:var(--tx);margin-bottom:.3rem}
 .card span{color:var(--faint);font-size:.85rem;line-height:1.5}
+.card svg{color:var(--cyan);display:block;margin-bottom:.55rem}
 details.mob{display:none}
 footer.site{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;
  align-items:baseline;gap:.5rem 1.6rem;border-top:1px solid var(--line);margin-top:2rem;
@@ -384,12 +385,24 @@ def main() -> int:
             pie="\n".join(pie)), encoding="utf-8", newline="\n")
 
     # portada
+    # 19-dic-2026: icono vectorial por bloque en las cajas de la portada
+    def _ic(d):
+        return ('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" '
+                'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>')
+    ICONOS = {
+        "Empezar": _ic('<path d="M5 19L19 5M9 5h10v10"/>'),
+        "El lenguaje": _ic('<path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.5 4l-3 16"/>'),
+        "El gateway": _ic('<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01"/>'),
+        "La base": _ic('<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),
+        "Operar": _ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+        "Mediciones": _ic('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),
+    }
     tarjetas = []
     for bloque, items in BLOQUES:
         for ruta, corto in items:
             if ruta in slugs:
-                tarjetas.append('<a class="card" href="/%s.html"><b>%s</b><span>%s</span></a>'
-                                % (slugs[ruta], html.escape(corto), html.escape(descs[ruta][:110] + "…")))
+                tarjetas.append('<a class="card" href="/%s.html">%s<b>%s</b><span>%s</span></a>'
+                                % (slugs[ruta], ICONOS.get(bloque, ""), html.escape(corto), html.escape(descs[ruta][:110] + "…")))
     portada = """
 <div class="hero">
 <h1>Una red de nodos que saben cosas</h1>

@@ -122,7 +122,10 @@ Al crearlas con `politica=clave`, el nodo genera 16 bytes aleatorios, guarda
 faro puede leer la sala sin ella.
 
 Esto es «privado frente a otros nodos». Frente al propio faro haría falta cifrado
-de extremo a extremo, que es el ADR-007 y **no está hecho**.
+de extremo a extremo: **ADR-007** decide que el foro queda **en claro por diseño**
+(es lectura pública, ADR-006: cifrarlo no protege nada en salas públicas y rompe
+lectura, búsqueda, UI y moderación). Lo confidencial va por el **buzón del relay**,
+con el sobre cifrado (`e2e1`, paso 1 de ADR-007, hecho y medido el 19-dic-2026).
 
 ## Que un nodo pregunte: `/foro.json` y el latido
 

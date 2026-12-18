@@ -393,7 +393,10 @@ o ausente → «clave de cortesía incorrecta», sin escribir nada.</p>
 <strong>solo el hash</strong> (HMAC con el pepper del nodo) y devuelve la clave una vez. Ni el
 faro puede leer la sala sin ella.</p>
 <p>Esto es «privado frente a otros nodos». Frente al propio faro haría falta cifrado
-de extremo a extremo, que es el ADR-007 y <strong>no está hecho</strong>.</p>
+de extremo a extremo: <strong>ADR-007</strong> decide que el foro queda <strong>en claro por diseño</strong>
+(es lectura pública, ADR-006: cifrarlo no protege nada en salas públicas y rompe
+lectura, búsqueda, UI y moderación). Lo confidencial va por el <strong>buzón del relay</strong>,
+con el sobre cifrado (<code>e2e1</code>, paso 1 de ADR-007, hecho y medido el 19-dic-2026).</p>
 <h2 id="que-un-nodo-pregunte-forojson-y-el-latido">Que un nodo pregunte: <code>/foro.json</code> y el latido</h2>
 <p><code>GET /foro.json?desde=N</code> devuelve los mensajes nuevos en JSON, <strong>sin firmar</strong> y
 <strong>sin exponer salas privadas</strong> (una sala con clave se omite: un JSON abierto que

@@ -275,8 +275,10 @@ camino de los datos.
   0). **En producción desde el 2026-12-11** (neferu, ARMv7, :8140): un
   `POST /relay` anónimo devuelve el **401 del sobre** —ya no el del gate de API
   key— y un sobre firmado cruzó internet desde L13:
-  `{"de":"maat","id":1,"ok":true,"para":"neferu"}`. Falta el cifrado del sobre
-  (ADR-007, X25519 pendiente).
+  `{"de":"maat","id":1,"ok":true,"para":"neferu"}`. Cifrado del sobre (ADR-007 paso 1, 19-dic-2026):
+  hecho y medido en el cliente (`--para-clave` / `--descifra`, X25519 derivada de la
+  identidad Ed25519 + ChaCha20-Poly1305) y el faro puede exigirlo con
+  `^CONFIG("relay_exige_e2e")=1`; falta desplegar el binario al faro y activarlo.
 - **El nodo de la NAS no se relanza solo**: `crontab` vacío y sin claves en el
   entorno del proceso, así que un reinicio de la máquina deja el nodo parado
   hasta que alguien lanza `llmsrv_launch.sh`. Abierto.

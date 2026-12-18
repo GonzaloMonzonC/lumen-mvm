@@ -87,6 +87,30 @@ S ^FLOTA("maat","clave")="62faa302…"
 Sin esa fila, el envío devuelve `404 el nodo destino … no esta en ^FLOTA` — y
 solo lo devuelve **después** de verificar la firma.
 
+## Cifrado de extremo a extremo del sobre (ADR-007, paso 1 — 19-dic-2026)
+
+El cliente (`tools/relay.py`) **cifra el sobre para el destinatario** antes de
+mandarlo: `envia ... --para-clave <clave_ed25519_destino>` y al recoger
+`recoge --descifra`. El faro no cambia: sigue guardando hex opaco.
+
+- **Claves: ningún fichero nuevo.** Se derivan de la identidad Ed25519 del nodo
+  (`clave.key`): `x25519_sk = clamp(sha512(semilla)[:32])` y la pública por el
+  mapa de Montgomery del punto Edwards `(1+y)/(1-y)` (lo mismo que hace
+  libsodium). La X25519 del destino se calcula desde su `clave` de `^FLOTA`.
+- **Sobre**: `hex("LSE1" | epk(32) | nonce(12) | ct+tag)`. El faro exige hex
+  puro, así que la marca `LSE1` va dentro de los bytes, no como prefijo de texto.
+- **Clave simétrica**: X25519 efímero → HKDF-SHA256(sal = epk||pk_destino,
+  info = `lumen-relay-e2e1`) → ChaCha20-Poly1305, AAD `lumen-relay/v1|<para>`.
+- **Medido** (faro local de prueba, 19-dic-2026): maat→seshat con `--para-clave`
+  → `recoge --descifra` de seshat abre «hola cifrado e2e»; el buzón de maat
+  recoge 0 (no ve el correo ajeno); a thot con la clave de seshat le llega el
+  sobre y `--descifra` da `claro: null` (el AEAD lo rechaza). Sin servidor:
+  `python tools/prueba_relay_e2e.py` → 12/12.
+- **Lo que todavía no cubre**: el faro no exige que el sobre venga cifrado
+  (acepta hex a pelo); el foro sigue en claro; `secure.rs` (transporte de
+  frames con X25519 + AEAD) sigue sin consumidor; y si se pierde `clave.key` se
+  pierde el correo no recogido (no hay escrow de clave).
+
 ## Qué está medido
 
 Sobre un nodo de prueba (`--port 8199`, copia limpia de `maat.db`), con tres
@@ -153,10 +177,9 @@ no se instala nada. El aislamiento del buzón se comprobó por el lado de `maat`
 
 ## Lo que el relay no promete
 
-- **No hay cifrado de extremo a extremo todavía.** El faro transporta bytes
-  opacos, pero no se ha cableado `secure.rs`: quien tenga acceso a la base del
-  faro puede leer el contenido de un sobre. El cifrado con X25519 es un paso
-  aparte, y hasta entonces el relay **no** debe llevar secretos.
+- **El cifrado E2E es del cliente y opcional** (`--para-clave` / `--descifra`,
+  arriba): si el emisor no lo usa, el faro (o quien lea su PDB) ve el contenido.
+  El faro no verifica que el sobre venga cifrado, y `secure.rs` sigue sin cablear.
 - **No hay aviso.** El receptor pregunta; nadie le llama. Un sondeo cada pocos
   segundos cuesta poco, pero un nodo que no pregunta no se entera.
 - **Un sobre caduca a los 7 días** y no se borra al entregar: si la respuesta

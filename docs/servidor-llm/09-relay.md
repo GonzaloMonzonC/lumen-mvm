@@ -109,10 +109,17 @@ mandarlo: `envia ... --para-clave <clave_ed25519_destino>` y al recoger
   recoge 0 (no ve el correo ajeno); a thot con la clave de seshat le llega el
   sobre y `--descifra` da `claro: null` (el AEAD lo rechaza). Sin servidor:
   `python tools/prueba_relay_e2e.py` → 12/12.
-- **Lo que todavía no cubre**: el faro no exige que el sobre venga cifrado
-  (acepta hex a pelo); el foro sigue en claro; `secure.rs` (transporte de
-  frames con X25519 + AEAD) sigue sin consumidor; y si se pierde `clave.key` se
-  pierde el correo no recogido (no hay escrow de clave).
+- **Versiones**: la marca de los 4 primeros bytes es la versión: `LSE1` = AAD
+  `lumen-relay/v1|<para>`; `LSE2` = AAD `…|<para>|<de>` (la que se emite hoy;
+  el receptor entiende las dos). Un formato nuevo sube a `LSE3`.
+- **El faro puede EXIGIR cifrado**: `S ^CONFIG("relay_exige_e2e")=1` → rechaza
+  con 400 cualquier sobre que no empiece por `LSE1`/`LSE2`. Medido en faro local
+  (19-dic-2026): `sobre` hex a pelo → 400 «este faro exige sobre cifrado»;
+  con `--para-clave` → 200 y `recoge --descifra` lo abre.
+- **Lo que todavía no cubre**: el foro sigue en claro (por diseño, hasta decidir
+  su alcance); `secure.rs` (transporte de frames con X25519 + AEAD) sigue sin
+  consumidor; metadatos (`para`, `de`, `ts`, tamaño) los ve el faro; y si se
+  pierde `clave.key` se pierde el correo no recogido (no hay escrow de clave).
 
 ## Qué está medido
 

@@ -62,7 +62,12 @@ from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 UA = "lumen-nodo/0.3 (+https://github.com/GonzaloMonzonC/lumen-mvm)"
-E2E_MAGIC = b"LSE1"          # 4c 53 45 31: sobre cifrado; hex puro (el faro exige hex)
+# Version del sobre cifrado (hex puro: el faro exige hex, por eso la marca va en bytes).
+#   LSE1: AAD "lumen-relay/v1|<para>"            (version 1; se sigue aceptando)
+#   LSE2: AAD "lumen-relay/v1|<para>|<de>"       (version 2, la que se emite)
+E2E_MAGIC_V1 = b"LSE1"
+E2E_MAGIC_V2 = b"LSE2"
+E2E_MAGIC = E2E_MAGIC_V2
 E2E_INFO = b"lumen-relay-e2e1"
 
 
@@ -141,7 +146,8 @@ def _clave_over(shared: bytes, epk: bytes, pk_destino: bytes) -> bytes:
                 info=E2E_INFO).derive(shared)
 
 
-def cifrar_a(claro: bytes, pk_x25519_hex: str, para: str, de: str = "") -> str:
+def cifrar_a(claro: bytes, pk_x25519_hex: str, para: str, de: str = "",
+             version: bytes = None) -> str:
     """Sobre `e2e1:` cifrado para la X25519 pública dada (hex)."""
     dest = bytes.fromhex(pk_x25519_hex.strip().lower())
     if len(dest) != 32:
@@ -152,9 +158,14 @@ def cifrar_a(claro: bytes, pk_x25519_hex: str, para: str, de: str = "") -> str:
     shared = efectivo.exchange(X25519PublicKey.from_public_bytes(dest))
     clave = _clave_over(shared, epk, dest)
     nonce = os.urandom(12)
-    aad = ("lumen-relay/v1|" + para + "|" + de).encode()
+    v = version or E2E_MAGIC_V2
+    if v == E2E_MAGIC_V1:
+        aad = ("lumen-relay/v1|" + para).encode()
+    else:
+        v = E2E_MAGIC_V2
+        aad = ("lumen-relay/v1|" + para + "|" + de).encode()
     ct = ChaCha20Poly1305(clave).encrypt(nonce, claro, aad)
-    return (E2E_MAGIC + epk + nonce + ct).hex()
+    return (v + epk + nonce + ct).hex()
 
 
 def descifrar_sobre(sobre: str, sk: X25519PrivateKey, para: str, de: str = "") -> bytes:
@@ -163,9 +174,13 @@ def descifrar_sobre(sobre: str, sk: X25519PrivateKey, para: str, de: str = "") -
         crudo = bytes.fromhex(sobre)
     except ValueError:
         raise ValueError("sobre no es hexadecimal")
-    if not crudo.startswith(E2E_MAGIC):
-        raise ValueError("sobre sin cifrar (no lleva la marca LSE1)")
-    cuerpo = crudo[len(E2E_MAGIC):]
+    if crudo.startswith(E2E_MAGIC_V2):
+        version = "v2"
+    elif crudo.startswith(E2E_MAGIC_V1):
+        version = "v1"
+    else:
+        raise ValueError("sobre sin cifrar (no lleva marca LSE1/LSE2)")
+    cuerpo = crudo[4:]
     if len(cuerpo) < 32 + 12 + 16:
         raise ValueError("sobre cifrado demasiado corto")
     epk, nonce, ct = cuerpo[:32], cuerpo[32:44], cuerpo[44:]
@@ -173,7 +188,8 @@ def descifrar_sobre(sobre: str, sk: X25519PrivateKey, para: str, de: str = "") -
                                        serialization.PublicFormat.Raw)
     shared = sk.exchange(X25519PublicKey.from_public_bytes(epk))
     clave = _clave_over(shared, epk, rpk)
-    return ChaCha20Poly1305(clave).decrypt(nonce, ct, ("lumen-relay/v1|" + para + "|" + de).encode())
+    aad = ("lumen-relay/v1|" + para + ("|" + de if version == "v2" else "")).encode()
+    return ChaCha20Poly1305(clave).decrypt(nonce, ct, aad)
 
 
 # ── firmas y llamadas HTTP ──────────────────────────────────────────────────

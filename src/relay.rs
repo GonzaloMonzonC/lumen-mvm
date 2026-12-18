@@ -149,6 +149,19 @@ pub fn envia(
     if hex_bytes(&sobre).is_none() {
         return (400, err("el sobre tiene que ser hexadecimal"));
     }
+    // ADR-007 paso 1 (19-dic-2026): el faro puede EXIGIR que el sobre venga
+    // cifrado por el cliente ->  S ^CONFIG("relay_exige_e2e")=1
+    // Formato (tools/relay.py): hex de "LSE1"/"LSE2" (4 bytes) + epk + nonce + ct.
+    // Se aceptan las dos versiones; un hex a pelo se rechaza con 400.
+    if get_str(host, "CONFIG", &["relay_exige_e2e"]).trim() == "1" {
+        let s = sobre.to_ascii_lowercase();
+        if !(s.starts_with("4c534531") || s.starts_with("4c534532")) {
+            return (
+                400,
+                err("este faro exige sobre cifrado (e2e1: marca LSE1/LSE2)"),
+            );
+        }
+    }
     let canon = format!(
         "RELAY-ENVIO/v1\n{}\n{}\n{}\n{}\n{}",
         clave.trim().to_ascii_lowercase(),

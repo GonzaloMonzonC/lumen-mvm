@@ -2791,6 +2791,10 @@ fn form_valor(cuerpo: &str, clave: &str) -> String {
 /// el nodo: se corta al agotar el tope. Es la razón por la que las rutas
 /// dinámicas pueden correr en proceso en vez de en un hijo.
 fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> Result<(), String> {
+    // La rutina puede dejar su respuesta en ^HTTP("res","cuerpo") (contrato ADR-008)
+    // O escribir por W (lo habitual en las rutinas M del motor: INMOUT, COUNT10...).
+    // Aquí se captura la salida del VM y, si la rutina NO tocó el cuerpo, se usa
+    // esa salida: así una ruta dinámica sirve una rutina ya existente sin duplicarla.
     let fuente = format!("D ^{rutina}");
     let existe = match host.lock() {
         Ok(mut h) => crate::resolver_rutina(&mut h, rutina),
@@ -2811,6 +2815,24 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> 
     }
     if exec == Execution::Yielded {
         return Err(format!("la rutina paso del tope de {tope_ms} ms"));
+    }
+    let texto = std::mem::take(&mut vm.state.output);
+    drop(vm);
+    if !texto.trim().is_empty() {
+        let ya = h
+            .get("HTTP", &[Subscript::String("res".into()), Subscript::String("cuerpo".into())])
+            .ok()
+            .flatten()
+            .map(|v| v.as_string())
+            .unwrap_or_default();
+        if ya.is_empty() {
+            let v = Value::String(texto);
+            let clave = [
+                Subscript::String("res".into()),
+                Subscript::String("cuerpo".into()),
+            ];
+            let _ = h.set("HTTP", &clave, v);
+        }
     }
     Ok(())
 }

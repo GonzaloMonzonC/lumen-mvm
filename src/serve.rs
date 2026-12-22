@@ -556,6 +556,8 @@ fn handle_conn(
     let mut client = String::new();
     let mut session = String::new();
     let mut memory_header = false;
+    let mut memory_off = false;        // X-Lumen-Memory: 0 -> el cliente pide NO memoria (gana al rol free)
+    let mut rag_scope_hdr = String::new(); // X-Lumen-Rag-Scope: scope de RAG solo para esta peticion
     // Prueba de identidad de nodo (ADR-003/004) para `mcp_run`: la firma
     // ed25519 del llamante y su clave, que se contrasta con ^FLOTA.
     let mut nodo_clave = String::new();
@@ -603,6 +605,16 @@ fn handle_conn(
                 .trim()
                 .to_ascii_lowercase();
             memory_header = matches!(v.as_str(), "1" | "true" | "yes" | "on");
+            memory_off = matches!(v.as_str(), "0" | "false" | "no" | "off");
+        } else if lower.starts_with("x-lumen-rag-scope:") {
+            rag_scope_hdr = t
+                .splitn(2, ':')
+                .nth(1)
+                .unwrap_or("")
+                .trim()
+                .chars()
+                .take(200)
+                .collect();
         } else if lower.starts_with("x-lumen-nodo:") {
             nodo_nodo = t
                 .splitn(2, ':')
@@ -1039,6 +1051,8 @@ fn handle_conn(
                 &client,
                 &session,
                 memory_header,
+                memory_off,
+                &rag_scope_hdr,
                 &auth,
                 Some(&mut w),
             );
@@ -1228,6 +1242,20 @@ fn memory_history(
 ///
 /// Devuelve el filtro ya normalizado al dialecto del motor (`a|b`) o el
 /// sentinel `"-"` cuando el RAG está apagado.
+/// Normaliza un scope recibido por cabecera con el mismo dialecto que `rag_scope`.
+fn norm_scope(t: &str) -> String {
+    let t = t.trim();
+    if t.is_empty() { return String::new(); }
+    if t == "-" || t.eq_ignore_ascii_case("off") || t.eq_ignore_ascii_case("none") {
+        return "-".to_string();
+    }
+    t.split(|c| c == ',' || c == ';' || c == '|')
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("|")
+}
+
 fn rag_scope(host: &Arc<Mutex<MemoryHost>>) -> String {
     let raw = get_str(host, "CONFIG", &["rag_scope"]);
     let t = raw.trim();
@@ -1449,6 +1477,7 @@ fn memory_apply(
     client: &str,
     session: &str,
     expandir: bool,
+    scope_hdr: &str,
 ) -> (Vec<J>, MemoryInfo) {
     let client_key = mem_part(client, "anon");
     let session_key = mem_part(session, "default");
@@ -1522,7 +1551,7 @@ fn memory_apply(
         min_txt.trim().parse::<f64>().unwrap_or(70.0) / 100.0
     };
     // Alcance del corpus en ESTE nodo (ver `rag_scope`). `-` = no consultar ^RAG.
-    let scope = rag_scope(host);
+    let scope = if scope_hdr.trim().is_empty() { rag_scope(host) } else { norm_scope(scope_hdr) };
     let scope_label = if scope.is_empty() {
         "*".to_string()
     } else {
@@ -1657,6 +1686,64 @@ fn has_llmkeys(host: &Arc<Mutex<MemoryHost>>) -> bool {
     !first_keys(host, "LLMKEY", 1).is_empty()
 }
 
+/// Convierte el formato NATIVO de DeepSeek (`<tool_call>{json}</tool_call>` en el texto)
+/// a `tool_calls` estándar OpenAI. deepseek-flash vía api.deepseek.com devuelve a veces
+/// las llamadas en el content (no en tool_calls). Sin esto el cliente no ve llamadas.
+///
+/// Acepta: `<tool_call>{"name":"x","arguments":{...}}</tool_call>` y la variante
+/// `<tool_call>get_weather</tool_call>{"location":"Pamplona"}` (nombre + args sueltos).
+/// Devuelve None si no hay bloque o no se puede parsear (se deja el content intacto).
+fn parse_tool_call_xml(content: &str) -> Option<Vec<serde_json::Value>> {
+    if !content.contains("<tool_call>") { return None; }
+    let mut out: Vec<serde_json::Value> = Vec::new();
+    let mut rest = content;
+    while let Some(a) = rest.find("<tool_call>") {
+        let despues = &rest[a + "<tool_call>".len()..];
+        let Some(b) = despues.find("</tool_call>") else { break; };
+        let bloque = despues[..b].trim();
+        // 1) bloque JSON completo: {"name":..,"arguments":..} (o {"name","parameters"})
+        let mut hecho = false;
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(bloque) {
+            if let Some(name) = v.get("name").and_then(|x| x.as_str()) {
+                let args = v.get("arguments")
+                    .or_else(|| v.get("parameters"))
+                    .cloned()
+                    .unwrap_or_else(|| json!({}));
+                let args_s = if let Some(s) = args.as_str() { s.to_string() } else { args.to_string() };
+                out.push(json!({
+                    "id": format!("call_{}", out.len()),
+                    "type": "function",
+                    "function": { "name": name, "arguments": args_s },
+                }));
+                hecho = true;
+            }
+        }
+        // 2) nombre suelto + JSON de argumentos DESPUES del cierre
+        if !hecho {
+            let nombre = bloque.lines().next().unwrap_or("").trim().to_string();
+            if !nombre.is_empty() && !nombre.contains('{') {
+                let tras = &despues[b + "</tool_call>".len()..];
+                let tras = tras.trim_start();
+                let mut args = json!({});
+                if tras.starts_with('{') {
+                    if let Some(fin) = tras.find('}') {
+                        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&tras[..=fin]) {
+                            args = v;
+                        }
+                    }
+                }
+                out.push(json!({
+                    "id": format!("call_{}", out.len()),
+                    "type": "function",
+                    "function": { "name": nombre, "arguments": args.to_string() },
+                }));
+            }
+        }
+        rest = &despues[b + "</tool_call>".len()..];
+    }
+    if out.is_empty() { None } else { Some(out) }
+}
+
 fn handle_chat(
     body: &[u8],
     host: &Arc<Mutex<MemoryHost>>,
@@ -1664,6 +1751,8 @@ fn handle_chat(
     client: &str,
     session: &str,
     memory_header: bool,
+    memory_off: bool,
+    rag_scope_hdr: &str,
     auth: &Auth,
     mut stream_sock: Option<&mut TcpStream>,
 ) -> (u16, &'static str, String) {
@@ -1717,12 +1806,12 @@ fn handle_chat(
     let mut up = json!({"messages": msgs});
     // `lumen-memory` es el alias histórico de auto+memoria; `free` tiene memoria
     // siempre disponible en su workspace. El resto lo activa con header/body.
-    let memory_mode = auth.role == Role::Free
+    let memory_mode = !memory_off && (auth.role == Role::Free
         || memory_header
         || body_memory
         || model == "lumen-memory"
         || model == "lumen-ds-memory"
-        || model == "lumen-ds-memory-plus";
+        || model == "lumen-ds-memory-plus");
     // Modo EXPERIMENTAL `lumen-ds-memory-plus`: además de memoria, traduce la
     // pregunta al vocabulario del corpus y busca con la UNION (original +
     // reescritura). Medido: +7 pts de hit@10 en dos bancos independientes; la
@@ -1736,7 +1825,7 @@ fn handle_chat(
     if memory_mode {
         let t_mem = Instant::now();
         let msgs_vec = up["messages"].as_array().cloned().unwrap_or_default();
-        let (merged, info) = memory_apply(host, &msgs_vec, client, session, expandir);
+        let (merged, info) = memory_apply(host, &msgs_vec, client, session, expandir, rag_scope_hdr);
         ms_memoria = t_mem.elapsed().as_millis() as u64;
         up["messages"] = json!(merged);
         memory_info = Some(info);
@@ -2176,6 +2265,24 @@ fn handle_chat(
                 if tiene_tools { " · tool_calls" } else { "" },
                 if let Some(s) = &last_stats { format!(" · pacing {} ms · llamada {} ms", s.ms_pacing, s.ms_llamada) } else { String::new() }
             );
+            // ── TOOL CALLS nativos de DeepSeek: `<tool_call>` en el content → `tool_calls` ──
+            // (medido 22-dic-2026: deepseek-flash devuelve la llamada en el TEXTO;
+            //  sin esto el cliente OpenAI no ve ninguna tool_call.)
+            let mut message = message;
+            let mut finish = finish;
+            let mut tiene_tools = tiene_tools;
+            if !tiene_tools {
+                if let Some(tcs) = message.get("content").and_then(|v| v.as_str()).and_then(parse_tool_call_xml) {
+                    let n = tcs.len();
+                    if let Some(o) = message.as_object_mut() {
+                        o.insert("tool_calls".to_string(), json!(tcs));
+                        o.insert("content".to_string(), if n == 1 { json!(null) } else { json!("") });
+                    }
+                    finish = "tool_calls".to_string();
+                    tiene_tools = true;
+                    eprintln!("[llmsrv] tool_calls nativos: {n} convertida(s) de <tool_call>");
+                }
+            }
             // 🏷️ MODO AUTO: que la respuesta DIGA con qué modelo contestó. El campo estándar
             // `model` ya lo lleva (y `x_mvm.modelo_usado`), pero un cliente de chat no lo
             // muestra: se añade una línea al final del texto. Solo en modo alias
@@ -5496,14 +5603,14 @@ mod memory_tests {
         let host = Arc::new(Mutex::new(MemoryHost::from_entries(entries)));
         let msgs = vec![json!({"role": "user", "content": "protocolo X"})];
 
-        let (first, info) = memory_apply(&host, &msgs, "tester", "s1", false);
+        let (first, info) = memory_apply(&host, &msgs, "tester", "s1", false, "");
         assert_eq!(info.session, "s1");
         assert_eq!(info.ids, vec!["doc1"]);
         assert!(first[0]["content"].as_str().unwrap().contains("doc1"));
         assert!(first[0]["content"].as_str().unwrap().contains("memoria LUMEN"));
 
         memory_store(&host, "tester", "s1", "protocolo X", "respuesta mock");
-        let (second, info2) = memory_apply(&host, &msgs, "tester", "s1", false);
+        let (second, info2) = memory_apply(&host, &msgs, "tester", "s1", false, "");
         assert_eq!(info2.history_messages, 2);
         assert_eq!(second[0]["role"], "system");
         assert_eq!(second[1]["role"], "user");
@@ -5542,7 +5649,7 @@ mod memory_tests {
         let host = Arc::new(Mutex::new(MemoryHost::from_entries(vec![])));
         let msgs = vec![json!({"role": "user", "content": "hola"})];
         memory_store(&host, "tester", "s1", "hola", "respuesta");
-        let (_, info) = memory_apply(&host, &msgs, "tester", "s2", false);
+        let (_, info) = memory_apply(&host, &msgs, "tester", "s2", false, "");
         assert_eq!(info.history_messages, 0);
     }
 
@@ -5639,5 +5746,33 @@ mod tests_cache_rw {
         assert_eq!(clave_rw("  ¿Qué  es\n el DIGEST? "), "¿qué es el digest?");
         assert_eq!(clave_rw("¿qué es el digest?"), clave_rw("¿Qué es el digest?"));
         assert_ne!(clave_rw("hola"), clave_rw("hola mundo"));
+    }
+}
+
+#[cfg(test)]
+mod tests_parse_tool_call_xml {
+    use super::parse_tool_call_xml;
+    #[test]
+    fn bloque_json_se_convierte() {
+        let c = "<tool_call>
+{\"name\":\"get_weather\",\"arguments\":{\"location\":\"Pamplona\"}}
+</tool_call>";
+        let v = parse_tool_call_xml(c).expect("deberia convertir");
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0]["function"]["name"], "get_weather");
+        assert!(v[0]["function"]["arguments"].as_str().unwrap().contains("Pamplona"));
+        assert_eq!(v[0]["type"], "function");
+    }
+    #[test]
+    fn nombre_suelto_mas_args_despues() {
+        let c = "<tool_call>get_weather</tool_call>
+{\"location\": \"Pamplona\"}";
+        let v = parse_tool_call_xml(c).expect("deberia convertir");
+        assert_eq!(v[0]["function"]["name"], "get_weather");
+        assert!(v[0]["function"]["arguments"].as_str().unwrap().contains("Pamplona"));
+    }
+    #[test]
+    fn sin_bloque_devuelve_none() {
+        assert!(parse_tool_call_xml("Hola, que tal").is_none());
     }
 }

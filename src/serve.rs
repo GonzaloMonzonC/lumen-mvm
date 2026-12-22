@@ -1693,6 +1693,100 @@ fn has_llmkeys(host: &Arc<Mutex<MemoryHost>>) -> bool {
 /// Acepta: `<tool_call>{"name":"x","arguments":{...}}</tool_call>` y la variante
 /// `<tool_call>get_weather</tool_call>{"location":"Pamplona"}` (nombre + args sueltos).
 /// Devuelve None si no hay bloque o no se puede parsear (se deja el content intacto).
+/// Variante 2 del mismo problema: algunos turnos salen en el formato
+/// `<invoke name="x"><parameter name="a">val</parameter></invoke>` (estilo Anthropic).
+/// Variante 3 (el formato REAL de DeepSeek V4): etiquetas DSML:
+///   <|DSML| calls> <|DSML| invoke name="listar_demandas">
+///     <|DSML| parameter name="estado" string="true">pendiente</|DSML| parameter>
+///   </|DSML| invoke> </|DSML| calls>
+/// (el separador es el caracter U+FF5C repetido: `｜｜DSML｜｜`).
+fn parse_dsml_xml(content: &str) -> Option<Vec<serde_json::Value>> {
+    if !content.contains("DSML") { return None; }
+    let mut out: Vec<serde_json::Value> = Vec::new();
+    let mut rest = content;
+    // localizar cada <... invoke name="X">
+    while let Some(pos) = rest.find("invoke name=\"") {
+        let despues = &rest[pos + "invoke name=\"".len()..];
+        let Some(q) = despues.find('"') else { break; };
+        let nombre = despues[..q].trim().to_string();
+        let tras_q = &despues[q + 1..];
+        let Some(gt) = tras_q.find('>') else { break; };
+        let cuerpo = &tras_q[gt + 1..];
+        // el cierre puede ser </|DSML| invoke> o </invoke>
+        let fin = cuerpo.find("invoke>").unwrap_or(cuerpo.len());
+        let dentro = &cuerpo[..fin];
+        let mut obj = serde_json::Map::new();
+        let mut r2 = dentro;
+        while let Some(pp) = r2.find("parameter name=\"") {
+            let d2 = &r2[pp + "parameter name=\"".len()..];
+            let Some(q2) = d2.find('"') else { break; };
+            let k = d2[..q2].trim().to_string();
+            let t2 = &d2[q2 + 1..];
+            let Some(gt2) = t2.find('>') else { break; };
+            let val = &t2[gt2 + 1..];
+            let val = match val.find("parameter>") {
+                Some(f) => &val[..f],
+                None => val,
+            };
+            // val puede terminar en `</|DSML| ` -> quitar embellecimientos hasta el ultimo '>'
+            let val = val.trim();
+            obj.insert(k, json!(val));
+            r2 = &t2[gt2 + 1..];
+        }
+        if !nombre.is_empty() {
+            out.push(json!({
+                "id": format!("call_{}", out.len()),
+                "type": "function",
+                "function": { "name": nombre, "arguments": serde_json::Value::Object(obj).to_string() },
+            }));
+        }
+        rest = &cuerpo[fin..];
+    }
+    if out.is_empty() { None } else { Some(out) }
+}
+
+fn parse_invoke_xml(content: &str) -> Option<Vec<serde_json::Value>> {
+    if !content.contains("<invoke name=") { return None; }
+    let mut out: Vec<serde_json::Value> = Vec::new();
+    let mut rest = content;
+    while let Some(a) = rest.find("<invoke name=\"") {
+        let despues = &rest[a + "<invoke name=\"".len()..];
+        let Some(q) = despues.find('"') else { break; };
+        let nombre = despues[..q].trim().to_string();
+        let tras_q = &despues[q + 1..];
+        let Some(gt) = tras_q.find('>') else { break; };
+        let cuerpo = &tras_q[gt + 1..];
+        let Some(fin) = cuerpo.find("</invoke>") else { break; };
+        let dentro = &cuerpo[..fin];
+        // params: <parameter name="k">v</parameter>
+        let mut obj = serde_json::Map::new();
+        let mut r2 = dentro;
+        while let Some(pp) = r2.find("<parameter name=\"") {
+            let d2 = &r2[pp + "<parameter name=\"".len()..];
+            let Some(q2) = d2.find('"') else { break; };
+            let k = d2[..q2].trim().to_string();
+            let t2 = &d2[q2 + 1..];
+            let Some(gt2) = t2.find('>') else { break; };
+            let val = &t2[gt2 + 1..];
+            let val = match val.find("</parameter>") {
+                Some(f) => &val[..f],
+                None => val,
+            };
+            obj.insert(k, json!(val.trim()));
+            r2 = &t2[gt2 + 1..];
+        }
+        if !nombre.is_empty() {
+            out.push(json!({
+                "id": format!("call_{}", out.len()),
+                "type": "function",
+                "function": { "name": nombre, "arguments": serde_json::Value::Object(obj).to_string() },
+            }));
+        }
+        rest = &cuerpo[fin + "</invoke>".len()..];
+    }
+    if out.is_empty() { None } else { Some(out) }
+}
+
 fn parse_tool_call_xml(content: &str) -> Option<Vec<serde_json::Value>> {
     if !content.contains("<tool_call>") { return None; }
     let mut out: Vec<serde_json::Value> = Vec::new();
@@ -2272,7 +2366,9 @@ fn handle_chat(
             let mut finish = finish;
             let mut tiene_tools = tiene_tools;
             if !tiene_tools {
-                if let Some(tcs) = message.get("content").and_then(|v| v.as_str()).and_then(parse_tool_call_xml) {
+                let contenido = message.get("content").and_then(|v| v.as_str()).unwrap_or("");
+                let parsed = parse_tool_call_xml(contenido).or_else(|| parse_invoke_xml(contenido)).or_else(|| parse_dsml_xml(contenido));
+                if let Some(tcs) = parsed {
                     let n = tcs.len();
                     if let Some(o) = message.as_object_mut() {
                         o.insert("tool_calls".to_string(), json!(tcs));
@@ -5775,4 +5871,39 @@ mod tests_parse_tool_call_xml {
     fn sin_bloque_devuelve_none() {
         assert!(parse_tool_call_xml("Hola, que tal").is_none());
     }
+}
+
+#[cfg(test)]
+mod tests_parse_invoke_xml {
+    use super::parse_invoke_xml;
+    #[test]
+    fn invoke_con_un_parametro() {
+        let c = "<invoke name=\"listar_demandas\">
+<parameter name=\"estado\">pendiente</parameter>
+</invoke>";
+        let v = parse_invoke_xml(c).expect("deberia convertir");
+        assert_eq!(v[0]["function"]["name"], "listar_demandas");
+        assert!(v[0]["function"]["arguments"].as_str().unwrap().contains("pendiente"));
+    }
+    #[test]
+    fn sin_invoke_devuelve_none() {
+        assert!(parse_invoke_xml("hola").is_none());
+    }
+}
+
+#[cfg(test)]
+mod tests_parse_dsml_xml {
+    use super::parse_dsml_xml;
+    #[test]
+    fn dsml_real_deepseek_v4() {
+        let c = "\n\n<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"listar_demandas\">\n<｜｜DSML｜｜ parameter name=\"estado\" string=\"true\">pendiente</｜｜DSML｜｜ parameter>\n<｜｜DSML｜｜ parameter name=\"fecha_alta_hasta\" string=\"true\">2026-09-23</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>";
+        let v = parse_dsml_xml(c).expect("deberia convertir");
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0]["function"]["name"], "listar_demandas");
+        let args = v[0]["function"]["arguments"].as_str().unwrap();
+        assert!(args.contains("pendiente"), "args: {}", args);
+        assert!(args.contains("2026-09-23"), "args: {}", args);
+    }
+    #[test]
+    fn sin_dsml_devuelve_none() { assert!(parse_dsml_xml("hola").is_none()); }
 }

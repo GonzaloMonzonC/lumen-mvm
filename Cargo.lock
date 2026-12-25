@@ -1389,7 +1389,7 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 [[package]]
 name = "lmdb-master-sys"
 version = "0.2.6"
-source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4ebe05c599a82a691bf9e83d0987a593909270e"
+source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#ecf7f7581d0bcd1660355667928d9d5cb24043ac"
 dependencies = [
  "cc",
  "doxygen-rs",
@@ -1420,7 +1420,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumen"
 version = "0.1.0"
-source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4ebe05c599a82a691bf9e83d0987a593909270e"
+source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#ecf7f7581d0bcd1660355667928d9d5cb24043ac"
 dependencies = [
  "base64 0.22.1",
  "chacha20poly1305",
@@ -1447,7 +1447,7 @@ dependencies = [
 [[package]]
 name = "lumen-flota"
 version = "0.1.0"
-source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4ebe05c599a82a691bf9e83d0987a593909270e"
+source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#ecf7f7581d0bcd1660355667928d9d5cb24043ac"
 dependencies = [
  "ed25519-dalek",
  "hkdf",
@@ -1460,7 +1460,7 @@ dependencies = [
 [[package]]
 name = "lumen-m-light"
 version = "0.1.0"
-source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4ebe05c599a82a691bf9e83d0987a593909270e"
+source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#ecf7f7581d0bcd1660355667928d9d5cb24043ac"
 dependencies = [
  "heed",
  "hex",
@@ -1500,7 +1500,7 @@ dependencies = [
 [[package]]
 name = "lumen-nodo"
 version = "0.1.0"
-source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4ebe05c599a82a691bf9e83d0987a593909270e"
+source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#ecf7f7581d0bcd1660355667928d9d5cb24043ac"
 dependencies = [
  "ed25519-dalek",
  "hkdf",
@@ -1519,7 +1519,7 @@ dependencies = [
 [[package]]
 name = "lumen-znet"
 version = "0.1.0"
-source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#b4ebe05c599a82a691bf9e83d0987a593909270e"
+source = "git+https://github.com/GonzaloMonzonC/lumen-protocol?branch=main#ecf7f7581d0bcd1660355667928d9d5cb24043ac"
 dependencies = [
  "lumen",
  "serde",

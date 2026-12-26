@@ -1091,7 +1091,11 @@ fn handle_conn(
             set_str(host, "HTTP", &["res", "estado"], "200");
             set_str(host, "HTTP", &["res", "tipo"], "text/html; charset=utf-8");
             set_str(host, "HTTP", &["res", "cuerpo"], "");
-            let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(5000);
+            // 26-dic-2026: el tope por ruta estaba capado a 5000 ms, y hay rutas
+            // del nodo que NO caben ahi: /boot (21 s, 9.5 MB) y /cruce (cruzar_py
+            // ~10 s). Sin subirlo, esas rutas no pueden vivir en el --serve.
+            // 60 s: bastante para boot/cruce y sigue siendo un tope (no cuelga).
+            let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(60_000);
             match ejecuta_rutina(host, rutina.trim(), tope) {
                 Err(e) => respond(&mut w, 500, "application/json",
                                   &err_json(&format!("ruta {p}: {e}"))),

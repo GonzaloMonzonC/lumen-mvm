@@ -558,6 +558,7 @@ fn handle_conn(
     let mut memory_header = false;
     let mut memory_off = false;        // X-Lumen-Memory: 0 -> el cliente pide NO memoria (gana al rol free)
     let mut rag_scope_hdr = String::new(); // X-Lumen-Rag-Scope: scope de RAG solo para esta peticion
+    let mut origin = String::new();    // 26-dic-2026: cabecera Origin (CORS)
     // Prueba de identidad de nodo (ADR-003/004) para `mcp_run`: la firma
     // ed25519 del llamante y su clave, que se contrasta con ^FLOTA.
     let mut nodo_clave = String::new();
@@ -660,6 +661,17 @@ fn handle_conn(
                 .chars()
                 .take(24)
                 .collect();
+        } else if lower.starts_with("origin:") {
+            // 26-dic-2026: CORS. El front vive en otro origen (Pages) y en LAN
+            // otro puerto -> el navegador exige Access-Control-Allow-Origin.
+            origin = t
+                .splitn(2, ':')
+                .nth(1)
+                .unwrap_or("")
+                .trim()
+                .chars()
+                .take(120)
+                .collect();
         }
     }
 
@@ -727,6 +739,12 @@ fn handle_conn(
     }
 
     match (method.as_str(), path.as_str()) {
+        // 26-dic-2026: preflight CORS. El navegador lo manda antes de un POST
+        // con Content-Type: application/json (no es "simple"). Se responde 204
+        // sin cuerpo; las cabeceras de Allow-* se ponen en respond_cors().
+        ("OPTIONS", _) => {
+            return respond_cors(&mut w, 204, "text/plain; charset=utf-8", "", &origin);
+        }
         // ── Relay de datos (ADR-005, opción C paso A) ──────────────────────
         // Buzón con cursor para el nodo que solo puede salir. Las dos rutas
         // exigen firma de nodo SIEMPRE (van en el gate de abajo, que no las
@@ -1073,12 +1091,12 @@ fn handle_conn(
             // ^HTTP("req",...) y se devuelve lo que deje en ^HTTP("res",...).
             let rutina = get_str(host, "RUTA", &[path_base, "rutina"]);
             if rutina.trim().is_empty() {
-                return respond(&mut w, 404, "application/json", &err_json("ruta desconocida"));
+                return respond_cors(&mut w, 404, "application/json", &err_json("ruta desconocida"), &origin);
             }
             let auth_ruta = get_str(host, "RUTA", &[path_base, "auth"]);
             if auth_ruta.trim() == "firma" && !firmada_ok {
-                return respond(&mut w, 401, "application/json",
-                               &err_json("esta ruta exige firma de nodo"));
+                return respond_cors(&mut w, 401, "application/json",
+                               &err_json("esta ruta exige firma de nodo"), &origin);
             }
             let ruta_p = p.to_string();
             let cuerpo_txt = String::from_utf8_lossy(&body).to_string();
@@ -1097,13 +1115,13 @@ fn handle_conn(
             // 60 s: bastante para boot/cruce y sigue siendo un tope (no cuelga).
             let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(60_000);
             match ejecuta_rutina(host, rutina.trim(), tope) {
-                Err(e) => respond(&mut w, 500, "application/json",
-                                  &err_json(&format!("ruta {p}: {e}"))),
+                Err(e) => respond_cors(&mut w, 500, "application/json",
+                                  &err_json(&format!("ruta {p}: {e}")), &origin),
                 Ok(()) => {
                     let estado: u16 = get_str(host, "HTTP", &["res", "estado"]).trim().parse().unwrap_or(200);
                     let tipo = get_str(host, "HTTP", &["res", "tipo"]);
                     let salida = get_str(host, "HTTP", &["res", "cuerpo"]);
-                    respond(&mut w, estado, tipo.trim(), &salida)
+                    respond_cors(&mut w, estado, tipo.trim(), &salida, &origin)
                 }
             }
         }
@@ -5649,6 +5667,64 @@ fn sse_fin(w: &mut TcpStream, finish: &str) -> std::io::Result<()> {
     w.flush()
 }
 
+/// 26-dic-2026: CORS. Origenes permitidos — son los mismos que tenía el nodo
+/// Python (inmo_api.py ORIGENES). El front vive en Pages (https) y en LAN se
+/// entra por 192.168.x.x -> hace falta Access-Control-Allow-Origin.
+pub const CORS_ORIGENES: &[&str] = &[
+    "https://lumen-inmo.cadences.app",
+    "https://lumen-inmo.pages.dev",
+    "https://lumen-inmo-nodo.pages.dev",
+    "https://lumen-inmo-nodo.cadences.app",
+    "http://127.0.0.1:8150",
+    "http://localhost:8150",
+];
+
+/// ¿Se permite ese Origin? (comparación exacta, como hacía inmo_api.py)
+fn cors_permitido(origin: &str) -> bool {
+    !origin.is_empty() && CORS_ORIGENES.iter().any(|o| *o == origin)
+}
+
+/// Como `respond` pero añadiendo las cabeceras CORS si el Origin está permitido.
+/// Se usa en las rutas dinámicas (las que sirve el front).
+fn respond_cors(
+    w: &mut TcpStream,
+    code: u16,
+    ctype: &str,
+    body: &str,
+    origin: &str,
+) -> std::io::Result<()> {
+    let reason = match code {
+        200 => "OK",
+        204 => "No Content",
+        400 => "Bad Request",
+        401 => "Unauthorized",
+        404 => "Not Found",
+        413 => "Payload Too Large",
+        429 => "Too Many Requests",
+        500 => "Error",
+        502 => "Bad Gateway",
+        _ => "Error",
+    };
+    let mut extra = String::new();
+    if code == 429 {
+        extra.push_str("Retry-After: 5\r\n");
+    }
+    if cors_permitido(origin) {
+        extra.push_str(&format!("Access-Control-Allow-Origin: {origin}\r\n"));
+        extra.push_str("Vary: Origin\r\n");
+        extra.push_str("Access-Control-Allow-Methods: GET,PUT,POST,OPTIONS\r\n");
+        extra.push_str("Access-Control-Allow-Headers: Content-Type, X-Inmo-Token\r\n");
+        extra.push_str("Access-Control-Max-Age: 86400\r\n");
+    }
+    let head = format!(
+        "HTTP/1.1 {code} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\n{extra}Connection: close\r\n\r\n",
+        body.as_bytes().len()
+    );
+    w.write_all(head.as_bytes())?;
+    w.write_all(body.as_bytes())?;
+    w.flush()
+}
+
 fn respond(w: &mut TcpStream, code: u16, ctype: &str, body: &str) -> std::io::Result<()> {
     let reason = match code {
         200 => "OK",
@@ -5910,4 +5986,29 @@ mod tests_parse_dsml_xml {
     }
     #[test]
     fn sin_dsml_devuelve_none() { assert!(parse_dsml_xml("hola").is_none()); }
+}
+
+#[cfg(test)]
+mod tests_cors {
+    use super::{cors_permitido, CORS_ORIGENES};
+
+    #[test]
+    fn origen_de_pages_permitido() {
+        assert!(cors_permitido("https://lumen-inmo.cadences.app"));
+        assert!(cors_permitido("https://lumen-inmo-nodo.pages.dev"));
+        assert!(cors_permitido("http://localhost:8150"));
+    }
+
+    #[test]
+    fn origen_raro_no_permitido() {
+        assert!(!cors_permitido(""));
+        assert!(!cors_permitido("https://evil.example"));
+        assert!(!cors_permitido("http://192.168.1.20:8201"));
+    }
+
+    #[test]
+    fn lista_es_la_del_nodo_python() {
+        // si se anade un origen al front, hay que anadirlo aqui (y en inmo_api.py)
+        assert_eq!(CORS_ORIGENES.len(), 6);
+    }
 }

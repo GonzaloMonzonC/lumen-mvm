@@ -338,6 +338,8 @@ fn role_allows_model(role: Role, model: &str, chain: &[String], explicit: &[Stri
 /// Arranca el servidor (bloquea). `host` se mueve: el proceso pasa a ser EL servidor.
 pub fn run_serve(host: MemoryHost, cfg: &Config) {
     let token = std::env::var("LUMEN_LLM_TOKEN").unwrap_or_default();
+    // 26-dic-2026: publicar el modo para handle_conn (no recibe el Config).
+    SOLO_RUTAS.store(cfg.solo_rutas, std::sync::atomic::Ordering::Relaxed);
     // ADR-002, sin excepción: un servidor SIN auth no puede escuchar fuera de
     // loopback. Sin esta puerta, `--bind 0.0.0.0` con el token vacío deja un
     // gateway LLM abierto a toda la LAN con una etiqueta que dice «solo dev».
@@ -357,7 +359,10 @@ pub fn run_serve(host: MemoryHost, cfg: &Config) {
     if !tiene_tokens {
         let b = cfg.bind.trim();
         let loopback = b == "127.0.0.1" || b == "localhost" || b == "::1" || b == "[::1]";
-        if !loopback {
+        // 26-dic-2026: `--solo-rutas` NO es un gateway (no expone /v1/* ni /mcp):
+        // es un nodo de datos (rutas dinamicas ADR-008). ADR-002 protege al
+        // GATEWAY: sin gateway que abrir, el bind en LAN no necesita token.
+        if !loopback && !cfg.solo_rutas {
             eprintln!(
                 "[llmsrv] RECHAZADO: --bind {} sin token. Eso publicaría el gateway en la red \
 sin autenticación.\n         Define ^CONFIG(\"llm_tokens\")=\"usuario:token\" (o LUMEN_LLM_TOKEN) \
@@ -366,7 +371,11 @@ y vuelve a arrancar, o usa --bind 127.0.0.1 para probar en local.",
             );
             std::process::exit(2);
         }
-        eprintln!("[llmsrv] ⚠ sin token — auth DESACTIVADA (solo loopback)");
+        if !loopback && cfg.solo_rutas {
+            eprintln!("[llmsrv] --solo-rutas: nodo de datos, sin gateway. bind {} sin token", b);
+        } else {
+            eprintln!("[llmsrv] ⚠ sin token — auth DESACTIVADA (solo loopback)");
+        }
     }
     let bind = format!("{}:{}", cfg.bind, cfg.port);
     let listener = match TcpListener::bind(&bind) {
@@ -520,6 +529,19 @@ impl Drop for InflightGuard {
     fn drop(&mut self) {
         self.0.fetch_sub(1, Ordering::SeqCst);
     }
+}
+
+/// 26-dic-2026: ¿es una ruta del GATEWAY (lo que no existe en `--solo-rutas`)?
+/// `/v1/*` (LLM), `/mcp`, el foro, el relay, el panel y la flota.
+fn es_ruta_de_gateway(path: &str) -> bool {
+    path.starts_with("/v1/")
+        || path == "/v1/models"
+        || path == "/v1/stats"
+        || path.starts_with("/mcp")
+        || path.starts_with("/foro")
+        || path.starts_with("/relay")
+        || path == "/panel"
+        || path.starts_with("/flota")
 }
 
 fn handle_conn(
@@ -738,6 +760,17 @@ fn handle_conn(
         client = a.workspace.clone();
     }
 
+    // 26-dic-2026: `--solo-rutas` = nodo de DATOS: el gateway (LLM/MCP/foro/relay)
+    // no existe en este proceso. Se corta aqui, antes del dispatch, para que
+    // ninguna ruta del gateway quede alcanzable (ni /v1/* ni /mcp).
+    if SOLO_RUTAS.load(std::sync::atomic::Ordering::Relaxed) && es_ruta_de_gateway(&path) {
+        return respond(
+            &mut w,
+            404,
+            "application/json",
+            &err_json("ruta desconocida (nodo --solo-rutas: sin gateway)"),
+        );
+    }
     match (method.as_str(), path.as_str()) {
         // 26-dic-2026: preflight CORS. El navegador lo manda antes de un POST
         // con Content-Type: application/json (no es "simple"). Se responde 204
@@ -1435,6 +1468,10 @@ fn memory_ids(context: &str) -> Vec<String> {
 /// normalizada y, si vuelve, no se llama al modelo.
 /// Vive en proceso y con tope: si pasa de 512 entradas se vacía (no crece sin freno;
 /// se pierde al reiniciar el nodo, y está bien: es una caché, no un dato).
+/// 26-dic-2026: `--solo-rutas` (nodo de datos, sin gateway). `handle_conn` no
+/// recibe el Config, así que el modo se publica en esta global al arrancar.
+static SOLO_RUTAS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 static CACHE_RW: std::sync::OnceLock<Mutex<std::collections::HashMap<String, String>>> =
     std::sync::OnceLock::new();
 
@@ -6010,5 +6047,25 @@ mod tests_cors {
     fn lista_es_la_del_nodo_python() {
         // si se anade un origen al front, hay que anadirlo aqui (y en inmo_api.py)
         assert_eq!(CORS_ORIGENES.len(), 6);
+    }
+}
+
+#[cfg(test)]
+mod tests_solo_rutas {
+    use super::es_ruta_de_gateway as es_gateway;
+
+    #[test]
+    fn corta_el_gateway() {
+        for p in ["/v1/chat/completions", "/v1/models", "/v1/stats", "/mcp",
+                  "/foro", "/foro.json", "/relay", "/panel", "/flota"] {
+            assert!(es_gateway(p), "{p} debe cortarse en --solo-rutas");
+        }
+    }
+
+    #[test]
+    fn deja_las_rutas_de_datos() {
+        for p in ["/health", "/api/inmo/boot", "/api/inmo/estado", "/api/inmo/carga"] {
+            assert!(!es_gateway(p), "{p} NO debe cortarse");
+        }
     }
 }

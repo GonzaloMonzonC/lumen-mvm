@@ -364,6 +364,11 @@ struct Config {
     cron_once: bool,
     /// task_206: servidor LLM OpenAI-compatible (gateway, free-only hasta F2).
     serve: bool,
+    /// 26-dic-2026: `--serve` SIN gateway (solo rutas dinamicas ADR-008 + /health).
+    /// Para un nodo de datos (p.ej. el de inmo): no expone /v1/* ni /mcp, asi que
+    /// no hay gateway que proteger y puede escuchar en LAN sin token (ADR-002
+    /// habla del gateway, no de las rutas).
+    solo_rutas: bool,
     /// Reimporta los `.m` del directorio a `^RUTINAS` y sale. Sirve para
     /// actualizar rutinas sin tocar la PDB a mano ni reiniciar nada.
     recargar_rutinas: bool,
@@ -384,6 +389,7 @@ fn parse_args() -> Result<(Config, Option<PathBuf>), String> {
         cron: false,
         cron_once: false,
         serve: false,
+        solo_rutas: false,
         recargar_rutinas: false,
         port: 8140,
         bind: "127.0.0.1".to_string(),
@@ -418,6 +424,8 @@ fn parse_args() -> Result<(Config, Option<PathBuf>), String> {
             }
             // task_206: servidor LLM OpenAI-compatible (gateway; free-only hasta F2).
             "--serve" => cfg.serve = true,
+            // 26-dic-2026: nodo de datos (sin gateway LLM). Ver Config::solo_rutas.
+            "--solo-rutas" => cfg.solo_rutas = true,
             // Reimporta los .m del directorio a ^RUTINAS y sale (sin tocar la PDB a mano).
             "--recargar-rutinas" | "--reload-routines" => cfg.recargar_rutinas = true,
             "--port" => {

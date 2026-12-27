@@ -249,7 +249,7 @@ fn si_key(subs: &[&str]) -> (String, Vec<Subscript>) {
 }
 
 fn si_put(host: &mut MemoryHost, subs: &[&str], value: String) {
-    host.values.insert(si_key(subs), Value::String(value));
+    host.values.insert(si_key(subs), Value::cadena(value));
 }
 
 fn seed_sysinfo(host: &mut MemoryHost, cfg: &Config, arranque: &str) {
@@ -614,7 +614,7 @@ pub(crate) fn importar_rutinas_a_pdb(host: &mut MemoryHost) -> usize {
         let _ = host.set(
             "RUTINAS",
             &[Subscript::String(nombre.clone())],
-            Value::String(fuente.clone()),
+            Value::cadena(fuente.clone()),
         );
     }
     pares.len()
@@ -652,7 +652,7 @@ pub(crate) fn volcar_ficheros_a_pdb(host: &mut MemoryHost, dirs: &[PathBuf]) -> 
             };
             let nombre = stem.to_uppercase();
             if host
-                .set("RUTINAS", &[Subscript::String(nombre)], Value::String(src))
+                .set("RUTINAS", &[Subscript::String(nombre)], Value::cadena(src))
                 .is_ok()
             {
                 n += 1;
@@ -675,7 +675,7 @@ pub(crate) fn cargar_rutinas_pdb(host: &mut MemoryHost) -> usize {
         }
         if let Ok(Some(Value::String(src))) = host.get("RUTINAS", &e.subs) {
             if !src.trim().is_empty() {
-                host.add_routine(nombre, src);
+                host.add_routine(nombre, src.to_string());
                 n += 1;
             }
         }
@@ -698,7 +698,7 @@ pub(crate) fn resolver_rutina(host: &mut MemoryHost, nombre: &str) -> bool {
         if !src.trim().is_empty() {
             // La PDB manda SIEMPRE: si el fichero cambió y se reimportó, esto
             // refresca la copia en memoria sin reiniciar el nodo.
-            host.add_routine(n.clone(), src);
+            host.add_routine(n.clone(), src.to_string());
             return true;
         }
     }
@@ -2644,7 +2644,7 @@ fn host_set(host: &mut MemoryHost, ns: &str, subs: &[&str], valor: String) {
         .iter()
         .map(|s| Subscript::String((*s).to_string()))
         .collect();
-    let _ = host.set(ns, &subs, Value::String(valor));
+    let _ = host.set(ns, &subs, Value::cadena(valor));
 }
 
 // ── Latido de red: identidad, volcado a ^NODOS y poda ──────────────────
@@ -3018,7 +3018,7 @@ fn main() {
             cfg.serve
         );
         let clave = vec![Subscript::String("arranque".to_string())];
-        let _ = host.set("SYSINFO", &clave, Value::String(marca));
+        let _ = host.set("SYSINFO", &clave, Value::cadena(marca));
         // El sello de ^SYSINFO puede quedar tapado por el overlay de lectura de
         // ese namespace, asi que la ruta se publica tambien por entorno: lo lee
         // la herramienta pdb_stat y no depende de ninguna cache.

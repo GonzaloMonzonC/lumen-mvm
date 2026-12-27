@@ -110,7 +110,7 @@ fn bench_lote(n: u64, k: usize, dir: &str) {
         }
         let texto = hecho(i, &prev, "BARCO-A");
         host.set("HECHOS", &sub("BARCO-A", "gps", i),
-                 lumen_mlight::Value::String(String::from_utf8_lossy(&texto).to_string()))
+                 lumen_mlight::Value::cadena(String::from_utf8_lossy(&texto).to_string()))
             .expect("set");
         prev = hash_simple(&prev, &valor);
         pendientes += 1;
@@ -180,7 +180,7 @@ fn bench_quic(n: u64, dir: &str) {
             let texto = String::from_utf8_lossy(&m.body).to_string();
             let seq = count as u64;
             let _ = host.set("HECHOS", &sub("BARCO-A", "gps", seq),
-                             lumen_mlight::Value::String(texto));
+                             lumen_mlight::Value::cadena(texto));
             count += 1;
         }
         let _ = tx_res.send((count, dt_us));

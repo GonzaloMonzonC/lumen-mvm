@@ -63,7 +63,7 @@ fn main() {
         host.set(
             "HECHOS",
             &sub("BARCO-A", "gps", i),
-            lumen_mlight::Value::String(texto),
+            lumen_mlight::Value::cadena(texto),
         )
         .expect("set");
         prev = hash_simple(&prev, &valor);

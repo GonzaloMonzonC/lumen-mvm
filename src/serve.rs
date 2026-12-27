@@ -1249,7 +1249,7 @@ fn mem_get_i(host: &Arc<Mutex<MemoryHost>>, client: &str, session: &str, tail: &
 fn mem_set(host: &Arc<Mutex<MemoryHost>>, client: &str, session: &str, tail: &[&str], val: &str) {
     if let Ok(mut h) = host.lock() {
         let key = mem_key(client, session, tail);
-        let _ = h.set("SESSION", &key, Value::String(val.to_string()));
+        let _ = h.set("SESSION", &key, Value::cadena(val.to_string()));
     }
 }
 
@@ -1388,7 +1388,7 @@ fn memory_rag(
         return String::new();
     }
     // args: pregunta, ns, k, filtro, min_score
-    let mut args = vec![Value::String(query.to_string()), Value::String("RAG".to_string())];
+    let mut args = vec![Value::cadena(query.to_string()), Value::cadena("RAG".to_string())];
     args.push(Value::Number(if k > 0 { k as f64 } else { 2.0 }));
     // Alcance ANTES del top-k: el motor recalcula N y avgdl sobre el subconjunto,
     // así que filtrar aquí no es un post-filtro disfrazado (F8, paridad medida).
@@ -1398,7 +1398,7 @@ fn memory_rag(
     // inyectaba contexto vacío y el modelo respondía de memoria (medido
     // 9-dic-2026: el dispositivo devolvía el trozo bueno a 0,67 por %RAG y el
     // gateway decía «no tengo información»). Un "*" es «sin filtro» → cadena vacía.
-    args.push(Value::String(filtro_de_scope(scope)));
+    args.push(Value::cadena(filtro_de_scope(scope)));
     args.push(Value::Number(min_score));
     let raw = host
         .lock()
@@ -2703,7 +2703,7 @@ pub(crate) fn get_i(host: &Arc<Mutex<MemoryHost>>, ns: &str, subs: &[&str]) -> i
 pub(crate) fn set_str(host: &Arc<Mutex<MemoryHost>>, ns: &str, subs: &[&str], val: &str) {
     if let Ok(mut h) = host.lock() {
         let key: Vec<Subscript> = subs.iter().map(|s| Subscript::String(s.to_string())).collect();
-        let _ = h.set(ns, &key, Value::String(val.to_string()));
+        let _ = h.set(ns, &key, Value::cadena(val.to_string()));
     }
 }
 
@@ -3091,7 +3091,7 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> 
             .map(|v| v.as_string())
             .unwrap_or_default();
         if ya.is_empty() {
-            let v = Value::String(texto);
+            let v = Value::cadena(texto);
             let clave = [
                 Subscript::String("res".into()),
                 Subscript::String("cuerpo".into()),
@@ -3770,10 +3770,10 @@ fn mcp_rpc(host: &Arc<Mutex<MemoryHost>>, body: &[u8], prueba: &FirmaNodo) -> (u
                         };
                         let debug = args.get("debug").and_then(|v| v.as_i64()).unwrap_or(0);
                         let mut a = vec![
-                            Value::String(pregunta.clone()),
-                            Value::String("RAG".to_string()),
+                            Value::cadena(pregunta.clone()),
+                            Value::cadena("RAG".to_string()),
                             Value::Number(k as f64),
-                            Value::String(filtro.clone()),
+                            Value::cadena(filtro.clone()),
                             Value::Number(pct / 100.0),
                         ];
                         if debug > 0 {
@@ -4167,7 +4167,7 @@ fn bump(host: &Arc<Mutex<MemoryHost>>, subs: &[&str], delta: i64) {
             .flatten()
             .map(|v| v.as_string().trim().parse().unwrap_or(0))
             .unwrap_or(0);
-        let _ = h.set("ROUTER", &key, Value::String((cur + delta).to_string()));
+        let _ = h.set("ROUTER", &key, Value::cadena((cur + delta).to_string()));
     }
 }
 
@@ -4324,7 +4324,7 @@ fn quota_inc(host: &Arc<Mutex<MemoryHost>>, kind: &str, period: &str, key_id: &s
             .flatten()
             .map(|v| v.as_string().trim().parse().unwrap_or(0))
             .unwrap_or(0);
-        let _ = h.set("LLMQUOTA", &key, Value::String((cur + delta).to_string()));
+        let _ = h.set("LLMQUOTA", &key, Value::cadena((cur + delta).to_string()));
     }
 }
 
@@ -4475,7 +4475,7 @@ fn uso_bump(host: &Arc<Mutex<MemoryHost>>, client: &str, model: &str, prompt: &s
                     .flatten()
                     .map(|v| v.as_string().trim().parse().unwrap_or(0))
                     .unwrap_or(0);
-                let _ = h.set("LLMUSE", &key, Value::String((cur + delta).to_string()));
+                let _ = h.set("LLMUSE", &key, Value::cadena((cur + delta).to_string()));
             }
         }
     }
@@ -5798,7 +5798,7 @@ mod memory_tests {
                 .iter()
                 .map(|s| Subscript::String((*s).to_string()))
                 .collect(),
-            value: Value::String(value.to_string()),
+            value: Value::cadena(value.to_string()),
         }
     }
 

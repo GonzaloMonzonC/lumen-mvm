@@ -1146,7 +1146,10 @@ fn handle_conn(
             // del nodo que NO caben ahi: /boot (21 s, 9.5 MB) y /cruce (cruzar_py
             // ~10 s). Sin subirlo, esas rutas no pueden vivir en el --serve.
             // 60 s: bastante para boot/cruce y sigue siendo un tope (no cuelga).
-            let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(60_000);
+            // 27-dic-2026: el tope estaba a 60 s y la CARGA de un lote de 120
+            // externos tarda mas (medido: timeout de shell:exec a los 58 s ->
+            // el POST devolvia "shell:exec: TIMEOUT" y el cron fallaba). 180 s.
+            let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(180_000);
             match ejecuta_rutina(host, rutina.trim(), tope) {
                 Err(e) => respond_cors(&mut w, 500, "application/json",
                                   &err_json(&format!("ruta {p}: {e}")), &origin),

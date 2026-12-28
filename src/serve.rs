@@ -340,6 +340,9 @@ pub fn run_serve(host: MemoryHost, cfg: &Config) {
     let token = std::env::var("LUMEN_LLM_TOKEN").unwrap_or_default();
     // 26-dic-2026: publicar el modo para handle_conn (no recibe el Config).
     SOLO_RUTAS.store(cfg.solo_rutas, std::sync::atomic::Ordering::Relaxed);
+    // 28-dic-2026: el host por peticion (gemelo) se decide en el propio host
+    // (MemoryHost::gemelo: Some si es LMDB, None si es SQLite). No hace falta
+    // publicar el path aqui.
     // ADR-002, sin excepción: un servidor SIN auth no puede escuchar fuera de
     // loopback. Sin esta puerta, `--bind 0.0.0.0` con el token vacío deja un
     // gateway LLM abierto a toda la LAN con una etiqueta que dice «solo dev».
@@ -1137,25 +1140,21 @@ fn handle_conn(
             // ^HTTP("req",...) compartido: dos conexiones en hilos distintos se
             // pisaban el cuerpo y la respuesta. Ver nuevo_req_id().
             let rid = nuevo_req_id().to_string();
-            set_str(host, "HTTP", &[rid.as_str(), "req", "metodo"], m);
-            set_str(host, "HTTP", &[rid.as_str(), "req", "ruta"], &ruta_p);
-            set_str(host, "HTTP", &[rid.as_str(), "req", "query"], &consulta);
-            set_str(host, "HTTP", &[rid.as_str(), "req", "cuerpo"], &cuerpo_txt);
-            set_str(host, "HTTP", &[rid.as_str(), "res", "estado"], "200");
-            set_str(host, "HTTP", &[rid.as_str(), "res", "tipo"], "text/html; charset=utf-8");
-            set_str(host, "HTTP", &[rid.as_str(), "res", "cuerpo"], "");
-            // COMPATIBILIDAD: una rutina que aun lee ^HTTP("req",...) (sin id) no
-            // encontraria nada y devolveria vacio. Se le deja TAMBIEN la copia
-            // vieja — solo se usa si la rutina no escribio en la rama del id, y
-            // se comprueba al final. Es un puente para no tener que cambiar el
-            // binario y las 25 rutinas en el mismo instante.
-            set_str(host, "HTTP", &["req", "metodo"], m);
-            set_str(host, "HTTP", &["req", "ruta"], &ruta_p);
-            set_str(host, "HTTP", &["req", "query"], &consulta);
-            set_str(host, "HTTP", &["req", "cuerpo"], &cuerpo_txt);
-            set_str(host, "HTTP", &["res", "estado"], "200");
-            set_str(host, "HTTP", &["res", "tipo"], "text/html; charset=utf-8");
-            set_str(host, "HTTP", &["res", "cuerpo"], "");
+            // 28-dic-2026 (2): la peticion se escribe en el host GEMELO (si la
+            // PDB es LMDB), no en el compartido: el gemelo tiene su propio
+            // `values` y no veria ^HTTP escrito en el otro. El compartido solo
+            // se usa si no hay gemelo (SQLite) o si la ruta no existe.
+            let mut gemelo: Option<MemoryHost> = match host.lock() {
+                Ok(compartido) => compartido.gemelo(),
+                Err(_) => None,
+            };
+            // ESCRITURA DE LA PETICION: en el gemelo si existe; si no, en el
+            // compartido (bajo su mutex).
+            if let Some(g) = gemelo.as_mut() {
+                escribir_peticion(g, &rid, m, &ruta_p, &consulta, &cuerpo_txt);
+            } else if let Ok(mut compartido) = host.lock() {
+                escribir_peticion(&mut compartido, &rid, m, &ruta_p, &consulta, &cuerpo_txt);
+            }
             // 26-dic-2026: el tope por ruta estaba capado a 5000 ms, y hay rutas
             // del nodo que NO caben ahi: /boot (21 s, 9.5 MB) y /cruce (cruzar_py
             // ~10 s). Sin subirlo, esas rutas no pueden vivir en el --serve.
@@ -1164,22 +1163,12 @@ fn handle_conn(
             // externos tarda mas (medido: timeout de shell:exec a los 58 s ->
             // el POST devolvia "shell:exec: TIMEOUT" y el cron fallaba). 180 s.
             let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(180_000);
-            match ejecuta_rutina(host, rutina.trim(), tope, &rid) {
+            match ejecuta_rutina(host, gemelo.as_mut(), rutina.trim(), tope, &rid) {
                 Err(e) => respond_cors(&mut w, 500, "application/json",
                                   &err_json(&format!("ruta {p}: {e}")), &origin),
-                Ok(()) => {
-                    let estado: u16 = get_str(host, "HTTP", &[rid.as_str(), "res", "estado"]).trim().parse().unwrap_or(200);
-                    let tipo = get_str(host, "HTTP", &[rid.as_str(), "res", "tipo"]);
-                    let salida = get_str(host, "HTTP", &[rid.as_str(), "res", "cuerpo"]);
-                    // COMPATIBILIDAD con rutinas aun no migradas (ver arriba).
-                    let (estado, tipo, salida) = if salida.is_empty() {
-                        let e_old = get_str(host, "HTTP", &["res", "estado"]);
-                        let t_old = get_str(host, "HTTP", &["res", "tipo"]);
-                        let s_old = get_str(host, "HTTP", &["res", "cuerpo"]);
-                        (e_old.trim().parse().unwrap_or(estado), t_old, s_old)
-                    } else {
-                        (estado, tipo, salida)
-                    };
+                Ok((estado, tipo, salida)) => {
+                    // 28-dic-2026: la respuesta viene de ejecuta_rutina (host por
+                    // peticion si es LMDB; el compartido si es SQLite).
                     respond_cors(&mut w, estado, tipo.trim(), &salida, &origin)
                 }
             }
@@ -1509,6 +1498,15 @@ static SOLO_RUTAS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 /// El id entra ademas en la rutina como `D ^RUTINA(id)` y en $J (job_id).
 static REQ_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 fn nuevo_req_id() -> u64 { REQ_ID.fetch_add(1, Ordering::SeqCst) + 1 }
+
+/// 28-dic-2026: host POR PETICION. El serve atendia cada conexion en su hilo pero
+/// ejecutaba la rutina con el MemoryHost compartido tras Arc<Mutex<...>>, asi que
+/// dos peticiones se serializaban (medido: 4 rutinas de 0,36 s a la vez -> 1,42 s,
+/// la suma). Con el id ya no se pisaban, pero seguian sin poder ir en paralelo.
+/// Ahora `ejecuta_rutina` pide un host GEMELO al host compartido
+/// (MemoryHost::gemelo: clona el LmdbStore — LMDB no deja abrir el mismo
+/// entorno dos veces en el proceso — y le da su ^HTTP propio) y ejecuta con el.
+/// Sin mutex, sin cola.
 
 static CACHE_RW: std::sync::OnceLock<Mutex<std::collections::HashMap<String, String>>> =
     std::sync::OnceLock::new();
@@ -3090,7 +3088,42 @@ fn form_valor(cuerpo: &str, clave: &str) -> String {
 /// El intérprete CEDE (`run_slice`), así que una rutina que se cuelga no cuelga
 /// el nodo: se corta al agotar el tope. Es la razón por la que las rutas
 /// dinámicas pueden correr en proceso en vez de en un hijo.
-fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64, rid: &str) -> Result<(), String> {
+///
+/// 28-dic-2026: HOST POR PETICION. Antes se tomaba el MemoryHost compartido
+/// (`host.lock()`) durante toda la rutina: dos peticiones a la vez se
+/// serializaban (medido: 4 rutinas de 0,36 s a la vez -> 1,42 s, la suma).
+/// Ahora, si la PDB es LMDB (mmap; abrir cuesta ~5 ms, medido con 1 GB), la
+/// rutina abre SU host sobre la misma PDB y corre sin tocar el compartido.
+/// Con SQLite o sin PDB se sigue usando el compartido (una sola conexion).
+///
+/// Devuelve la respuesta (estado, tipo, cuerpo) para no tener que leerla del
+/// host compartido: con host propio, la rama del id vive en ESE host.
+/// Escribe la peticion en el host (gemelo o compartido): su rama
+/// ^HTTP(<id>,...) y, para rutinas aun no migradas, la copia vieja
+/// ^HTTP("req"/"res",...). 28-dic-2026.
+fn escribir_peticion(h: &mut MemoryHost, rid: &str, m: &str, ruta: &str, consulta: &str, cuerpo: &str) {
+    let set = |h: &mut MemoryHost, subs: &[&str], v: &str| {
+        let subs: Vec<Subscript> = subs.iter().map(|s| Subscript::String((*s).to_string().into())).collect();
+        let _ = h.set("HTTP", &subs, Value::cadena(v.to_string()));
+    };
+    set(h, &[rid, "req", "metodo"], m);
+    set(h, &[rid, "req", "ruta"], ruta);
+    set(h, &[rid, "req", "query"], consulta);
+    set(h, &[rid, "req", "cuerpo"], cuerpo);
+    set(h, &[rid, "res", "estado"], "200");
+    set(h, &[rid, "res", "tipo"], "text/html; charset=utf-8");
+    set(h, &[rid, "res", "cuerpo"], "");
+    // COMPATIBILIDAD con rutinas aun no migradas: la copia vieja.
+    set(h, &["req", "metodo"], m);
+    set(h, &["req", "ruta"], ruta);
+    set(h, &["req", "query"], consulta);
+    set(h, &["req", "cuerpo"], cuerpo);
+    set(h, &["res", "estado"], "200");
+    set(h, &["res", "tipo"], "text/html; charset=utf-8");
+    set(h, &["res", "cuerpo"], "");
+}
+
+fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, gemelo: Option<&mut MemoryHost>, rutina: &str, tope_ms: u64, rid: &str) -> Result<(u16, String, String), String> {
     // La rutina puede dejar su respuesta en ^HTTP(<id>,"res","cuerpo") (contrato ADR-008,
     // 28-dic-2026: con el id de peticion como primer subnodo) O escribir por W (lo
     // habitual en las rutinas M del motor: INMOUT, COUNT10...). Aquí se captura la
@@ -3098,16 +3131,39 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64, rid
     // dinámica sirve una rutina ya existente sin duplicarla.
     // El id de peticion entra como argumento: `D ^RUTINA(id)`.
     let fuente = format!("D ^{rutina}({rid})");
-    let existe = match host.lock() {
-        Ok(mut h) => crate::resolver_rutina(&mut h, rutina),
-        Err(_) => false,
+
+    // 28-dic-2026: el host gemelo YA viene creado de handle_conn (ahi se le
+    // escribe la peticion). Si es None (SQLite), se usa el compartido.
+    // OJO: no se puede abrir el mismo entorno LMDB dos veces en el proceso
+    // (`environment already open in this program`) -> el gemelo CLONA el store
+    // (LmdbStore::clone comparte el Env y re-abre el handle: barato) y tiene su
+    // `values` propio (su ^HTTP).
+    let mut propio: Option<&mut MemoryHost> = gemelo;
+
+    // La existencia de la rutina se resuelve contra el host que se va a usar.
+    // (resolver_rutina lee ^RUTINAS de la PDB y la deja en su HashMap en RAM.)
+    let existe = match propio.as_deref_mut() {
+        Some(h) => crate::resolver_rutina(h, rutina),
+        None => match host.lock() {
+            Ok(mut h) => crate::resolver_rutina(&mut h, rutina),
+            Err(_) => false,
+        },
     };
     if !existe {
         return Err(format!("rutina {rutina} no existe"));
     }
-    let mut h = host.lock().map_err(|_| "host no disponible".to_string())?;
+
     let prog = Compiler::compile(&fuente).map_err(|e| format!("compilacion: {e}"))?;
-    let mut vm = Vm::new(prog, &mut *h);
+    let mut guard = if propio.is_none() {
+        Some(host.lock().map_err(|_| "host no disponible".to_string())?)
+    } else {
+        None
+    };
+    let h: &mut MemoryHost = match propio.as_mut() {
+        Some(p) => *p,
+        None => guard.as_mut().unwrap(),
+    };
+    let mut vm = Vm::new(prog, h);
     // 28-dic-2026: $J = id de la peticion (como el pid del job en el MVM Python).
     // El campo existe en VmState y ffi.rs ya lo respeta al crear la VM.
     vm.state.job_id = rid.parse::<i64>().unwrap_or(0);
@@ -3148,7 +3204,35 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64, rid
             let _ = h.set("HTTP", &[k_id, k_res, k_cuerpo], v);
         }
     }
-    Ok(())
+    // La respuesta, del host que corrio la rutina.
+    let k_rid = Subscript::String(rid.to_string().into());
+    let k_res = Subscript::String("res".into());
+    let k_est = Subscript::String("estado".into());
+    let k_tipo = Subscript::String("tipo".into());
+    let k_cuerpo = Subscript::String("cuerpo".into());
+    let mut estado: u16 = h
+        .get("HTTP", &[k_rid.clone(), k_res.clone(), k_est.clone()])
+        .ok().flatten().map(|v| v.as_string()).unwrap_or_default()
+        .trim().parse().unwrap_or(200);
+    let mut tipo = h
+        .get("HTTP", &[k_rid.clone(), k_res.clone(), k_tipo.clone()])
+        .ok().flatten().map(|v| v.as_string()).unwrap_or_default();
+    let mut salida = h
+        .get("HTTP", &[k_rid, k_res.clone(), k_cuerpo])
+        .ok().flatten().map(|v| v.as_string()).unwrap_or_default();
+    // COMPATIBILIDAD con rutinas aun no migradas.
+    if salida.is_empty() {
+        let e_old = h.get("HTTP", &[k_res.clone(), k_est]).ok().flatten().map(|v| v.as_string()).unwrap_or_default();
+        let t_old = h.get("HTTP", &[k_res.clone(), k_tipo]).ok().flatten().map(|v| v.as_string()).unwrap_or_default();
+        let s_old = h.get("HTTP", &[k_res, Subscript::String("cuerpo".into())]).ok().flatten().map(|v| v.as_string()).unwrap_or_default();
+        if !s_old.is_empty() {
+            estado = e_old.trim().parse().unwrap_or(estado);
+            tipo = t_old;
+            salida = s_old;
+        }
+    }
+    drop(guard);
+    Ok((estado, tipo, salida))
 }
 
 /// Límite de escritura por IP: 10 mensajes por hora. En memoria y por proceso,

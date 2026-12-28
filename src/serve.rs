@@ -1133,8 +1133,22 @@ fn handle_conn(
             }
             let ruta_p = p.to_string();
             let cuerpo_txt = String::from_utf8_lossy(&body).to_string();
-            // La petición se deja en la PDB: es el contrato más simple y no
-            // obliga a la rutina a conocer la firma de la herramienta.
+            // 28-dic-2026: la peticion va en SU rama (^HTTP(<id>,...)), no en un
+            // ^HTTP("req",...) compartido: dos conexiones en hilos distintos se
+            // pisaban el cuerpo y la respuesta. Ver nuevo_req_id().
+            let rid = nuevo_req_id().to_string();
+            set_str(host, "HTTP", &[rid.as_str(), "req", "metodo"], m);
+            set_str(host, "HTTP", &[rid.as_str(), "req", "ruta"], &ruta_p);
+            set_str(host, "HTTP", &[rid.as_str(), "req", "query"], &consulta);
+            set_str(host, "HTTP", &[rid.as_str(), "req", "cuerpo"], &cuerpo_txt);
+            set_str(host, "HTTP", &[rid.as_str(), "res", "estado"], "200");
+            set_str(host, "HTTP", &[rid.as_str(), "res", "tipo"], "text/html; charset=utf-8");
+            set_str(host, "HTTP", &[rid.as_str(), "res", "cuerpo"], "");
+            // COMPATIBILIDAD: una rutina que aun lee ^HTTP("req",...) (sin id) no
+            // encontraria nada y devolveria vacio. Se le deja TAMBIEN la copia
+            // vieja — solo se usa si la rutina no escribio en la rama del id, y
+            // se comprueba al final. Es un puente para no tener que cambiar el
+            // binario y las 25 rutinas en el mismo instante.
             set_str(host, "HTTP", &["req", "metodo"], m);
             set_str(host, "HTTP", &["req", "ruta"], &ruta_p);
             set_str(host, "HTTP", &["req", "query"], &consulta);
@@ -1150,13 +1164,22 @@ fn handle_conn(
             // externos tarda mas (medido: timeout de shell:exec a los 58 s ->
             // el POST devolvia "shell:exec: TIMEOUT" y el cron fallaba). 180 s.
             let tope: u64 = get_str(host, "RUTA", &[path_base, "ms"]).trim().parse().unwrap_or(2000).min(180_000);
-            match ejecuta_rutina(host, rutina.trim(), tope) {
+            match ejecuta_rutina(host, rutina.trim(), tope, &rid) {
                 Err(e) => respond_cors(&mut w, 500, "application/json",
                                   &err_json(&format!("ruta {p}: {e}")), &origin),
                 Ok(()) => {
-                    let estado: u16 = get_str(host, "HTTP", &["res", "estado"]).trim().parse().unwrap_or(200);
-                    let tipo = get_str(host, "HTTP", &["res", "tipo"]);
-                    let salida = get_str(host, "HTTP", &["res", "cuerpo"]);
+                    let estado: u16 = get_str(host, "HTTP", &[rid.as_str(), "res", "estado"]).trim().parse().unwrap_or(200);
+                    let tipo = get_str(host, "HTTP", &[rid.as_str(), "res", "tipo"]);
+                    let salida = get_str(host, "HTTP", &[rid.as_str(), "res", "cuerpo"]);
+                    // COMPATIBILIDAD con rutinas aun no migradas (ver arriba).
+                    let (estado, tipo, salida) = if salida.is_empty() {
+                        let e_old = get_str(host, "HTTP", &["res", "estado"]);
+                        let t_old = get_str(host, "HTTP", &["res", "tipo"]);
+                        let s_old = get_str(host, "HTTP", &["res", "cuerpo"]);
+                        (e_old.trim().parse().unwrap_or(estado), t_old, s_old)
+                    } else {
+                        (estado, tipo, salida)
+                    };
                     respond_cors(&mut w, estado, tipo.trim(), &salida, &origin)
                 }
             }
@@ -1474,6 +1497,18 @@ fn memory_ids(context: &str) -> Vec<String> {
 /// 26-dic-2026: `--solo-rutas` (nodo de datos, sin gateway). `handle_conn` no
 /// recibe el Config, así que el modo se publica en esta global al arrancar.
 static SOLO_RUTAS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// 28-dic-2026: id de peticion. El contrato ADR-008 metia la peticion en
+/// ^HTTP("req",...) — UN solo juego de globales para todo el nodo, y el serve
+/// atiende cada conexion en su hilo. Dos peticiones a la vez se pisaban el
+/// cuerpo y la respuesta (medido: boot+gestiones+cambios+altas en paralelo ->
+/// cambios/altas devolvian 200 con 0 bytes).
+/// Ahora cada peticion tiene su id (monotono, por proceso) y su rama:
+///   ^HTTP(<id>,"req","metodo"|"ruta"|"query"|"cuerpo")
+///   ^HTTP(<id>,"res","estado"|"tipo"|"cuerpo")
+/// El id entra ademas en la rutina como `D ^RUTINA(id)` y en $J (job_id).
+static REQ_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn nuevo_req_id() -> u64 { REQ_ID.fetch_add(1, Ordering::SeqCst) + 1 }
 
 static CACHE_RW: std::sync::OnceLock<Mutex<std::collections::HashMap<String, String>>> =
     std::sync::OnceLock::new();
@@ -3055,12 +3090,14 @@ fn form_valor(cuerpo: &str, clave: &str) -> String {
 /// El intérprete CEDE (`run_slice`), así que una rutina que se cuelga no cuelga
 /// el nodo: se corta al agotar el tope. Es la razón por la que las rutas
 /// dinámicas pueden correr en proceso en vez de en un hijo.
-fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> Result<(), String> {
-    // La rutina puede dejar su respuesta en ^HTTP("res","cuerpo") (contrato ADR-008)
-    // O escribir por W (lo habitual en las rutinas M del motor: INMOUT, COUNT10...).
-    // Aquí se captura la salida del VM y, si la rutina NO tocó el cuerpo, se usa
-    // esa salida: así una ruta dinámica sirve una rutina ya existente sin duplicarla.
-    let fuente = format!("D ^{rutina}");
+fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64, rid: &str) -> Result<(), String> {
+    // La rutina puede dejar su respuesta en ^HTTP(<id>,"res","cuerpo") (contrato ADR-008,
+    // 28-dic-2026: con el id de peticion como primer subnodo) O escribir por W (lo
+    // habitual en las rutinas M del motor: INMOUT, COUNT10...). Aquí se captura la
+    // salida del VM y, si la rutina NO tocó el cuerpo, se usa esa salida: así una ruta
+    // dinámica sirve una rutina ya existente sin duplicarla.
+    // El id de peticion entra como argumento: `D ^RUTINA(id)`.
+    let fuente = format!("D ^{rutina}({rid})");
     let existe = match host.lock() {
         Ok(mut h) => crate::resolver_rutina(&mut h, rutina),
         Err(_) => false,
@@ -3071,6 +3108,9 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> 
     let mut h = host.lock().map_err(|_| "host no disponible".to_string())?;
     let prog = Compiler::compile(&fuente).map_err(|e| format!("compilacion: {e}"))?;
     let mut vm = Vm::new(prog, &mut *h);
+    // 28-dic-2026: $J = id de la peticion (como el pid del job en el MVM Python).
+    // El campo existe en VmState y ffi.rs ya lo respeta al crear la VM.
+    vm.state.job_id = rid.parse::<i64>().unwrap_or(0);
     let mut exec = vm.run_slice(400_000);
     let limite = std::time::Instant::now() + std::time::Duration::from_millis(tope_ms);
     let mut vueltas = 1;
@@ -3084,19 +3124,28 @@ fn ejecuta_rutina(host: &Arc<Mutex<MemoryHost>>, rutina: &str, tope_ms: u64) -> 
     let texto = std::mem::take(&mut vm.state.output);
     drop(vm);
     if !texto.trim().is_empty() {
+        // 28-dic-2026: la rama del id, no el ^HTTP("res",...) compartido.
+        let k_id = Subscript::String(rid.to_string().into());
+        let k_res = Subscript::String("res".into());
+        let k_cuerpo = Subscript::String("cuerpo".into());
         let ya = h
+            .get("HTTP", &[k_id.clone(), k_res.clone(), k_cuerpo.clone()])
+            .ok()
+            .flatten()
+            .map(|v| v.as_string())
+            .unwrap_or_default();
+        // COMPATIBILIDAD: una rutina vieja que escribio en ^HTTP("res","cuerpo")
+        // tambien cuenta como "ya respondio" — si no, la salida del VM pisaria su
+        // respuesta en la rama del id.
+        let ya_vieja = h
             .get("HTTP", &[Subscript::String("res".into()), Subscript::String("cuerpo".into())])
             .ok()
             .flatten()
             .map(|v| v.as_string())
             .unwrap_or_default();
-        if ya.is_empty() {
+        if ya.is_empty() && ya_vieja.is_empty() {
             let v = Value::cadena(texto);
-            let clave = [
-                Subscript::String("res".into()),
-                Subscript::String("cuerpo".into()),
-            ];
-            let _ = h.set("HTTP", &clave, v);
+            let _ = h.set("HTTP", &[k_id, k_res, k_cuerpo], v);
         }
     }
     Ok(())
@@ -6069,6 +6118,30 @@ mod tests_solo_rutas {
     fn deja_las_rutas_de_datos() {
         for p in ["/health", "/api/inmo/boot", "/api/inmo/estado", "/api/inmo/carga"] {
             assert!(!es_gateway(p), "{p} NO debe cortarse");
+        }
+    }
+}
+
+/// 28-dic-2026: el id de peticion (^HTTP(<id>,...)) es lo que evita que dos
+/// conexiones se pisen el cuerpo. Se comprueba que los ids son distintos y que
+/// el contador es monotonico.
+mod tests_req_id {
+    use super::nuevo_req_id;
+
+    #[test]
+    fn ids_distintos_y_monotonos() {
+        let a = nuevo_req_id();
+        let b = nuevo_req_id();
+        assert!(b > a, "el contador debe subir: {a} -> {b}");
+        // N frentes a la vez: ningun id repetido (atomicidad).
+        use std::collections::HashSet;
+        let mut v = HashSet::new();
+        let mut h = Vec::new();
+        for _ in 0..16 {
+            h.push(std::thread::spawn(|| nuevo_req_id()));
+        }
+        for t in h {
+            assert!(v.insert(t.join().unwrap()), "id repetido");
         }
     }
 }

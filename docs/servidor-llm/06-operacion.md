@@ -52,6 +52,12 @@ curl -s http://127.0.0.1:8142/health
 Si responde, el nodo está sirviendo. Si el proceso existe pero `/health` no
 responde, mira el log: el arranque imprime cada paso (base, rutinas, rutas, token).
 
+`/health` incluye `"nodo"`, `"version"`, `"uptime_s"`, `"modo"`, `"rutas"`,
+`"rag_scope"`, `"clave_pub"`, `"public_url"` y **`"ext"`**: la lista de librerías
+nativas cargadas (`$DEVICE("ext:info")`, `{}` si ninguna). El `/panel` tiene su
+tarjeta «Librerias nativas (ext)» con lo mismo. Para que `ext:*` exista hace falta
+el feature `dll` de `lumen-m-light` (activado en el `Cargo.toml` de lumen-mvm).
+
 ## Leer una base sin poder tocarla
 
 ```bash

@@ -280,6 +280,11 @@ arrancar). Las rutinas se invocan <code>D ^RUTINA(id)</code>.</p>
 </code></pre>
 <p>Si responde, el nodo está sirviendo. Si el proceso existe pero <code>/health</code> no
 responde, mira el log: el arranque imprime cada paso (base, rutinas, rutas, token).</p>
+<p><code>/health</code> incluye <code>"nodo"</code>, <code>"version"</code>, <code>"uptime_s"</code>, <code>"modo"</code>, <code>"rutas"</code>,
+<code>"rag_scope"</code>, <code>"clave_pub"</code>, <code>"public_url"</code> y <strong><code>"ext"</code></strong>: la lista de librerías
+nativas cargadas (<code>$DEVICE("ext:info")</code>, <code>{}</code> si ninguna). El <code>/panel</code> tiene su
+tarjeta «Librerias nativas (ext)» con lo mismo. Para que <code>ext:*</code> exista hace falta
+el feature <code>dll</code> de <code>lumen-m-light</code> (activado en el <code>Cargo.toml</code> de lumen-mvm).</p>
 <h2 id="leer-una-base-sin-poder-tocarla">Leer una base sin poder tocarla</h2>
 <pre><code class="language-bash">lumen-mvm -p nodo.db --ro -e 'W $DEVICE(&quot;pdb:censo&quot;),!'
 </code></pre>

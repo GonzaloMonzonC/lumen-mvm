@@ -428,9 +428,7 @@ lo hace todo en el navegador.</p>
         encoding="utf-8", newline="\n")
 
     # robots y sitemap: baratos, y hacen que el sitio se pueda descubrir
-    # 29-dic-2026: las URLs del sitemap iban SIN .html (los ficheros son X.html y
-    # los enlaces internos si lo llevan) -> ahora igual que los enlaces: X.html
-    rutas = [""] + [slugs[r] + ".html" for r in orden]
+    rutas = [""] + [slugs[r] for r in orden]
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

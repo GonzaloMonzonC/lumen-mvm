@@ -954,7 +954,12 @@ fn handle_conn(
                     // asi que se publica — es publica, y sin ella el par no puede
                     // comprobar que quien responde es el nodo que dice ser.
                     "clave_pub": clave_publica_hex(host),
-                    "public_url": get_str(host, "CONFIG", &["public_url"])
+                    "public_url": get_str(host, "CONFIG", &["public_url"]),
+                    // 29-dic-2026 (IDEA-EXTENSIONES-C fase 3): las librerias nativas
+                    // cargadas via el device ext:info ({} si no hay ninguna).
+                    "ext": lumen_mlight::ext::ext_info(&[])
+                        .map(|v| v.as_string())
+                        .unwrap_or_else(|_| "{}".to_string())
                 })
                 .to_string(),
             )
@@ -5721,6 +5726,26 @@ fn panel_html(host: &Arc<Mutex<MemoryHost>>, arranque: Instant) -> String {
         ));
     }
 
+    // 29-dic-2026 (IDEA-EXTENSIONES-C fase 3): librerias nativas cargadas
+    let mut hext = String::new();
+    match lumen_mlight::ext::ext_info(&[]) {
+        Ok(v) => {
+            let s = v.as_string();
+            let s = s.trim_start_matches('{').trim_end_matches('}').trim();
+            if s.is_empty() {
+                hext.push_str("<span class=\"dim\">ninguna libreria cargada</span>");
+            } else {
+                for k in s.split(',') {
+                    let k = k.trim().trim_matches('"');
+                    if !k.is_empty() {
+                        hext.push_str(&format!("<li><b>{}</b></li>", esc(k)));
+                    }
+                }
+            }
+        }
+        Err(e) => hext.push_str(&format!("<span class=\"dim\">{}</span>", esc(e.as_str()))),
+    }
+
     format!(
         r#"<!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -5773,6 +5798,7 @@ footer{{max-width:1100px;margin:14px auto;color:var(--dim);font-size:11px}}
 <div class="card"><h2>Evaluación ^LEVAL</h2>
 <div><span class="ok">{np} puntuados</span> · {nr} en rondas · {npend} pendientes · {nd} descartados</div>
 <ul>{hpunt}</ul></div>
+<div class="card"><h2>Librerias nativas (ext)</h2><ul>{hext}</ul><div class="dim">$DEVICE("ext:info") · allowlist ^CONFIG("ext_allow")</div></div>
 <div class="card"><h2>Fuentes (^PROV)</h2><ul>{hprov}</ul></div>
 </div>
 <footer>(c) Cadences Lab · /panel · datos: ^LLMFREE · ^LEVAL · ^PROV · ^LCOG</footer></html>"#,
@@ -5794,6 +5820,7 @@ footer{{max-width:1100px;margin:14px auto;color:var(--dim);font-size:11px}}
         nd = n_desc,
         hpunt = hpunt,
         hprov = hprov,
+        hext = hext,
         hbars = hbars,
         hdonut = hdonut,
         hpresu = hpresu,

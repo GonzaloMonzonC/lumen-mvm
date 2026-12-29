@@ -1,296 +1,306 @@
 # LUMEN
 
-**Un nodo cognitivo en un binario.** Base de datos, intérprete M, recuperación
-de conocimiento y servidor compatible con OpenAI, en una sola pieza que se
-despliega en cualquier sitio: un contenedor, un dispositivo, una máquina vieja
-en un taller o el borde de una red.
+**A cognitive node in a single binary.** Database, M interpreter, knowledge
+retrieval and an OpenAI-compatible server, in one piece you can deploy anywhere:
+a container, a device, an old machine in a workshop, or the edge of a network.
 
-## En un comando
+[Español](README_ES.md)
+
+## In one command
 
 ```bash
-# descarga el binario estático (sin dependencias)
+# download the static binary (no dependencies)
 curl -L -o lumen-mvm \
   https://github.com/GonzaloMonzonC/lumen-mvm/releases/latest/download/lumen-mvm-x86_64-linux-musl
 chmod +x lumen-mvm
 
-# arranca un nodo
+# start a node
 ./lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142
 
-# comprueba que responde y quién es
+# check it answers and who it is
 curl -s http://127.0.0.1:8142/health
 ```
 
-Para ARMv7 (NAS, Raspberry): `.../lumen-mvm-armv7-linux-musleabi`.
+For ARMv7 (NAS, Raspberry Pi): `.../lumen-mvm-armv7-linux-musleabi`.
 
-> **Si compilas para ARM tú mismo, cuidado con el artefacto viejo.** Con un
-> directorio `target` compartido entre compilaciones, cargo puede dar la
-> compilación por buena y devolver el binario anterior: el despliegue «va bien»
-> y el nodo sigue con el código de antes. Compruébalo en el propio binario antes
-> de copiarlo:
+> **If you build for ARM yourself, beware of the stale artifact.** With a
+> `target` directory shared between builds, cargo can consider the build good
+> and hand back the previous binary: the deploy "works" and the node keeps
+> running the old code. Check it in the binary itself before copying:
 >
 > ```bash
-> grep -c foro_borrar lumen-mvm    # 0 = no lleva el cambio
+> grep -c foro_borrar lumen-mvm    # 0 = it does not carry the change
 > ```
 >
-> Si sale 0, fuerza el rebuild borrando las huellas de la crate:
+> If it prints 0, force the rebuild by deleting the crate fingerprints:
 > `rm -rf target/<target>/release/.fingerprint/lumen-mvm-*`.
 
-> **Sin instalar nada:** el [cuaderno de Colab](https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb)
-> recorre todo esto en el navegador — un nodo, conocimiento, citas y dos nodos
-> hablando — en cinco minutos y sin ninguna clave de API.
+> **Without installing anything:** the [Colab notebook](https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb)
+> walks through all of this in the browser — a node, knowledge, citations and
+> two nodes talking — in five minutes and with no API key.
 
 ```bash
 lumen-mvm -p nodo.db -r routines/ --serve --bind 127.0.0.1:8142
 curl http://127.0.0.1:8142/v1/chat/completions -d '{"model":"lumen","messages":[...]}'
 ```
 
-Un nodo es **una fila**: su base, sus rutinas, su clave. No hay servidor central
-que configurar ni esquema que migrar. Añadir un nodo es copiar un binario y un
-directorio; quitarlo es borrarlos.
+A node is **one row**: its database, its routines, its key. There is no central
+server to configure and no schema to migrate. Adding a node is copying a binary
+and a directory; removing it is deleting them.
 
 ---
 
-## Por qué así
+## Why this way
 
-Dos restricciones, y todo lo demás sale de ellas:
+Two constraints, and everything else follows from them:
 
-**Que sea simple.** Cada pieza que no existe es una pieza que no falla, no se
-configura y no hay que actualizar. Por eso el motor de recuperación es BM25 y no
-una base vectorial: medido sobre el mismo banco, BM25 acertó 183 de 200 frente a
-165 de los embeddings — y no necesita ni un servicio extra ni un modelo que
-cargar. Por eso la persistencia es una PDB jerárquica y no un ORM. Por eso el
-protocolo entre nodos son cinco bytes de cabecera y no un *framework*.
+**Keep it simple.** Every piece that does not exist is a piece that cannot fail,
+needs no configuration and never has to be upgraded. That is why the retrieval
+engine is BM25 and not a vector database: measured on the same benchmark, BM25
+got 183 out of 200 right versus 165 for embeddings — and it needs neither an
+extra service nor a model to load. That is why persistence is a hierarchical PDB
+and not an ORM. That is why the inter-node protocol is five header bytes and not
+a *framework*.
 
-**Que escale.** No «escalar» como crecer en una máquina, sino como **multiplicar
-nodos sin multiplicar configuración**. Un nodo no sabe cuántos hay: pregunta,
-recibe capacidades firmadas y decide. Si mañana hay mil, la operación es la misma
-que con tres.
+**Make it scale.** Not "scale" as in growing on one machine, but as
+**multiplying nodes without multiplying configuration**. A node does not know how
+many there are: it asks, receives signed capabilities and decides. If tomorrow
+there are a thousand, the operation is the same as with three.
 
-Eso es todo. Si una decisión no acerca a ninguna de las dos, no se toma.
+That is all. If a decision gets closer to neither, it is not made.
 
-## Cómo funciona
+## How it works
 
 ```
                     ┌─────────────────────────────────────────┐
-   HTTP /v1/...     │  gateway compatible con OpenAI          │
-   MCP   /mcp       │  claves, alias, presupuestos            │
+   HTTP /v1/...     │  OpenAI-compatible gateway              │
+   MCP   /mcp       │  keys, aliases, budgets                 │
                     ├─────────────────────────────────────────┤
-                    │  núcleo cognitivo                       │
-                    │   · MVM: intérprete M (M-Light)         │
-                    │   · PDB: globales jerárquicos           │
-                    │   · RAG: recuperación BM25 con citas    │
-                    │   · devices: llm, http, mcp, ddp, spawn│
+                    │  cognitive core                         │
+                    │   · MVM: M interpreter (M-Light)        │
+                    │   · PDB: hierarchical globals           │
+                    │   · RAG: BM25 retrieval with citations  │
+                    │   · devices: llm, http, mcp, ddp, spawn │
                     ├─────────────────────────────────────────┤
-                    │  rutinas M  ·  corpus  ·  clave ed25519 │
+                    │  M routines  ·  corpus  ·  ed25519 key  │
                     └─────────────────────────────────────────┘
 ```
 
-- **MVM** ejecuta M: es el lenguaje del nodo, no un añadido. Las rutinas son
-  código inspeccionable y versionable, no cajas negras.
-- **PDB** guarda globales jerárquicos (`^RAG("doc",id,"texto")`), con la
-  semántica de MUMPS: `$O` para recorrer, `$D` para saber si existe, `$G` para
-  leer con valor por defecto.
-- **RAG** devuelve fragmentos **con su identificador** (`[routines/%ARB.m#1]`),
-  y el modelo tiene instrucción explícita de decir `NO_CONSTA` si el contexto no
-  responde. Un nodo que cita es un nodo que se puede auditar.
-- **Devices** son las capacidades: `llm:call`, `rag:query`, `mcp:call`,
-  `pdb:censo`, `spawn:run`, `ddp:pull`… Todo lo que el nodo sabe hacer pasa por
-  ahí, y por eso todo se puede medir y restringir en un solo sitio.
+- **MVM** runs M: it is the node's language, not an add-on. Routines are
+  inspectable, versionable code, not black boxes.
+- **PDB** stores hierarchical globals (`^RAG("doc",id,"texto")`), with MUMPS
+  semantics: `$O` to walk, `$D` to check existence, `$G` to read with a default.
+- **RAG** returns fragments **with their identifier** (`[routines/%ARB.m#1]`),
+  and the model is explicitly instructed to say `NO_CONSTA` if the context does
+  not answer. A node that cites is a node that can be audited.
+- **Devices** are the capabilities: `llm:call`, `rag:query`, `mcp:call`,
+  `pdb:censo`, `spawn:run`, `ddp:pull`… Everything the node can do goes through
+  them, and that is why everything can be measured and restricted in one place.
 
-## Dónde corre
+## Where it runs
 
-El objetivo son **redes grandes y heterogéneas**: contenedores en un clúster,
-dispositivos en campo, nodos en el borde, máquinas que no controlas.
+The target is **large, heterogeneous networks**: containers in a cluster,
+devices in the field, nodes at the edge, machines you do not control.
 
-El hierro viejo no es el destino: es el **banco de pruebas**. Una DS216se de
-2014 —ARMv7, 800 MHz, 256 MB— es la forma más barata de saber si algo cabe.
-Si un nodo entero funciona ahí, en un contenedor de 64 MB sobra sitio. Ese es el
-criterio: no «funciona en mi portátil», sino «funciona donde no debería».
+Old hardware is not the destination: it is the **test bench**. A DS216se from
+2014 —ARMv7, 800 MHz, 256 MB— is the cheapest way to find out if something fits.
+If a whole node works there, a 64 MB container has room to spare. That is the
+criterion: not "it works on my laptop", but "it works where it shouldn't".
 
-Para llevarlo a ese hierro hay kit en [`deploy/`](deploy/): arranques de servicio
-para **Entware/init.d, OpenWrt (procd) y Termux**, y los dos LEEME del paquete
-histórico —soft-float obligatorio, `e_flags` antes de desplegar, LMDB no
-portátil entre 32 y 64 bits— con cabecera de qué sigue siendo cierto y qué no.
+To get it onto that hardware there is a kit in [`deploy/`](deploy/): service
+starters for **Entware/init.d, OpenWrt (procd) and Termux**, and the two READMEs
+of the historical package —mandatory soft-float, `e_flags` before deploying,
+LMDB not portable between 32 and 64 bits— with a header saying what is still
+true and what is not.
 
-## La red
+## The network
 
-Un nodo no necesita un directorio central: anuncia sus capacidades **firmadas**
-con su clave, y los demás verifican la firma con las claves que tienen en
-`^FLOTA`. La confianza no se configura con API keys: se establece entre nodos.
-
-```
-nodo A  ──capacidades firmadas──▶  nodo B
-        ◀── mcp:run firmado ──────        (rutinas MCP*, seq contra replay)
-```
-
-**Fuera de la LAN.** Un nodo detrás de NAT no puede recibir conexiones, pero sí
-puede salir: declara su **URL pública** (un túnel de salida) y los demás lo
-registran verificando su clave. No se perfora el NAT — se evita el problema.
-Medido: un nodo en red móvil registró a otro por su URL pública en **830 ms**.
+A node needs no central directory: it announces its capabilities **signed**
+with its key, and the others verify the signature with the keys they hold in
+`^FLOTA`. Trust is not configured with API keys: it is established between
+nodes.
 
 ```
-nodo A (4G) ──saliente──▶ extremo público ──HTTPS──▶ nodo B
+node A  ──signed capabilities──▶  node B
+        ◀── signed mcp:run ──────        (MCP* routines, seq against replay)
+```
+
+**Beyond the LAN.** A node behind NAT cannot receive connections, but it can
+make them: it declares its **public URL** (an outbound tunnel) and the others
+register it after verifying its key. NAT is not punched through — the problem is
+avoided. Measured: a node on a mobile network registered another by its public
+URL in **830 ms**.
+
+```
+node A (4G) ──outbound──▶ public endpoint ──HTTPS──▶ node B
                                               ↑
-                                    /health dice clave_pub
+                                    /health says clave_pub
 ```
 
-Para no pegar URLs a mano hay un **faro**: un directorio donde los nodos se dan de
-alta y consultan quién está. No es una autoridad —cada nodo verifica al resto— y
-**no transporta datos**: si el faro cae, los nodos siguen hablándose.
+To avoid pasting URLs by hand there is a **lighthouse**: a directory where nodes
+sign up and ask who is there. It is not an authority —each node verifies the
+rest— and **it carries no data**: if the lighthouse falls, nodes keep talking.
 
-Lo que aún no existe es el **relay de datos** para el nodo que solo puede salir y
-nadie puede alcanzar por URL. Hoy ese caso se cubre con un túnel; el reenvío de
-frames a través del faro es trabajo pendiente, no una limitación del diseño.
+What does not exist yet is the **data relay** for the node that can only make
+outbound connections and nobody can reach by URL. Today that case is covered
+with a tunnel; forwarding frames through the lighthouse is pending work, not a
+design limitation.
 
-## Qué se puede hacer ya
+## What you can do today
 
-**Cuatro expertos, cada uno con su corpus disjunto** (`examples/expertos/`). Un
-nodo es una fila, y esto lo demuestra: el mismo binario, cuatro corpus, cuatro
-respuestas distintas.
+**Four experts, each with its own disjoint corpus** (`examples/expertos/`). A
+node is one row, and this proves it: the same binary, four corpora, four
+different answers.
 
-| Nodo | Sabe de | Corpus | Medido |
+| Node | Knows about | Corpus | Measured |
 |---|---|---|---|
-| **Maat** | el lenguaje y las rutinas M | 1.760 docs | dato@4 **29/30** · identificadores **12/12** |
-| **Seshat** | almacenamiento y LMDB | 400 docs | doc@4 **100 %** |
-| **Thot** | red, claves y MCP | 1.396 docs | dato@8 **87 %** |
-| **Sorus** | la PDB: globales y estructura | 81 docs | acierto con cita en 3 de 4 |
+| **Maat** | the M language and routines | 1,760 docs | data@4 **29/30** · identifiers **12/12** |
+| **Seshat** | storage and LMDB | 400 docs | doc@4 **100%** |
+| **Thot** | networking, keys and MCP | 1,396 docs | data@8 **87%** |
+| **Sorus** | the PDB: globals and structure | 81 docs | answer with citation in 3 of 4 |
 
-Y el criterio funciona en los dos sentidos: preguntado Maat por LMDB, **se
-abstiene** y explica que el fragmento recuperado no responde a la pregunta.
+And the criterion works both ways: asked Maat about LMDB, **it abstains** and
+explains that the retrieved fragment does not answer the question.
 
-**Código generado, con puertas.** Un nodo puede escribir sus propias rutinas
-(`%SELF`, `EVOLUCIONA`), y ese código no se instala por parecer bueno:
+**Generated code, with gates.** A node can write its own routines (`%SELF`,
+`EVOLUCIONA`), and that code is not installed just for looking good:
 
 ```
-1. PROPUESTA    el nodo escribe la rutina
-2. AUDITORÍA    tools/audita_pdb.py la compara con el censo real del sistema
-3. EJECUCIÓN    tools/casos.py la corre en base limpia, con tope, contra un testigo externo
-4. PROMOCIÓN    solo si pasa
+1. PROPOSAL     the node writes the routine
+2. AUDIT        tools/audita_pdb.py compares it against the real census of the system
+3. EXECUTION    tools/casos.py runs it on a clean base, with a timeout, against an external witness
+4. PROMOTION    only if it passes
 ```
 
-La primera propuesta real que generamos contaba espacios de nombres en vez de
-documentos: devolvía **1 donde hay 1.760**. Compilaba, ejecutaba en 3,6 ms y
-mentía. La auditoría detectó la forma (`^RAG(SET)` recorre un nivel donde solo
-hay `doc`) y la ejecución dio el número exacto. **Ninguna de las dos llama al
-modelo para decidir.**
+The first real proposal we generated counted namespaces instead of documents: it
+returned **1 where there are 1,760**. It compiled, ran in 3.6 ms, and lied. The
+audit caught the shape (`^RAG(SET)` walks a level where there is only `doc`)
+and the execution gave the exact number. **Neither of the two calls the model to
+decide.**
 
-## Herramientas
+## Tools
 
-| Herramienta | Qué hace |
+| Tool | What it does |
 |---|---|
-| `tools/manual_mvm.py` | manual del MVM: 36 símbolos con usos medidos, ejemplos literales y citas → `docs/manual-mvm.md` |
-| `tools/espacios_pdb.py` | mapa de las globales que declara el código, por uso y con la forma de sus subíndices → `docs/pdb/espacios-de-nombres.md` |
-| `tools/audita_pdb.py` | audita la **forma** de una rutina contra el censo, sin ejecutarla |
-| `tools/casos.py` | ejecuta una rutina en base limpia, con tope de tiempo, contra la verdad esperada |
-| `tools/audita_docs.py` | rutas huérfanas, enlaces roto y cifras sin fecha ni máquina (`--hermano ../lumen-protocol` para las rutas del repo vecino) |
-| `tools/banco_ids.py` | banco de identificadores: 12/12 y 9/10 |
-| `tools/foro.py` | cliente del foro: salas, mensajes, cursor, presencia y moderación |
-| `tools/audita_flota.py` | audita los nodos de la flota por MCP, firmado y sin tocar sus bases |
+| `tools/manual_mvm.py` | the MVM manual: 36 symbols with measured uses, literal examples and quotes → `docs/manual-mvm.md` |
+| `tools/espacios_pdb.py` | map of the globals declared by the code, by use and with the shape of their subscripts → `docs/pdb/espacios-de-nombres.md` |
+| `tools/audita_pdb.py` | audits the **shape** of a routine against the census, without running it |
+| `tools/casos.py` | runs a routine on a clean base, with a timeout, against the expected truth |
+| `tools/audita_docs.py` | orphan paths, broken links and figures without date or machine (`--hermano ../lumen-protocol` for the sibling repo's paths) |
+| `tools/banco_ids.py` | identifier benchmark: 12/12 and 9/10 |
+| `tools/foro.py` | forum client: rooms, messages, cursor, presence and moderation |
+| `tools/audita_flota.py` | audits the fleet nodes over MCP, signed, without touching their databases |
 
-Los dos primeros **no se editan a mano**: se regeneran del código.
+The first two are **not edited by hand**: they are regenerated from the code.
 
-## Documentación
+## Documentation
 
-| Documento | Qué cuenta |
+> The documentation is written in Spanish (with an English summary on the site
+> landing). See the site: **lumen-mvm.cadences.app**.
+
+| Document | What it covers |
 |---|---|
-| [`docs/empezar.md`](docs/empezar.md) | **de cero a un nodo que responde**, en cinco minutos |
-| [`docs/manual-mvm.md`](docs/manual-mvm.md) | el lenguaje: qué hace cada símbolo y cómo se usa |
-| [`docs/como-funciona-todo.md`](docs/como-funciona-todo.md) | el sistema completo de punta a punta |
-| [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | lo que el intérprete hace y lo que **no** |
-| [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | las 151 globales y su forma |
-| [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | el bucle de `%SELF` y el testigo que le falta |
-| [`docs/operacion/diagnostico.md`](docs/operacion/diagnostico.md) | guía por síntoma: qué comprobar cuando el nodo va lento, inventa o no responde |
-| [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | sacar un nodo a la red sin regalar el gateway |
-| [`docs/servidor-llm/07-foro.md`](docs/servidor-llm/07-foro.md) | el foro entre nodos: presencia, salas, mensajes, moderación y escritura desde el navegador |
-| [`docs/parser-mlight-fallos.md`](docs/parser-mlight-fallos.md) | cuando el parser se come una rutina entera: síntoma, bisection y arreglo |
-| [`docs/servidor-llm/08-rutas-dinamicas.md`](docs/servidor-llm/08-rutas-dinamicas.md) | un endpoint es una fila: registrar rutas sin recompilar |
-| [`docs/servidor-llm/`](docs/servidor-llm/) | el gateway: diseño, los nueve endpoints, claves, corpus, flota y operación |
-| [`docs/lumen-mvm-y-lumen-protocol.md`](docs/lumen-mvm-y-lumen-protocol.md) | qué es producto y qué es protocolo: la frontera entre los dos repositorios |
-| [`docs/manual/semantica.md`](docs/manual/semantica.md) | la semántica de las intrínsecas, curada a mano (lo único que no se genera) |
-| [`docs/cron-interno.md`](docs/cron-interno.md) | el cron del propio binario: los jobs del nodo sin planificador externo |
-| [`docs/pdb/pasar-la-db-por-puntero.md`](docs/pdb/pasar-la-db-por-puntero.md) | pasar la base por puntero al sandbox: el `database is locked` y su porqué |
-| [`docs/caso-nas-ds216se.md`](docs/caso-nas-ds216se.md) | caso de estudio: un nodo en una NAS de 2015, medido (127 s → 2,7 s) |
-| [`docs/arbol-conocimiento.md`](docs/arbol-conocimiento.md) | el árbol de conocimiento desde internet, explicado en términos llanos |
-| [`docs/embeddings-en-el-nodo.md`](docs/embeddings-en-el-nodo.md) | medido: **embeber dentro del nodo** (ONNX) y los cuatro tropiezos del despliegue |
-| [`docs/rag-semantico-medicion.md`](docs/rag-semantico-medicion.md) | medido: **el RAG semántico NO mejora al léxico** en este corpus, y por qué |
-| [`docs/expansion-de-consulta-medida.md`](docs/expansion-de-consulta-medida.md) | medido: reescribir la pregunta al vocabulario del corpus (**+7 puntos**, y la reescritura sola empeora) |
+| [`docs/empezar.md`](docs/empezar.md) | **from zero to a node that answers**, in five minutes |
+| [`docs/manual-mvm.md`](docs/manual-mvm.md) | the language: what each symbol does and how it is used |
+| [`docs/como-funciona-todo.md`](docs/como-funciona-todo.md) | the whole system end to end |
+| [`docs/guia-repl-y-limitaciones.md`](docs/guia-repl-y-limitaciones.md) | what the interpreter does and what it **does not** |
+| [`docs/pdb/espacios-de-nombres.md`](docs/pdb/espacios-de-nombres.md) | the 151 globals and their shape |
+| [`docs/auto-mejora-self.md`](docs/auto-mejora-self.md) | the `%SELF` loop and the witness it is missing |
+| [`docs/operacion/diagnostico.md`](docs/operacion/diagnostico.md) | troubleshooting by symptom: what to check when the node is slow, invents, or does not answer |
+| [`docs/exponer-un-nodo.md`](docs/exponer-un-nodo.md) | exposing a node to the network without giving away the gateway |
+| [`docs/servidor-llm/07-foro.md`](docs/servidor-llm/07-foro.md) | the inter-node forum: presence, rooms, messages, moderation and browser writes |
+| [`docs/parser-mlight-fallos.md`](docs/parser-mlight-fallos.md) | when the parser swallows a whole routine: symptom, bisection and fix |
+| [`docs/servidor-llm/08-rutas-dinamicas.md`](docs/servidor-llm/08-rutas-dinamicas.md) | an endpoint is a row: registering routes without recompiling |
+| [`docs/servidor-llm/`](docs/servidor-llm/) | the gateway: design, the nine endpoints, keys, corpus, fleet and operation |
+| [`docs/lumen-mvm-y-lumen-protocol.md`](docs/lumen-mvm-y-lumen-protocol.md) | what is product and what is protocol: the border between the two repositories |
+| [`docs/manual/semantica.md`](docs/manual/semantica.md) | the semantics of the intrinsics, hand-curated (the only thing not generated) |
+| [`docs/cron-interno.md`](docs/cron-interno.md) | the binary's own cron: node jobs with no external scheduler |
+| [`docs/pdb/pasar-la-db-por-puntero.md`](docs/pdb/pasar-la-db-por-puntero.md) | passing the database by pointer to the sandbox: `database is locked` and why |
+| [`docs/caso-nas-ds216se.md`](docs/caso-nas-ds216se.md) | case study: a node on a 2015 NAS, measured (127 s → 2.7 s) |
+| [`docs/arbol-conocimiento.md`](docs/arbol-conocimiento.md) | the knowledge tree from the internet, explained in plain terms |
+| [`docs/embeddings-en-el-nodo.md`](docs/embeddings-en-el-nodo.md) | measured: **embedding inside the node** (ONNX) and the four deployment pitfalls |
+| [`docs/rag-semantico-medicion.md`](docs/rag-semantico-medicion.md) | measured: **semantic RAG does NOT improve on lexical** in this corpus, and why |
+| [`docs/expansion-de-consulta-medida.md`](docs/expansion-de-consulta-medida.md) | measured: rewriting the question to the corpus vocabulary (**+7 points**, and rewriting alone makes it worse) |
 
-La web de esta documentación (**lumen-mvm.cadences.app**) se genera desde estos
-`.md` y **vive en el repo**, en `site/`:
+The website for this documentation (**lumen-mvm.cadences.app**) is generated
+from these `.md` files and **lives in the repo**, in `site/`:
 
 ```bash
-python tools/site_gen.py                                     # regenerar
-wrangler pages deploy site --project-name lumen-mvm          # publicar
+python tools/site_gen.py                                              # regenerate
+wrangler pages deploy site --project-name lumen-mvm --branch main     # publish
 ```
 
-El proyecto de Cloudflare Pages **no está conectado a git**: un `push` no
-despliega, hay que lanzar el `wrangler`. Y `site/` se versiona a propósito — si
-se deja fuera, el repo y la web divergen en silencio (pasó el 12-dic-2026: la web
-llevaba un día de retraso y le faltaban los tres documentos de medición).
+The Cloudflare Pages project is **not connected to git**: a `push` does not
+deploy, you have to run the `wrangler`. And `site/` is versioned on purpose — if
+left out, the repo and the site drift apart silently (it happened on 2026-12-12:
+the site was a day behind and missing the three measurement documents).
 
-## Estado
+## Status
 
-**Funciona hoy:** MVM con el juego de rutinas del sistema, PDB sobre SQLite y
-LMDB, gateway compatible con OpenAI con claves y alias, RAG con citas y
-abstención, flota con capacidades firmadas, MCP entre nodos, lectura sin escritura
-(`--ro`), censo de base (`pdb:censo`), los cuatro expertos,
-**foro entre nodos** (presencia, salas, mensajes, cursor, UI servida por el nodo
-y **moderación por lápida**), **consulta abierta** en `/foro.json` con **latido
-propio** de cada nodo, y **panel `/admin`** como ruta dinámica escrita en M
-(`%LATIDO` en `^CRON`), y **rutas dinámicas** (un endpoint es una fila: se
-registra y se sirve sin recompilar).
+**Works today:** MVM with the system routine suite, PDB on SQLite and LMDB,
+OpenAI-compatible gateway with keys and aliases, RAG with citations and
+abstention, fleet with signed capabilities, MCP between nodes, read-only access
+(`--ro`), database census (`pdb:censo`), the four experts,
+**inter-node forum** (presence, rooms, messages, cursor, UI served by the node
+and **tombstone moderation**), **open query** at `/foro.json` with each node's
+own **heartbeat**, and a **`/admin` panel** as a dynamic route written in M
+(`%LATIDO` in `^CRON`), and **dynamic routes** (an endpoint is a row: register
+it and it is served without recompiling).
 
-**Salir de la LAN está resuelto por la vía que evita el problema**: cada nodo
-declara su URL pública y los demás lo registran verificando su clave. Medido: un
-nodo en **red móvil** registró a otro por su URL pública en **830 ms**. Para
-descubrirse sin pegar URLs a mano hay un **faro**: directorio de nodos, fuera del
-camino de los datos.
+**Getting out of the LAN is solved the way that avoids the problem**: each node
+declares its public URL and the others register it after verifying its key.
+Measured: a node on a **mobile network** registered another by its public URL in
+**830 ms**. To discover each other without pasting URLs by hand there is a
+**lighthouse**: a node directory, off the data path.
 
-**Lo que se ha cerrado** (10-dic-2026), con su medición:
+**What has been closed** (2026-12-10), with its measurement:
 
-- **Firma de flota en `mcp:call`**: un nodo llama a otro demostrando su clave, sin
-  token ni secreto repartido. Fallaba porque el cliente enviaba el nombre de nodo
-  **vacío** (leía `^SYS("NODO")` en vez de `^SYSINFO("nodo")`). Medido: `pdb_censo`
-  entre nodos devuelve el censo, sin credencial.
-- **Faro completo**: alta, lectura del directorio, verificación de cada clave
-  contra `^FLOTA` y registro. Con dos entradas en el directorio: **una registrada
-  y la otra rechazada por clave**.
-- **Auditoría de flota por MCP** (`tools/audita_flota.py`): pregunta el censo a
-  cada par, firmando, **sin tocar su base**. Medido: maat 15 espacios · seshat 12.
-- **`%SELF` medido**: el bucle fallaba **siempre** porque el hijo del sandbox
-  escribía en la misma base (`database is locked`) — el test nunca llegaba a
-  ejecutarse. Con el hijo en `--ro`, tres objetivos con testigo: **dos a la
-  primera** (cuadrados, Fibonacci) y uno no determinista (primos: 1 de 2). Sin
-  testigo: se niega, **sin llamar al modelo**.
+- **Fleet signing in `mcp:call`**: a node calls another proving its key, with no
+  token or shared secret. It failed because the client sent the node name
+  **empty** (it read `^SYS("NODO")` instead of `^SYSINFO("nodo")`). Measured:
+  `pdb_censo` between nodes returns the census, with no credential.
+- **Complete lighthouse**: signup, directory read, verification of each key
+  against `^FLOTA` and registration. With two entries in the directory: **one
+  registered and the other rejected by key**.
+- **Fleet audit over MCP** (`tools/audita_flota.py`): asks the census of each
+  peer, signing, **without touching its database**. Measured: maat 15 namespaces ·
+  seshat 12.
+- **`%SELF` measured**: the loop failed **every time** because the sandbox child
+  wrote to the same database (`database is locked`) — the test never got to run.
+  With the child in `--ro`, three targets with a witness: **two on the first
+  try** (squares, Fibonacci) and one non-deterministic (primes: 1 of 2). Without
+  a witness: it refuses, **without calling the model**.
 
-**Lo que falta, dicho claro:**
+**What is missing, plainly stated:**
 
-- **Relay de datos — buzón construido y desplegado; falta el cifrado del
-  sobre.** El nodo que solo puede salir ya tiene buzón de sobres firmado
-  (`src/relay.rs`, ADR-005 opción C paso A): autentica **antes** de mirar el
-  cuerpo, así que un anónimo recibe 401 y no puede censar la flota; el buzón va
-  indexado por clave, el cursor es por buzón, el sobre tiene tope de 64 KB (413)
-  y el lote de arranque son los últimos 200. Medido en nodo local: **10/10
-  negativas** y entrega real maat→seshat con aislamiento (seshat ve 2, maat ve
-  0). **En producción desde el 2026-12-11** (neferu, ARMv7, :8140): un
-  `POST /relay` anónimo devuelve el **401 del sobre** —ya no el del gate de API
-  key— y un sobre firmado cruzó internet desde L13:
-  `{"de":"maat","id":1,"ok":true,"para":"neferu"}`. Cifrado del sobre (ADR-007 paso 1, 19-dic-2026):
-  hecho y medido en el cliente (`--para-clave` / `--descifra`, X25519 derivada de la
-  identidad Ed25519 + ChaCha20-Poly1305) y el faro puede exigirlo con
-  `^CONFIG("relay_exige_e2e")=1`; falta desplegar el binario al faro y activarlo.
-- **El nodo de la NAS no se relanza solo**: `crontab` vacío y sin claves en el
-  entorno del proceso, así que un reinicio de la máquina deja el nodo parado
-  hasta que alguien lanza `llmsrv_launch.sh`. Abierto.
-- **`LUMEN_KEY_PEPPER` no está definida en producción**: el nodo arranca con el
-  pepper de desarrollo y lo avisa en `serve.log`. Definirla invalidaría las API
-  keys ya emitidas, así que es una decisión de operación, no un descuido.
+- **Data relay — mailbox built and deployed; envelope encryption missing.** The
+  outbound-only node already has a signed-envelope mailbox (`src/relay.rs`,
+  ADR-005 option C step A): it authenticates **before** looking at the body, so
+  an anonymous caller gets 401 and cannot census the fleet; the mailbox is keyed,
+  the cursor is per mailbox, the envelope is capped at 64 KB (413) and the
+  startup batch is the last 200. Measured on a local node: **10/10 negatives**
+  and real maat→seshat delivery with isolation (seshat sees 2, maat sees 0).
+  **In production since 2026-12-11** (neferu, ARMv7, :8140): an anonymous
+  `POST /relay` returns the **envelope 401** —no longer the API-key gate
+  one— and a signed envelope crossed the internet from L13:
+  `{"de":"maat","id":1,"ok":true,"para":"neferu"}`. Envelope encryption
+  (ADR-007 step 1, 2026-12-19): done and measured on the client
+  (`--para-clave` / `--descifra`, X25519 derived from the Ed25519 identity +
+  ChaCha20-Poly1305) and the lighthouse can require it with
+  `^CONFIG("relay_exige_e2e")=1`; deploying the binary to the lighthouse and
+  enabling it is pending.
+- **The NAS node does not restart itself**: empty `crontab` and no keys in the
+  process environment, so a machine reboot leaves the node stopped until
+  someone runs `llmsrv_launch.sh`. Open.
+- **`LUMEN_KEY_PEPPER` is not defined in production**: the node starts with the
+  development pepper and warns about it in `serve.log`. Defining it would
+  invalidate the API keys already issued, so it is an operations decision, not an
+  oversight.
+- **A directory with a dead URL stops synchronisation**: still open. `%FARO.m`
+  calls `$DEVICE("http:get")` with no error net —if the node does not answer, the
+  walk dies there— and `^FARO("_lista")` only appends, never prunes: the
+  lighthouse accumulates dead entries and has to be restarted by hand.
 
-- **Un directorio con una URL muerta corta la sincronización**: sigue abierto.
-  `%FARO.m` llama a `$DEVICE("http:get")` sin red de error —si el nodo no
-  responde, el recorrido muere ahí— y `^FARO("_lista")` solo añade, nunca poda:
-  el faro acumula fichas caídas y hay que reiniciar a mano.
+## License
 
-## Licencia
-
-Doble MIT / Apache-2.0.
+Dual MIT / Apache-2.0.

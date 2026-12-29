@@ -107,6 +107,11 @@ header.top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
  background:linear-gradient(90deg,var(--cyan),var(--purple))}
 header.top .brand{font:600 1.02rem/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--tx);text-decoration:none}
 header.top .brand span{color:var(--cyan)}
+/* 29-dic-2026: conmutador de idioma EN/ES */
+.lang{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:8px;padding:3px;margin-left:auto}
+.lang button{background:transparent;border:none;color:var(--faint);font:600 11.5px "JetBrains Mono",monospace;
+ padding:5px 9px;cursor:pointer;border-radius:6px}
+.lang button.on{background:var(--cyan);color:#06121a}
 header.top .sub{font:.72rem/1 "JetBrains Mono",monospace;letter-spacing:.16em;
  text-transform:uppercase;color:var(--faint)}
 nav.side{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);
@@ -207,14 +212,14 @@ PLANTILLA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="twitter:description" content="{desc}">
 {og_image}
 <style>{css}</style></head><body><div class="wrap" id="top">
-<header class="top"><a class="brand" href="/">LUMEN <span>MVM</span></a>
+<header class="top"><a class="brand" href="/">LUMEN <span>MVM</span></a><span class="lang"><button id="len">EN</button><button id="les" class="on">ES</button></span>
 <div class="sub">{sub}</div></header>
-<details class="mob"><summary>Índice</summary><div class="idx">{nav}</div></details>
+<details class="mob"><summary data-en="Index" data-es="Índice">Índice</summary><div class="idx">{nav}</div></details>
 <nav class="side"><div class="idx">{nav}</div></nav>
 <main>{cuerpo}</main>
 {pie}
 {pie_sitio}
-</div></body></html>"""
+</div><script src="/i18n.js"></script></body></html>"""
 
 
 def pie_sitio(url: str, titulo: str) -> str:
@@ -222,15 +227,16 @@ def pie_sitio(url: str, titulo: str) -> str:
     texto = quote("%s · documentación de LUMEN" % titulo)
     enlace = quote(url, safe="")
     return ('<footer class="site">'
-            '<div class="quien">LUMEN es un proyecto de Cadences Lab. '
+            '<div class="quien" data-en-html="LUMEN is a Cadences Lab project. Questions, ideas or something off? <a href=&quot;mailto:%s&quot;>%s</a>" '
+            'data-es-html="LUMEN es un proyecto de Cadences Lab. ¿Dudas, ideas o algo que no cuadra? <a href=&quot;mailto:%s&quot;>%s</a>">LUMEN es un proyecto de Cadences Lab. '
             '¿Dudas, ideas o algo que no cuadra? '
             '<a href="mailto:%s">%s</a></div>'
             '<div class="acciones">'
             '<a href="https://x.com/intent/post?text=%s&amp;url=%s" '
-            'target="_blank" rel="noopener">Compartir en X</a>'
-            '<a href="%s" target="_blank" rel="noopener">Código en GitHub</a>'
-            '<a href="#top">Volver arriba</a>'
-            '</div></footer>') % (CONTACTO, CONTACTO, texto, enlace, REPO)
+            'target="_blank" rel="noopener" data-en="Share on X" data-es="Compartir en X">Compartir en X</a>'
+            '<a href="%s" target="_blank" rel="noopener" data-en="Code on GitHub" data-es="Código en GitHub">Código en GitHub</a>'
+            '<a href="#top" data-en="Back to top" data-es="Volver arriba">Volver arriba</a>'
+            '</div></footer>') % (CONTACTO, CONTACTO, CONTACTO, CONTACTO, CONTACTO, CONTACTO, texto, enlace, REPO)
 
 
 def genera_og(out: pathlib.Path) -> bool:
@@ -405,18 +411,18 @@ def main() -> int:
                                 % (slugs[ruta], ICONOS.get(bloque, ""), html.escape(corto), html.escape(descs[ruta][:110] + "…")))
     portada = """
 <div class="hero">
-<h1>Una red de nodos que saben cosas</h1>
-<p>Un binario que convierte cualquier máquina en un nodo: intérprete M, base de datos
+<h1 data-en="A network of nodes that know things" data-es="Una red de nodos que saben cosas">Una red de nodos que saben cosas</h1>
+<p data-en="One binary that turns any machine into a node: an M interpreter, a hierarchical database, an OpenAI-compatible gateway and retrieval with citations. Nothing to install, no central service, no configuration to multiply." data-es="Un binario que convierte cualquier máquina en un nodo: intérprete M, base de datos jerárquica, gateway compatible con OpenAI y recuperación con citas. Sin instalar nada, sin servicio central, sin configuración que multiplicar.">Un binario que convierte cualquier máquina en un nodo: intérprete M, base de datos
 jerárquica, gateway compatible con OpenAI y recuperación con citas. Sin instalar nada,
 sin servicio central, sin configuración que multiplicar.</p>
 <pre><code>curl -L -o lumen-mvm https://github.com/GonzaloMonzonC/lumen-mvm/releases/latest/download/lumen-mvm-x86_64-linux-musl
 chmod +x lumen-mvm
 ./lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142</code></pre>
-<p>Esta es su documentación. Sigue por <a href="/empezar.html">de cero a un nodo</a>
+<p data-en-html="This is its documentation. Start with &lt;a href=&quot;/empezar.html&quot;&gt;from zero to a node&lt;/a&gt; to bring it up step by step, or with &lt;a href=&quot;/como-funciona-todo.html&quot;&gt;how it all works&lt;/a&gt; if you want to understand it first. And if you would rather not install anything, the &lt;a href=&quot;https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb&quot;&gt;Colab notebook&lt;/a&gt; does it all in the browser." data-es-html="Esta es su documentación. Sigue por &lt;a href=&quot;/empezar.html&quot;&gt;de cero a un nodo&lt;/a&gt; para arrancarlo paso a paso, o por &lt;a href=&quot;/como-funciona-todo.html&quot;&gt;cómo funciona todo&lt;/a&gt; si quieres entenderlo primero. Y si no quieres instalar nada, el &lt;a href=&quot;https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb&quot;&gt;cuaderno de Colab&lt;/a&gt; lo hace todo en el navegador."><p>Esta es su documentación. Sigue por <a href="/empezar.html">de cero a un nodo</a>
 para arrancarlo paso a paso, o por <a href="/como-funciona-todo.html">cómo funciona todo</a>
 si quieres entenderlo primero. Y si no quieres instalar nada, el
 <a href="https://colab.research.google.com/github/GonzaloMonzonC/lumen-mvm/blob/main/examples/colab/lumen_quickstart.ipynb">cuaderno de Colab</a>
-lo hace todo en el navegador.</p>
+lo hace todo en el navegador.</p></p>
 </div>
 <div class="grid">%s</div>
 """ % "\n".join(tarjetas)
@@ -437,6 +443,9 @@ lo hace todo en el navegador.</p>
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join('  <url><loc>%s/%s</loc></url>\n' % (BASE, r) for r in rutas)
         + "</urlset>\n", encoding="utf-8", newline="\n")
+    _i = pathlib.Path(__file__).resolve().parent / "i18n.js"
+    if _i.exists():
+        (out / "i18n.js").write_text(_i.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     (out / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE, encoding="utf-8", newline="\n")
 

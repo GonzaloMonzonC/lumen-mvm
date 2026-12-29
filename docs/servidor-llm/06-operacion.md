@@ -13,8 +13,33 @@ lumen-mvm -p nodo.db -r routines --serve --bind 127.0.0.1 --port 8142
 | `--serve` | modo servidor (sin él, ejecuta `-e` y termina) |
 | `--bind <host>` / `--port <n>` | dónde escucha |
 | `--ro` | abre la base en **solo lectura**: lee todo, no persiste nada |
+| `--solo-rutas` | **nodo de DATOS** (sin gateway): bloquea `/v1/*`, `/mcp`, `/foro`, `/relay`, `/panel`, `/flota` (404) y **permite escuchar en LAN sin token** (ADR-002 se mantiene para el gateway: un nodo de datos no lo es) |
+| `--recargar-rutinas` | vuelca las rutinas `.m` del `-r` a `^RUTINAS` (sin esto, un `.m` editado no se re-lee: el mvm reutiliza la copia de la PDB) |
 | `-e "<código M>"` | ejecuta y sale (one-shot) |
 | `--chat` | consola conversacional |
+
+Sin `--bind` no local **y** sin token, el proceso **no arranca**. Es deliberado.
+Con `--solo-rutas` (nodo de datos) no hace falta token aunque escuche en LAN.
+
+## Un nodo de datos (sin LLM)
+
+`--solo-rutas` convierte el nodo en un **servidor de rutas**: cualquier vertical
+(`/api/inmo/*`, …) sirviendo datos sin el gateway LLM ni sus rutas. Es lo que
+corre en el asus en el 8202 (`inmo.lmdb`, túnel → `inmo-nodos.cadences.app`).
+
+### CORS
+
+El serve responde `Access-Control-Allow-*` a los orígenes de su lista
+(`CORS_ORIGENES`) y atiende el preflight `OPTIONS` (204). Un origen fuera de la
+lista no recibe `Allow-Origin`.
+
+### Un host por petición (gemelo)
+
+Cada petición atiende con un **host gemelo**: `MemoryHost::gemelo()` clona el
+store (comparte el `Env`, re-abre el handle — barato, sin reabrir LMDB) y tiene
+sus propios valores. Lo que hay en `^HTTP(<id>, …)` es de esa petición (el
+**id de petición** entra en `^HTTP(<id>,…)` y en `$J`; antes el id se fijaba al
+arrancar). Las rutinas se invocan `D ^RUTINA(id)`.
 
 Sin `--bind` no local **y** sin token, el proceso **no arranca**. Es deliberado.
 

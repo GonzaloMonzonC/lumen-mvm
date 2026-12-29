@@ -11,10 +11,13 @@
 <meta property="og:title" content="Operación · LUMEN">
 <meta property="og:description" content="Sin --bind no local y sin token, el proceso no arranca .">
 <meta property="og:url" content="https://lumen-mvm.pages.dev/servidor-llm-06-operacion">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Operación · LUMEN">
 <meta name="twitter:description" content="Sin --bind no local y sin token, el proceso no arranca .">
-
+<meta property="og:image" content="https://lumen-mvm.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://lumen-mvm.pages.dev/og.png">
 <style>
 :root{--bg:#0a0a0f;--card:#111118;--line:#1a1a24;--tx:#f3f4f6;--tx2:#d1d5db;
 --dim:#9ca3af;--faint:#6b7280;--cyan:#22d3ee;--purple:#a855f7}
@@ -233,6 +236,14 @@ footer.site .acciones a{white-space:nowrap}
 <td>abre la base en <strong>solo lectura</strong>: lee todo, no persiste nada</td>
 </tr>
 <tr>
+<td><code>--solo-rutas</code></td>
+<td><strong>nodo de DATOS</strong> (sin gateway): bloquea <code>/v1/*</code>, <code>/mcp</code>, <code>/foro</code>, <code>/relay</code>, <code>/panel</code>, <code>/flota</code> (404) y <strong>permite escuchar en LAN sin token</strong> (ADR-002 se mantiene para el gateway: un nodo de datos no lo es)</td>
+</tr>
+<tr>
+<td><code>--recargar-rutinas</code></td>
+<td>vuelca las rutinas <code>.m</code> del <code>-r</code> a <code>^RUTINAS</code> (sin esto, un <code>.m</code> editado no se re-lee: el mvm reutiliza la copia de la PDB)</td>
+</tr>
+<tr>
 <td><code>-e "&lt;código M&gt;"</code></td>
 <td>ejecuta y sale (one-shot)</td>
 </tr>
@@ -242,6 +253,22 @@ footer.site .acciones a{white-space:nowrap}
 </tr>
 </tbody>
 </table></div>
+<p>Sin <code>--bind</code> no local <strong>y</strong> sin token, el proceso <strong>no arranca</strong>. Es deliberado.
+Con <code>--solo-rutas</code> (nodo de datos) no hace falta token aunque escuche en LAN.</p>
+<h2 id="un-nodo-de-datos-sin-llm">Un nodo de datos (sin LLM)</h2>
+<p><code>--solo-rutas</code> convierte el nodo en un <strong>servidor de rutas</strong>: cualquier vertical
+(<code>/api/inmo/*</code>, …) sirviendo datos sin el gateway LLM ni sus rutas. Es lo que
+corre en el asus en el 8202 (<code>inmo.lmdb</code>, túnel → <code>inmo-nodos.cadences.app</code>).</p>
+<h3 id="cors">CORS</h3>
+<p>El serve responde <code>Access-Control-Allow-*</code> a los orígenes de su lista
+(<code>CORS_ORIGENES</code>) y atiende el preflight <code>OPTIONS</code> (204). Un origen fuera de la
+lista no recibe <code>Allow-Origin</code>.</p>
+<h3 id="un-host-por-peticion-gemelo">Un host por petición (gemelo)</h3>
+<p>Cada petición atiende con un <strong>host gemelo</strong>: <code>MemoryHost::gemelo()</code> clona el
+store (comparte el <code>Env</code>, re-abre el handle — barato, sin reabrir LMDB) y tiene
+sus propios valores. Lo que hay en <code>^HTTP(&lt;id&gt;, …)</code> es de esa petición (el
+<strong>id de petición</strong> entra en <code>^HTTP(&lt;id&gt;,…)</code> y en <code>$J</code>; antes el id se fijaba al
+arrancar). Las rutinas se invocan <code>D ^RUTINA(id)</code>.</p>
 <p>Sin <code>--bind</code> no local <strong>y</strong> sin token, el proceso <strong>no arranca</strong>. Es deliberado.</p>
 <h2 id="comprobar-que-esta-vivo">Comprobar que está vivo</h2>
 <pre><code class="language-bash">curl -s http://127.0.0.1:8142/health

@@ -52,7 +52,7 @@ rutina que se cuelga **agota su presupuesto y se corta**.
 
 | | |
 |---|---|
-| Tope por defecto | 2000 ms · máximo 5000 (`^RUTA(...,"ms")`) |
+| Tope por defecto | 2000 ms · máximo **180 000** (`^RUTA(...,"ms")`) — subió de 5000 → 60 000 → 180 000 porque `boot` (21 s), `cruce` (10 s) y la carga de un lote de 120 externos (71 s) no cabían |
 | Al agotarse | 500 con el motivo; el nodo sigue |
 | Escritura | permitida: la rutina es del dueño del nodo |
 

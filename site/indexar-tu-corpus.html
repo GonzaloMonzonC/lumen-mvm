@@ -477,17 +477,17 @@ responde sobre tus repos te lleva la cuenta de tus horas de sueño o te resume l
 temas de las reuniones.</p>
 <p>Ejemplo verificado en un nodo real (11-dic-2026): apuntar las horas dormidas y
 pedir la media.</p>
-<pre><code class="language-m">SUENO ; apunta las horas dormidas y devuelve la media
+<pre><code class="language-m">SUENO ; apunta las horas dormidas y devuelve la media ($1 = id de la peticion)
  N hoy,horas,q,i,n,suma,dia
  S hoy=$P($H,&quot;,&quot;,1)
- S q=$G(^HTTP(&quot;req&quot;,&quot;query&quot;))
+ S q=$G(^HTTP($1,&quot;req&quot;,&quot;query&quot;))
  S horas=0,i=$F(q,&quot;horas=&quot;)
  I i&gt;0 S horas=+$P($E(q,i,999),&quot;&amp;&quot;,1)
- I horas&gt;0 S ^SUENO(hoy)=horas,^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;apuntado &quot;_hoy_&quot;: &quot;_horas_&quot; h&quot; Q
+ I horas&gt;0 S ^SUENO(hoy)=horas,^HTTP($1,&quot;res&quot;,&quot;cuerpo&quot;)=&quot;apuntado &quot;_hoy_&quot;: &quot;_horas_&quot; h&quot; Q
  S n=0,suma=0,dia=&quot;&quot;
  F  S dia=$O(^SUENO(dia)) Q:dia=&quot;&quot;  S n=n+1,suma=suma+^SUENO(dia)
- I n=0 S ^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;todavia no hay nada apuntado&quot; Q
- S ^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;media de &quot;_n_&quot; dia(s): &quot;_$J(suma/n,0,1)_&quot; h&quot;
+ I n=0 S ^HTTP($1,&quot;res&quot;,&quot;cuerpo&quot;)=&quot;todavia no hay nada apuntado&quot; Q
+ S ^HTTP($1,&quot;res&quot;,&quot;cuerpo&quot;)=&quot;media de &quot;_n_&quot; dia(s): &quot;_$J(suma/n,0,1)_&quot; h&quot;
  Q
 </code></pre>
 <p>Se guarda la rutina, se le da una ruta y ya es un endpoint:</p>

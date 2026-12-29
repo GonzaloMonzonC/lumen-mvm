@@ -217,18 +217,30 @@ máquinas. El servidor consulta la PDB cuando una ruta no existe en el código.<
 <p>Con la herramienta <code>ruta_registrar</code>, <strong>que exige firma de nodo</strong>: una ruta decide
 qué código se ejecuta en cada petición.</p>
 <h2 id="el-contrato-con-la-rutina">El contrato con la rutina</h2>
-<p>Dos globales. No hay firma de función, así que cualquiera que sepa M puede
-escribir una ruta sin conocer el servidor:</p>
-<pre><code>ENTRADA   ^HTTP(&quot;req&quot;,&quot;metodo&quot;) (&quot;ruta&quot;) (&quot;query&quot;) (&quot;cuerpo&quot;)
-SALIDA    ^HTTP(&quot;res&quot;,&quot;estado&quot;) (&quot;tipo&quot;)   (&quot;cuerpo&quot;)
+<p>La rutina recibe <strong>el id de la petición como argumento</strong> (<code>$1</code>) y la petición y la
+respuesta van en <code>^HTTP(&lt;id&gt;, …)</code>. No hay firma de función, así que cualquiera que
+sepa M puede escribir una ruta sin conocer el servidor:</p>
+<pre><code>                 $1 = id de petición (monótono, por proceso)
+ENTRADA    ^HTTP(&lt;id&gt;,&quot;req&quot;,&quot;metodo&quot;) (…,&quot;ruta&quot;) (…,&quot;query&quot;) (…,&quot;cuerpo&quot;)
+SALIDA     ^HTTP(&lt;id&gt;,&quot;res&quot;,&quot;estado&quot;) (&quot;tipo&quot;)   (&quot;cuerpo&quot;)
 </code></pre>
+<p>El id entra además en <strong><code>$J</code></strong> (job_id) y en la llamada: se invoca <code>D ^RUTINA(id)</code>.</p>
+<p><strong>¿Por qué el id?</strong> 28-dic-2026: el contrato imitaba ADR-008 con <code>^HTTP("req", …)</code>
+— <strong>un solo juego de globales para todo el nodo</strong>, y el serve atiende cada conexión
+en su hilo. Dos peticiones a la vez <strong>se pisaban</strong> el cuerpo y la respuesta (medido:
+<code>boot</code>+<code>gestiones</code>+<code>cambios</code>+<code>altas</code> en paralelo → <code>cambios</code>/<code>altas</code> devolvían 200
+con 0 bytes). Con un id por petición cada una tiene su rama. Y cada petición corre
+en un <strong>host gemelo</strong> (ver <code>06-operacion</code>): ya no se serializan, van en paralelo.</p>
 <p>Ejemplo completo, <code>%HOLA</code>:</p>
-<pre><code class="language-mumps">%HOLA ; una ruta es una rutina
+<pre><code class="language-mumps">%HOLA ; una ruta es una rutina; $1 = id de la petición
  N C
  S C=$G(^SYSINFO(&quot;nodo&quot;))
- S ^HTTP(&quot;res&quot;,&quot;tipo&quot;)=&quot;text/html; charset=utf-8&quot;
- S ^HTTP(&quot;res&quot;,&quot;cuerpo&quot;)=&quot;&lt;h1&gt;hola desde &quot;_C_&quot;&lt;/h1&gt;&quot;
+ S ^HTTP($1,&quot;res&quot;,&quot;tipo&quot;)=&quot;text/html; charset=utf-8&quot;
+ S ^HTTP($1,&quot;res&quot;,&quot;cuerpo&quot;)=&quot;&lt;h1&gt;hola desde &quot;_C_&quot;&lt;/h1&gt;&quot;
  Q
+</code></pre>
+<p>Para leer la petición:</p>
+<pre><code class="language-mumps"> S Q=$G(^HTTP($1,&quot;req&quot;,&quot;query&quot;)), C=$G(^HTTP($1,&quot;req&quot;,&quot;cuerpo&quot;))
 </code></pre>
 <h2 id="el-limite-y-por-que-esta-donde-esta">El límite, y por qué está donde está</h2>
 <p>Ejecutar una rutina desde HTTP es ejecución remota. Lo peligroso no es el acceso
@@ -262,7 +274,7 @@ rutina que se cuelga <strong>agota su presupuesto y se corta</strong>.</p>
 </table></div>
 <h2 id="detalles-que-se-aprendieron-midiendo">Detalles que se aprendieron midiendo</h2>
 <ul>
-<li><strong>La ruta se busca sin la query.</strong> La query se pasa en <code>^HTTP("req","query")</code>.
+<li><strong>La ruta se busca sin la query.</strong> La query se pasa en <code>^HTTP(&lt;id&gt;,"req","query")</code>.
   Antes de capturarla aparte, llegaba vacía.</li>
 <li><strong>No hay tope de 255 caracteres por línea.</strong> La herencia de MSM dice que sí,
   pero <code>%RED</code> lleva en producción una línea de <strong>372 caracteres</strong>

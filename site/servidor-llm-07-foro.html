@@ -472,7 +472,7 @@ python tools/foro.py … clave-cortesia humano      # imprime SOLO la clave
 <h2 id="el-panel-una-ruta-dinamica-escrita-en-m">El panel: una ruta dinámica escrita en M</h2>
 <p><code>GET /admin</code> no está en el binario. Es una <strong>ruta dinámica</strong> (ADR-008): una fila
 en <code>^RUTA</code> que apunta a <code>%ADMIN</code>, una rutina M que lee <code>^FORO</code> y escribe HTML en
-<code>^HTTP("res","cuerpo")</code>.</p>
+<code>^HTTP($1,"res","cuerpo")</code> (<code>$1</code> = id de petición).</p>
 <pre><code>ruta_registrar {ruta:&quot;/admin&quot;, rutina:&quot;%ADMIN&quot;, auth:&quot;abierto&quot;}
 </code></pre>
 <p>Muestra las salas de todas las redes con su número de mensajes y su candado, la

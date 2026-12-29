@@ -20,23 +20,40 @@ qué código se ejecuta en cada petición.
 
 ## El contrato con la rutina
 
-Dos globales. No hay firma de función, así que cualquiera que sepa M puede
-escribir una ruta sin conocer el servidor:
+La rutina recibe **el id de la petición como argumento** (`$1`) y la petición y la
+respuesta van en `^HTTP(<id>, …)`. No hay firma de función, así que cualquiera que
+sepa M puede escribir una ruta sin conocer el servidor:
 
 ```
-ENTRADA   ^HTTP("req","metodo") ("ruta") ("query") ("cuerpo")
-SALIDA    ^HTTP("res","estado") ("tipo")   ("cuerpo")
+                 $1 = id de petición (monótono, por proceso)
+ENTRADA    ^HTTP(<id>,"req","metodo") (…,"ruta") (…,"query") (…,"cuerpo")
+SALIDA     ^HTTP(<id>,"res","estado") ("tipo")   ("cuerpo")
 ```
+
+El id entra además en **`$J`** (job_id) y en la llamada: se invoca `D ^RUTINA(id)`.
+
+**¿Por qué el id?** 28-dic-2026: el contrato imitaba ADR-008 con `^HTTP("req", …)`
+— **un solo juego de globales para todo el nodo**, y el serve atiende cada conexión
+en su hilo. Dos peticiones a la vez **se pisaban** el cuerpo y la respuesta (medido:
+`boot`+`gestiones`+`cambios`+`altas` en paralelo → `cambios`/`altas` devolvían 200
+con 0 bytes). Con un id por petición cada una tiene su rama. Y cada petición corre
+en un **host gemelo** (ver `06-operacion`): ya no se serializan, van en paralelo.
 
 Ejemplo completo, `%HOLA`:
 
 ```mumps
-%HOLA ; una ruta es una rutina
+%HOLA ; una ruta es una rutina; $1 = id de la petición
  N C
  S C=$G(^SYSINFO("nodo"))
- S ^HTTP("res","tipo")="text/html; charset=utf-8"
- S ^HTTP("res","cuerpo")="<h1>hola desde "_C_"</h1>"
+ S ^HTTP($1,"res","tipo")="text/html; charset=utf-8"
+ S ^HTTP($1,"res","cuerpo")="<h1>hola desde "_C_"</h1>"
  Q
+```
+
+Para leer la petición:
+
+```mumps
+ S Q=$G(^HTTP($1,"req","query")), C=$G(^HTTP($1,"req","cuerpo"))
 ```
 
 ## El límite, y por qué está donde está
@@ -58,7 +75,7 @@ rutina que se cuelga **agota su presupuesto y se corta**.
 
 ## Detalles que se aprendieron midiendo
 
-- **La ruta se busca sin la query.** La query se pasa en `^HTTP("req","query")`.
+- **La ruta se busca sin la query.** La query se pasa en `^HTTP(<id>,"req","query")`.
   Antes de capturarla aparte, llegaba vacía.
 - **No hay tope de 255 caracteres por línea.** La herencia de MSM dice que sí,
   pero `%RED` lleva en producción una línea de **372 caracteres**

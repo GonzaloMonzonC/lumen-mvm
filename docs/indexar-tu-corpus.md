@@ -256,17 +256,17 @@ Ejemplo verificado en un nodo real (11-dic-2026): apuntar las horas dormidas y
 pedir la media.
 
 ```m
-SUENO ; apunta las horas dormidas y devuelve la media
+SUENO ; apunta las horas dormidas y devuelve la media ($1 = id de la peticion)
  N hoy,horas,q,i,n,suma,dia
  S hoy=$P($H,",",1)
- S q=$G(^HTTP("req","query"))
+ S q=$G(^HTTP($1,"req","query"))
  S horas=0,i=$F(q,"horas=")
  I i>0 S horas=+$P($E(q,i,999),"&",1)
- I horas>0 S ^SUENO(hoy)=horas,^HTTP("res","cuerpo")="apuntado "_hoy_": "_horas_" h" Q
+ I horas>0 S ^SUENO(hoy)=horas,^HTTP($1,"res","cuerpo")="apuntado "_hoy_": "_horas_" h" Q
  S n=0,suma=0,dia=""
  F  S dia=$O(^SUENO(dia)) Q:dia=""  S n=n+1,suma=suma+^SUENO(dia)
- I n=0 S ^HTTP("res","cuerpo")="todavia no hay nada apuntado" Q
- S ^HTTP("res","cuerpo")="media de "_n_" dia(s): "_$J(suma/n,0,1)_" h"
+ I n=0 S ^HTTP($1,"res","cuerpo")="todavia no hay nada apuntado" Q
+ S ^HTTP($1,"res","cuerpo")="media de "_n_" dia(s): "_$J(suma/n,0,1)_" h"
  Q
 ```
 

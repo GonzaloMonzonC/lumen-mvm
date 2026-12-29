@@ -198,7 +198,7 @@ Dos trampas de la firma, resueltas en el cliente y **en el protocolo**:
 
 `GET /admin` no está en el binario. Es una **ruta dinámica** (ADR-008): una fila
 en `^RUTA` que apunta a `%ADMIN`, una rutina M que lee `^FORO` y escribe HTML en
-`^HTTP("res","cuerpo")`.
+`^HTTP($1,"res","cuerpo")` (`$1` = id de petición).
 
 ```
 ruta_registrar {ruta:"/admin", rutina:"%ADMIN", auth:"abierto"}

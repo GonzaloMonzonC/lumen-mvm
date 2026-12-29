@@ -185,7 +185,7 @@ footer.site .acciones a{white-space:nowrap}
 }
 """
 
-BASE = "https://lumen-mvm.pages.dev"
+BASE = "https://lumen-mvm.cadences.app"
 CONTACTO = "gonzalo@cadenceslab.com"
 REPO = "https://github.com/GonzaloMonzonC/lumen-mvm"
 
@@ -272,7 +272,7 @@ def genera_og(out: pathlib.Path) -> bool:
            font=fuente(36), fill="#9ca3af")
     d.text((80, 420), "gateway compatible con OpenAI y respuestas con cita.",
            font=fuente(36), fill="#9ca3af")
-    d.text((80, 526), "lumen-mvm.pages.dev  ·  Cadences Lab",
+    d.text((80, 526), "lumen-mvm.cadences.app  ·  Cadences Lab",
            font=fuente(34), fill="#7b8494")
     im.save(out / "og.png", optimize=True)
     return True

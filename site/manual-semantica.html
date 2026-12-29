@@ -408,7 +408,67 @@ mejor que una explicación inventada.</p>
 <tr>
 <td><code>$DEVICE("spawn:run")</code></td>
 <td>Ejecuta un comando o script en un <strong>proceso hijo</strong> con tope de tiempo; si cuelga, la salida empieza por <code>TIMEOUT</code>.</td>
-<td>Es el sandbox que ya usa <code>%SELF</code> para probar código generado (18-sep)</td>
+<td>Es el sandbox que ya usa <code>`%SELF</code> para probar código generado (18-sep)</td>
+</tr>
+<tr>
+<td><code>$DEVICE("py:call")</code></td>
+<td>Llama a un <strong>Python caliente</strong> por tarjeta (proceso reutilizado, LUMEN SHM): <code>$DEVICE("py:call",tarjeta,metodo,query,cuerpo,[timeout])</code>.</td>
+<td>El proceso se reutiliza (no arranca por peticion); tarjeta en <code>^CONFIG("py_call")</code></td>
+</tr>
+<tr>
+<td><code>$DEVICE("py:status")</code></td>
+<td>Estado de las tarjetas <code>py:call</code> (procesos vivos).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>$DEVICE("ext:call")</code></td>
+<td>Llama a una funcion de una <strong>libreria nativa</strong> C/C++: <code>$DEVICE("ext:call","lib:fun",args...)</code>.</td>
+<td>Allowlist <code>^CONFIG("ext_allow")</code>; sin ella, deshabilitado</td>
+</tr>
+<tr>
+<td><code>$DEVICE("ext:list")</code></td>
+<td>Manifiesto de una libreria nativa (que funciones expone).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>$DEVICE("ext:info")</code></td>
+<td>Librerias nativas cargadas.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>$DEVICE("shell:exec")</code></td>
+<td>Ejecuta un <strong>binario del sistema</strong> (allowlist <code>^CONFIG("shell_allow")</code>), con timeout en segundos; el arg <code>@stdin</code> va por STDIN.</td>
+<td>1,32 s por llamada (arranca Python cada vez) -&gt; usar <code>py:call</code> en caliente</td>
+</tr>
+<tr>
+<td><code>$DEVICE("json:set")</code></td>
+<td>Pone un campo en un JSON y devuelve el JSON nuevo; ruta con puntos/indices (<code>"a.b[2]"</code>).</td>
+<td>No crea arrays; el indice debe existir</td>
+</tr>
+<tr>
+<td><code>$DEVICE("json:del")</code></td>
+<td>Quita un campo de un JSON (lo deja en <code>null</code>).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>$DEVICE("pdb:json")</code></td>
+<td>Lee un global y lo devuelve como JSON <strong>escapado por Rust</strong>. Con <code>"crudo"</code> al final, sin escapar.</td>
+<td>En M no hay forma de escapar bien (<code>$TR</code> es 1-a-1)</td>
+</tr>
+<tr>
+<td><code>$DEVICE("pdb:jsonv")</code></td>
+<td>Lee un global como valor JSON (num/bool) sin escapar.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>$DEVICE("pdb:jsonarr")</code></td>
+<td>Dump de <code>^NS(i,n)</code> como array JSON.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>$DEVICE("file:leer")</code></td>
+<td>Lee un fichero (<code>exists</code>, <code>size</code>, <code>leer</code>, <code>leer_json</code>, <code>escribir</code>, <code>append</code>, <code>borrar</code>, <code>listar</code>).</td>
+<td>El puente para pasar arrays grandes al device gpu</td>
 </tr>
 </tbody>
 </table></div></main>

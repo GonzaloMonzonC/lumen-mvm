@@ -161,11 +161,13 @@ def main() -> None:
         lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
         entradas += 1
 
+    vistos_dev = set()
     for k, c in usos_d.most_common(30):
         # `$DEVICE("llm:"_"free",…)` construye el nombre en tiempo de ejecución:
         # "llm:" no es un device, es medio nombre. No se documenta.
         if k.endswith(':")'):
             continue
+        vistos_dev.add(k)
         did = "MANUAL/%s" % k
         txt = doc(k, c, donde_d.get(k, []), "device del nodo")
         datos.append((k, c, donde_d.get(k, []), txt, "device"))
@@ -174,6 +176,19 @@ def main() -> None:
         lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
         entradas += 1
 
+    # 29-dic-2026: devices que existen (con SEMANTICA escrita en semantica.md) pero
+    # que NO se usan en las rutinas del repo: py:call, ext:call, json:set,
+    # pdb:json, shell:exec... El manual solo veia usos -> no aparecian.
+    for k in sorted(semantica):
+        if k in vistos_dev or not k.startswith('$DEVICE("') or k == '$DEVICE':
+            continue
+        did = "MANUAL/%s" % k
+        txt = doc(k, 0, [], "device del nodo (sin usos en las rutinas del repo)")
+        datos.append((k, 0, [], txt, "device"))
+        lineas.append('S ^RAG("doc","%s","texto")="%s"' % (id_limpio(did), limpia(txt)))
+        lineas.append('S ^RAG("doc","%s","ruta")="MANUAL"' % id_limpio(did))
+        lineas.append('S ^RAG("doc","%s","fuente")="gen:determinista"' % id_limpio(did))
+        entradas += 1
     if a.md:
         md = [
             "# Manual del MVM",

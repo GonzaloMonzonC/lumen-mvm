@@ -6,19 +6,19 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## Índice
 
-**Cobertura: 37 de 37 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
+**Cobertura: 49 de 50 símbolos con semántica escrita.** Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.
 
-- [`$G`](#g) — intrinseca, 885 usos
-- [`$L`](#l) — intrinseca, 261 usos
-- [`$E`](#e) — intrinseca, 241 usos
-- [`$P`](#p) — intrinseca, 234 usos
+- [`$G`](#g) — intrinseca, 914 usos
+- [`$L`](#l) — intrinseca, 270 usos
+- [`$P`](#p) — intrinseca, 250 usos
+- [`$E`](#e) — intrinseca, 250 usos
 - [`$F`](#f) — intrinseca, 232 usos
-- [`$C`](#c) — intrinseca, 205 usos
-- [`$O`](#o) — intrinseca, 105 usos
+- [`$C`](#c) — intrinseca, 208 usos
+- [`$O`](#o) — intrinseca, 108 usos
 - [`$TR`](#tr) — intrinseca, 74 usos
-- [`$H`](#h) — intrinseca, 66 usos
+- [`$H`](#h) — intrinseca, 73 usos
+- [`$S`](#s) — intrinseca, 52 usos
 - [`$D`](#d) — intrinseca, 52 usos
-- [`$S`](#s) — intrinseca, 41 usos
 - [`$A`](#a) — intrinseca, 7 usos
 - [`$DEVICE("llm:call")`](#devicellmcall) — device, 102 usos
 - [`$DEVICE("llm:probe")`](#devicellmprobe) — device, 15 usos
@@ -31,6 +31,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 - [`$DEVICE("rag:query")`](#deviceragquery) — device, 3 usos
 - [`$DEVICE("sys:top")`](#devicesystop) — device, 3 usos
 - [`$DEVICE("ddp:pull")`](#deviceddppull) — device, 2 usos
+- [`$DEVICE("rag:index:stats")`](#deviceragindexstats) — device, 2 usos
 - [`$DEVICE("zroutines:save")`](#devicezroutinessave) — device, 2 usos
 - [`$DEVICE("ssh:exec")`](#devicesshexec) — device, 2 usos
 - [`$DEVICE("pdb:censo")`](#devicepdbcenso) — device, 1 usos
@@ -45,42 +46,68 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 - [`$DEVICE("mcp:ping")`](#devicemcpping) — device, 1 usos
 - [`$DEVICE("mcp:tools")`](#devicemcptools) — device, 1 usos
 - [`$DEVICE("mcp:run")`](#devicemcprun) — device, 1 usos
+- [`$DEVICE("ext:call")`](#deviceextcall) — device, 0 usos
+- [`$DEVICE("ext:info")`](#deviceextinfo) — device, 0 usos
+- [`$DEVICE("ext:list")`](#deviceextlist) — device, 0 usos
+- [`$DEVICE("file:leer")`](#devicefileleer) — device, 0 usos
+- [`$DEVICE("json:del")`](#devicejsondel) — device, 0 usos
+- [`$DEVICE("json:set")`](#devicejsonset) — device, 0 usos
+- [`$DEVICE("pdb:json")`](#devicepdbjson) — device, 0 usos
+- [`$DEVICE("pdb:jsonarr")`](#devicepdbjsonarr) — device, 0 usos
+- [`$DEVICE("pdb:jsonv")`](#devicepdbjsonv) — device, 0 usos
+- [`$DEVICE("py:call")`](#devicepycall) — device, 0 usos
+- [`$DEVICE("py:status")`](#devicepystatus) — device, 0 usos
+- [`$DEVICE("shell:exec")`](#deviceshellexec) — device, 0 usos
 
 ---
 
 ## `$G`
 
-**Intrinseca del nodo** · 885 usos en las rutinas del repo.
+**Intrinseca del nodo** · 914 usos en las rutinas del repo.
 
 **Qué hace.** Lee un global y devuelve un **valor por defecto** si no existe.
 
 *`$G(^CONFIG("x"),0)`. 40 usos*
 
 ```m
-%ADMIN.m:16  S R=R_"<header><h1>panel del foro · "_$G(^SYSINFO("nodo"))_"</h1></header><main>"
-%ADMIN.m:22  S REDS=$G(^FORO("redes","_lista")),TODAS=""
-%ADMIN.m:28  S R=R_"<h2>Rutas registradas</h2>",V=$G(^RUTA("_lista"))
+%ADMIN.m:14  S R=R_"<title>panel · "_$G(^SYSINFO("nodo"))_"</title><style>"
+%ADMIN.m:32  S R=R_"<h1>Panel del <b>foro</b></h1><p class=""s"">nodo <span class=""n"">"_$G(^SYSINFO("nodo"))_"</span> · lo que este nodo sirve</p>"
+%ADMIN.m:39  S REDS=$G(^FORO("redes","_lista")),TODAS=""
 ```
 
-> - **Refs DDP (montajes)**: `^CONFIG("mount",NS)=NS_remoto` → `$G/$O/$D` del ns se…
+> S q=$G(^HTTP($1,"req","query"))
 
 ## `$L`
 
-**Intrinseca del nodo** · 261 usos en las rutinas del repo.
+**Intrinseca del nodo** · 270 usos en las rutinas del repo.
 
 **Qué hace.** **Longitud**: de una cadena, o número de elementos de una lista.
 
 *`$L(txt)` / `$L(lista,",")`*
 
 ```m
-%ADMIN.m:23  F I=1:1:$L(REDS,",") S RED=$P(REDS,",",I) I RED'="" S V=$G(^FORO("red",RED,"salas","_lista")) F J=1:1:$L(V,",") S S=$P(V,",",J) I S'="" S TODAS=TODAS_
-%ADMIN.m:25  F I=1:1:$L(TODAS,",") S V=$P(TODAS,",",I) I V'="" S S=$P(V,":",1),RED=$P(V,":",2),ULT=+$G(^FORO("sala",S,"ult")),N=N+1,R=R_"<div class=""f""><b><a hre
-%ADMIN.m:30  F I=1:1:$L(V,",") S S=$P(V,",",I) I S'="" S R=R_"<div class=""f""><b class=""n"">"_S_"</b><span class=""n"">%"_$G(^RUTA(S,"rutina"))_"</span><span>"_$
+%ADMIN.m:40  F I=1:1:$L(REDS,",") S RED=$P(REDS,",",I) I RED'="" S V=$G(^FORO("red",RED,"salas","_lista")) F J=1:1:$L(V,",") S S=$P(V,",",J) I S'="" S TODAS=TODAS_
+%ADMIN.m:42  F I=1:1:$L(TODAS,",") S V=$P(TODAS,",",I) I V'="" S S=$P(V,":",1),RED=$P(V,":",2),ULT=+$G(^FORO("sala",S,"ult")),N=N+1,R=R_"<div class=""r""><span cla
+%ADMIN.m:48  F I=1:1:$L(V,",") S S=$P(V,",",I) I S'="" S R=R_"<div class=""r""><span class=""k""><span class=""n"">"_S_"</span></span><span class=""v"">%"_$G(^RUTA
 ```
+
+## `$P`
+
+**Intrinseca del nodo** · 250 usos en las rutinas del repo.
+
+**Qué hace.** Devuelve un **trozo** entre separadores: `$P(h,",",2)`.
+
+```m
+%ADMIN.m:11  S AH=($P($H,",",1)-47117)*86400+$P($H,",",2)
+%AG.m:38  I $P(V,P1,1)=V Q V
+%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
+```
+
+> I i>0 S horas=+$P($E(q,i,999),"&",1)
 
 ## `$E`
 
-**Intrinseca del nodo** · 241 usos en las rutinas del repo.
+**Intrinseca del nodo** · 250 usos en las rutinas del repo.
 
 **Qué hace.** **Extrae** una subcadena por posición: `$E(txt,1,9)`.
 
@@ -90,19 +117,7 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:44  .. I $E(r,1,9)="LLM_ERROR" S lr=-1
 ```
 
-## `$P`
-
-**Intrinseca del nodo** · 234 usos en las rutinas del repo.
-
-**Qué hace.** Devuelve un **trozo** entre separadores: `$P(h,",",2)`.
-
-```m
-%ADMIN.m:18  S R=R_"<h2>Ahora en la red</h2>",AH=$P($H,",",1)*86400+$P($H,",",2),N="",H=0
-%AG.m:38  I $P(V,P1,1)=V Q V
-%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
-```
-
-> >>>   12:  S TX=$P(RES,CQ_"text"_CQ_":"_CQ,2)
+> I i>0 S horas=+$P($E(q,i,999),"&",1)
 
 ## `$F`
 
@@ -118,30 +133,32 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 %ARB.m:18  I $F(fase,"A")>0 S na=+$G(^ARBX("_n")) F i=1:1:na D
 ```
 
+> S horas=0,i=$F(q,"horas=")
+
 ## `$C`
 
-**Intrinseca del nodo** · 205 usos en las rutinas del repo.
+**Intrinseca del nodo** · 208 usos en las rutinas del repo.
 
 **Qué hace.** **Carácter** a partir de su código.
 
 ```m
+%ADMIN.m:6  ; bloque, comillas con $C(34) o dobles, lineas cortas, todo inicializado.
 %AG.m:37  S P1=$C(34)_"tipo"_$C(34)_":"_$C(34)
 %AG.m:39  S P2=$C(34)_"mode"_$C(34)_":"_$C(34)
-%AG.m:40  S P3=$C(34)_"url"_$C(34)_":"_$C(34)
 ```
 
 > Construir las cadenas con `$C(34)` en vez de comillas escapadas:
 
 ## `$O`
 
-**Intrinseca del nodo** · 105 usos en las rutinas del repo.
+**Intrinseca del nodo** · 108 usos en las rutinas del repo.
 
 **Qué hace.** Devuelve el **siguiente subíndice** de un global (o el anterior con `-1`).
 
 *Recorrido: `S k=$O(^X(k)) Q:k=""`. 96 usos medidos*
 
 ```m
-%ADMIN.m:19  F  S N=$O(^FORO("presencia",N)) Q:N=""  S T=+$G(^FORO("presencia",N,"ts")),K=+$G(^FORO("presencia",N,"ttl")) I T>0,K<1 S K=120 I AH-T<=K S H=H+1,R=R_"
+%ADMIN.m:35  F  S N=$O(^FORO("presencia",N)) Q:N=""  S T=+$G(^FORO("presencia",N,"ts")),K=+$G(^FORO("presencia",N,"ttl")) S:K<1 K=120 I T>0,AH-T<=K S H=H+1,R=R_"<d
 %AG.m:8  F  S k=$O(^AGENTES("routing",k)) Q:k=""  D
 %AG.m:15  F  S k=$O(^AGENTES("routing",k)) Q:k=""  D
 ```
@@ -162,16 +179,30 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 
 ## `$H`
 
-**Intrinseca del nodo** · 66 usos en las rutinas del repo.
+**Intrinseca del nodo** · 73 usos en las rutinas del repo.
 
 **Qué hace.** **Fecha y hora** interna del sistema (horolog).
 
 *`$P($H,",",2)` = segundos del día*
 
 ```m
-%F4.m:28  S ^PERSONALITY(P,"creado")=$H
-%F5.m:49  S ^PERSONALITY(P,"creado")=$H
-%FORO.m:37  K ^FORO("err") S ^FORO("latido")=$H W "latido enviado · ttl ",TTL,"s",!
+%ADMIN.m:9  ; $H son DIAS desde 1840-12-31; los ts de ^FORO son epoch Unix (los escribe el
+%DOCTOR.m:40  S ^DOCTOR("hora")=$H
+%DOCTOR.m:43  S ^SALUD($H,"doctor")=VER_" | "_$E(RAZON,2,200)_" | "_LINEA
+```
+
+> - **`$H` no es epoch**: son días desde 1840-12-31, y los `ts` que escribe el…
+
+## `$S`
+
+**Intrinseca del nodo** · 52 usos en las rutinas del repo.
+
+**Qué hace.** **Select**: devuelve el valor del primer par condición:valor que se cumpla.
+
+```m
+%ARB.m:92  . S C2=CAM_$S(CAM="":"",1:">")_k
+%ARB.m:111  . S C2=CAM_$S(CAM="":"",1:">")_k
+%FOROUI.m:25  I SID="",$$QP^%FOROUI("sala")'="" S SID=$$QP^%FOROUI("sala"),ACC=$S($G(^FORO("sala",SID,"clave_hash"))="":"1",1:"0")
 ```
 
 ## `$D`
@@ -189,18 +220,6 @@ Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos l
 ```
 
 > `has_value`/`has_children` reales → **`$D` exacto** sin segunda llamada.
-
-## `$S`
-
-**Intrinseca del nodo** · 41 usos en las rutinas del repo.
-
-**Qué hace.** **Select**: devuelve el valor del primer par condición:valor que se cumpla.
-
-```m
-%ADMIN.m:29  S R=R_$S(V="":"<div class=""v"">ninguna</div>",1:"")
-%ARB.m:92  . S C2=CAM_$S(CAM="":"",1:">")_k
-%ARB.m:111  . S C2=CAM_$S(CAM="":"",1:">")_k
-```
 
 ## `$A`
 
@@ -353,7 +372,7 @@ COLAB1.m:12  S resp=$DEVICE("mcp:call","asus","llm_chat","{""prompt"":"""_preg_"
 MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 ```
 
-> - **Core** (`host.rs`): `$DEVICE("rag:query","pregunta",[ns],[k])` — lee…
+> (léxico top-N ∪ semántico top-M) en `rag:query`.
 
 ## `$DEVICE("sys:top")`
 
@@ -385,6 +404,19 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 ```
 
 > `$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")` implementado en el host del core…
+
+## `$DEVICE("rag:index:stats")`
+
+**Device del nodo** · 2 usos en las rutinas del repo.
+
+⚠ **Sin descripción en el repositorio.** Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a `docs/manual/semantica.md`.
+
+```m
+%DOCTOR.m:12  ; Se lee de $DEVICE("rag:index:stats") — NO de "rag:stats": ese otro device
+%DOCTOR.m:20  S F=$DEVICE("rag:index:stats")_";"
+```
+
+> W $DEVICE("rag:index:stats")
 
 ## `$DEVICE("zroutines:save")`
 
@@ -510,7 +542,7 @@ MCPRAG.m:12  S ^MCPOUT("a")=$DEVICE("rag:query",Q,"RAG",4,"",MS)
 
 **Qué hace.** Ejecuta un comando o script en un **proceso hijo** con tope de tiempo; si cuelga, la salida empieza por `TIMEOUT`.
 
-*Es el sandbox que ya usa `%SELF` para probar código generado (18-sep)*
+*Es el sandbox que ya usa ``%SELF` para probar código generado (18-sep)*
 
 > 4. PRUEBA   en un PROCESO HIJO con tope de tiempo ($DEVICE("spawn:run"))
 
@@ -555,4 +587,88 @@ MCPENTRENODOS.m:35  W "tools  : ",$DEVICE("mcp:tools",par),!
 ```m
 MCPHOLA.m:2  ; La llama otro nodo con $DEVICE("mcp:run", "neferu", "MCPHOLA")
 ```
+
+## `$DEVICE("ext:call")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Llama a una funcion de una **libreria nativa** C/C++: `$DEVICE("ext:call","lib:fun",args...)`.
+
+*Allowlist `^CONFIG("ext_allow")`; sin ella, deshabilitado*
+
+## `$DEVICE("ext:info")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Librerias nativas cargadas.
+
+## `$DEVICE("ext:list")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Manifiesto de una libreria nativa (que funciones expone).
+
+## `$DEVICE("file:leer")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Lee un fichero (`exists`, `size`, `leer`, `leer_json`, `escribir`, `append`, `borrar`, `listar`).
+
+*El puente para pasar arrays grandes al device gpu*
+
+## `$DEVICE("json:del")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Quita un campo de un JSON (lo deja en `null`).
+
+## `$DEVICE("json:set")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Pone un campo en un JSON y devuelve el JSON nuevo; ruta con puntos/indices (`"a.b[2]"`).
+
+*No crea arrays; el indice debe existir*
+
+## `$DEVICE("pdb:json")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Lee un global y lo devuelve como JSON **escapado por Rust**. Con `"crudo"` al final, sin escapar.
+
+*En M no hay forma de escapar bien (`$TR` es 1-a-1)*
+
+## `$DEVICE("pdb:jsonarr")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Dump de `^NS(i,n)` como array JSON.
+
+## `$DEVICE("pdb:jsonv")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Lee un global como valor JSON (num/bool) sin escapar.
+
+## `$DEVICE("py:call")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Llama a un **Python caliente** por tarjeta (proceso reutilizado, LUMEN SHM): `$DEVICE("py:call",tarjeta,metodo,query,cuerpo,[timeout])`.
+
+*El proceso se reutiliza (no arranca por peticion); tarjeta en `^CONFIG("py_call")`*
+
+## `$DEVICE("py:status")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Estado de las tarjetas `py:call` (procesos vivos).
+
+## `$DEVICE("shell:exec")`
+
+**Device del nodo** · 0 usos en las rutinas del repo.
+
+**Qué hace.** Ejecuta un **binario del sistema** (allowlist `^CONFIG("shell_allow")`), con timeout en segundos; el arg `@stdin` va por STDIN.
+
+*1,32 s por llamada (arranca Python cada vez) -> usar `py:call` en caliente*
 

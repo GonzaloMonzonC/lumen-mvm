@@ -207,19 +207,19 @@ footer.site .acciones a{white-space:nowrap}
 <p>Generado desde el código por <code>tools/manual_mvm.py</code>. <strong>No editar a mano.</strong></p>
 <p>Cada entrada lleva el número de usos medido en las rutinas del repo, ejemplos literales del fuente con <code>fichero:línea</code>, y las frases de la documentación que la mencionan. Nada está redactado por un modelo: lo que no aparece en el repo, no está aquí.</p>
 <h2 id="indice">Índice</h2>
-<p><strong>Cobertura: 37 de 37 símbolos con semántica escrita.</strong> Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.</p>
+<p><strong>Cobertura: 49 de 50 símbolos con semántica escrita.</strong> Los demás solo tienen usos y ejemplos: se marcan con un aviso porque la explicación no existe en el repositorio, y inventarla sería peor que dejarla pendiente.</p>
 <ul>
-<li><a href="#g"><code>$G</code></a> — intrinseca, 885 usos</li>
-<li><a href="#l"><code>$L</code></a> — intrinseca, 261 usos</li>
-<li><a href="#e"><code>$E</code></a> — intrinseca, 241 usos</li>
-<li><a href="#p"><code>$P</code></a> — intrinseca, 234 usos</li>
+<li><a href="#g"><code>$G</code></a> — intrinseca, 914 usos</li>
+<li><a href="#l"><code>$L</code></a> — intrinseca, 270 usos</li>
+<li><a href="#p"><code>$P</code></a> — intrinseca, 250 usos</li>
+<li><a href="#e"><code>$E</code></a> — intrinseca, 250 usos</li>
 <li><a href="#f"><code>$F</code></a> — intrinseca, 232 usos</li>
-<li><a href="#c"><code>$C</code></a> — intrinseca, 205 usos</li>
-<li><a href="#o"><code>$O</code></a> — intrinseca, 105 usos</li>
+<li><a href="#c"><code>$C</code></a> — intrinseca, 208 usos</li>
+<li><a href="#o"><code>$O</code></a> — intrinseca, 108 usos</li>
 <li><a href="#tr"><code>$TR</code></a> — intrinseca, 74 usos</li>
-<li><a href="#h"><code>$H</code></a> — intrinseca, 66 usos</li>
+<li><a href="#h"><code>$H</code></a> — intrinseca, 73 usos</li>
+<li><a href="#s"><code>$S</code></a> — intrinseca, 52 usos</li>
 <li><a href="#d"><code>$D</code></a> — intrinseca, 52 usos</li>
-<li><a href="#s"><code>$S</code></a> — intrinseca, 41 usos</li>
 <li><a href="#a"><code>$A</code></a> — intrinseca, 7 usos</li>
 <li><a href="#devicellmcall"><code>$DEVICE("llm:call")</code></a> — device, 102 usos</li>
 <li><a href="#devicellmprobe"><code>$DEVICE("llm:probe")</code></a> — device, 15 usos</li>
@@ -232,6 +232,7 @@ footer.site .acciones a{white-space:nowrap}
 <li><a href="#deviceragquery"><code>$DEVICE("rag:query")</code></a> — device, 3 usos</li>
 <li><a href="#devicesystop"><code>$DEVICE("sys:top")</code></a> — device, 3 usos</li>
 <li><a href="#deviceddppull"><code>$DEVICE("ddp:pull")</code></a> — device, 2 usos</li>
+<li><a href="#deviceragindexstats"><code>$DEVICE("rag:index:stats")</code></a> — device, 2 usos</li>
 <li><a href="#devicezroutinessave"><code>$DEVICE("zroutines:save")</code></a> — device, 2 usos</li>
 <li><a href="#devicesshexec"><code>$DEVICE("ssh:exec")</code></a> — device, 2 usos</li>
 <li><a href="#devicepdbcenso"><code>$DEVICE("pdb:censo")</code></a> — device, 1 usos</li>
@@ -246,51 +247,58 @@ footer.site .acciones a{white-space:nowrap}
 <li><a href="#devicemcpping"><code>$DEVICE("mcp:ping")</code></a> — device, 1 usos</li>
 <li><a href="#devicemcptools"><code>$DEVICE("mcp:tools")</code></a> — device, 1 usos</li>
 <li><a href="#devicemcprun"><code>$DEVICE("mcp:run")</code></a> — device, 1 usos</li>
+<li><a href="#deviceextcall"><code>$DEVICE("ext:call")</code></a> — device, 0 usos</li>
+<li><a href="#deviceextinfo"><code>$DEVICE("ext:info")</code></a> — device, 0 usos</li>
+<li><a href="#deviceextlist"><code>$DEVICE("ext:list")</code></a> — device, 0 usos</li>
+<li><a href="#devicefileleer"><code>$DEVICE("file:leer")</code></a> — device, 0 usos</li>
+<li><a href="#devicejsondel"><code>$DEVICE("json:del")</code></a> — device, 0 usos</li>
+<li><a href="#devicejsonset"><code>$DEVICE("json:set")</code></a> — device, 0 usos</li>
+<li><a href="#devicepdbjson"><code>$DEVICE("pdb:json")</code></a> — device, 0 usos</li>
+<li><a href="#devicepdbjsonarr"><code>$DEVICE("pdb:jsonarr")</code></a> — device, 0 usos</li>
+<li><a href="#devicepdbjsonv"><code>$DEVICE("pdb:jsonv")</code></a> — device, 0 usos</li>
+<li><a href="#devicepycall"><code>$DEVICE("py:call")</code></a> — device, 0 usos</li>
+<li><a href="#devicepystatus"><code>$DEVICE("py:status")</code></a> — device, 0 usos</li>
+<li><a href="#deviceshellexec"><code>$DEVICE("shell:exec")</code></a> — device, 0 usos</li>
 </ul>
 <hr>
 <h2 id="g"><code>$G</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 885 usos en las rutinas del repo.</p>
+<p><strong>Intrinseca del nodo</strong> · 914 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> Lee un global y devuelve un <strong>valor por defecto</strong> si no existe.</p>
 <p><em><code>$G(^CONFIG("x"),0)</code>. 40 usos</em></p>
-<pre><code class="language-m">%ADMIN.m:16  S R=R_&quot;&lt;header&gt;&lt;h1&gt;panel del foro · &quot;_$G(^SYSINFO(&quot;nodo&quot;))_&quot;&lt;/h1&gt;&lt;/header&gt;&lt;main&gt;&quot;
-%ADMIN.m:22  S REDS=$G(^FORO(&quot;redes&quot;,&quot;_lista&quot;)),TODAS=&quot;&quot;
-%ADMIN.m:28  S R=R_&quot;&lt;h2&gt;Rutas registradas&lt;/h2&gt;&quot;,V=$G(^RUTA(&quot;_lista&quot;))
+<pre><code class="language-m">%ADMIN.m:14  S R=R_&quot;&lt;title&gt;panel · &quot;_$G(^SYSINFO(&quot;nodo&quot;))_&quot;&lt;/title&gt;&lt;style&gt;&quot;
+%ADMIN.m:32  S R=R_&quot;&lt;h1&gt;Panel del &lt;b&gt;foro&lt;/b&gt;&lt;/h1&gt;&lt;p class=&quot;&quot;s&quot;&quot;&gt;nodo &lt;span class=&quot;&quot;n&quot;&quot;&gt;&quot;_$G(^SYSINFO(&quot;nodo&quot;))_&quot;&lt;/span&gt; · lo que este nodo sirve&lt;/p&gt;&quot;
+%ADMIN.m:39  S REDS=$G(^FORO(&quot;redes&quot;,&quot;_lista&quot;)),TODAS=&quot;&quot;
 </code></pre>
 <blockquote>
-<ul>
-<li><strong>Refs DDP (montajes)</strong>: <code>^CONFIG("mount",NS)=NS_remoto</code> → <code>$G/$O/$D</code> del ns se…</li>
-</ul>
+<p>S q=$G(^HTTP($1,"req","query"))</p>
 </blockquote>
 <h2 id="l"><code>$L</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 261 usos en las rutinas del repo.</p>
+<p><strong>Intrinseca del nodo</strong> · 270 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> <strong>Longitud</strong>: de una cadena, o número de elementos de una lista.</p>
 <p><em><code>$L(txt)</code> / <code>$L(lista,",")</code></em></p>
-<pre><code class="language-m">%ADMIN.m:23  F I=1:1:$L(REDS,&quot;,&quot;) S RED=$P(REDS,&quot;,&quot;,I) I RED'=&quot;&quot; S V=$G(^FORO(&quot;red&quot;,RED,&quot;salas&quot;,&quot;_lista&quot;)) F J=1:1:$L(V,&quot;,&quot;) S S=$P(V,&quot;,&quot;,J) I S'=&quot;&quot; S TODAS=TODAS_
-%ADMIN.m:25  F I=1:1:$L(TODAS,&quot;,&quot;) S V=$P(TODAS,&quot;,&quot;,I) I V'=&quot;&quot; S S=$P(V,&quot;:&quot;,1),RED=$P(V,&quot;:&quot;,2),ULT=+$G(^FORO(&quot;sala&quot;,S,&quot;ult&quot;)),N=N+1,R=R_&quot;&lt;div class=&quot;&quot;f&quot;&quot;&gt;&lt;b&gt;&lt;a hre
-%ADMIN.m:30  F I=1:1:$L(V,&quot;,&quot;) S S=$P(V,&quot;,&quot;,I) I S'=&quot;&quot; S R=R_&quot;&lt;div class=&quot;&quot;f&quot;&quot;&gt;&lt;b class=&quot;&quot;n&quot;&quot;&gt;&quot;_S_&quot;&lt;/b&gt;&lt;span class=&quot;&quot;n&quot;&quot;&gt;%&quot;_$G(^RUTA(S,&quot;rutina&quot;))_&quot;&lt;/span&gt;&lt;span&gt;&quot;_$
+<pre><code class="language-m">%ADMIN.m:40  F I=1:1:$L(REDS,&quot;,&quot;) S RED=$P(REDS,&quot;,&quot;,I) I RED'=&quot;&quot; S V=$G(^FORO(&quot;red&quot;,RED,&quot;salas&quot;,&quot;_lista&quot;)) F J=1:1:$L(V,&quot;,&quot;) S S=$P(V,&quot;,&quot;,J) I S'=&quot;&quot; S TODAS=TODAS_
+%ADMIN.m:42  F I=1:1:$L(TODAS,&quot;,&quot;) S V=$P(TODAS,&quot;,&quot;,I) I V'=&quot;&quot; S S=$P(V,&quot;:&quot;,1),RED=$P(V,&quot;:&quot;,2),ULT=+$G(^FORO(&quot;sala&quot;,S,&quot;ult&quot;)),N=N+1,R=R_&quot;&lt;div class=&quot;&quot;r&quot;&quot;&gt;&lt;span cla
+%ADMIN.m:48  F I=1:1:$L(V,&quot;,&quot;) S S=$P(V,&quot;,&quot;,I) I S'=&quot;&quot; S R=R_&quot;&lt;div class=&quot;&quot;r&quot;&quot;&gt;&lt;span class=&quot;&quot;k&quot;&quot;&gt;&lt;span class=&quot;&quot;n&quot;&quot;&gt;&quot;_S_&quot;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;&quot;v&quot;&quot;&gt;%&quot;_$G(^RUTA
 </code></pre>
+<h2 id="p"><code>$P</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 250 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Devuelve un <strong>trozo</strong> entre separadores: <code>$P(h,",",2)</code>.</p>
+<pre><code class="language-m">%ADMIN.m:11  S AH=($P($H,&quot;,&quot;,1)-47117)*86400+$P($H,&quot;,&quot;,2)
+%AG.m:38  I $P(V,P1,1)=V Q V
+%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
+</code></pre>
+<blockquote>
+<p>I i&gt;0 S horas=+$P($E(q,i,999),"&amp;",1)</p>
+</blockquote>
 <h2 id="e"><code>$E</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 241 usos en las rutinas del repo.</p>
+<p><strong>Intrinseca del nodo</strong> · 250 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> <strong>Extrae</strong> una subcadena por posición: <code>$E(txt,1,9)</code>.</p>
 <pre><code class="language-m">%ARB.m:27  .. I $E(r,1,9)=&quot;LLM_ERROR&quot; S lr=-1
 %ARB.m:30  ... I lr=-1 W &quot;  X &quot;,id,&quot;: &quot;,$E(r,1,60),!
 %ARB.m:44  .. I $E(r,1,9)=&quot;LLM_ERROR&quot; S lr=-1
 </code></pre>
-<h2 id="p"><code>$P</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 234 usos en las rutinas del repo.</p>
-<p><strong>Qué hace.</strong> Devuelve un <strong>trozo</strong> entre separadores: <code>$P(h,",",2)</code>.</p>
-<pre><code class="language-m">%ADMIN.m:18  S R=R_&quot;&lt;h2&gt;Ahora en la red&lt;/h2&gt;&quot;,AH=$P($H,&quot;,&quot;,1)*86400+$P($H,&quot;,&quot;,2),N=&quot;&quot;,H=0
-%AG.m:38  I $P(V,P1,1)=V Q V
-%AG.m:41  S tp=$P($P(V,P1,2),$C(34),1)
-</code></pre>
 <blockquote>
-<blockquote>
-<blockquote>
-<blockquote>
-<p>12:  S TX=$P(RES,CQ_"text"<em>CQ</em>":"_CQ,2)</p>
-</blockquote>
-</blockquote>
-</blockquote>
+<p>I i&gt;0 S horas=+$P($E(q,i,999),"&amp;",1)</p>
 </blockquote>
 <h2 id="f"><code>$F</code></h2>
 <p><strong>Intrinseca del nodo</strong> · 232 usos en las rutinas del repo.</p>
@@ -300,21 +308,24 @@ footer.site .acciones a{white-space:nowrap}
 %ARB.m:17  I $F(fase,&quot;A&quot;)&gt;0 S ^ARBX(&quot;_ok&quot;)=0,^ARBX(&quot;_sk&quot;)=0
 %ARB.m:18  I $F(fase,&quot;A&quot;)&gt;0 S na=+$G(^ARBX(&quot;_n&quot;)) F i=1:1:na D
 </code></pre>
+<blockquote>
+<p>S horas=0,i=$F(q,"horas=")</p>
+</blockquote>
 <h2 id="c"><code>$C</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 205 usos en las rutinas del repo.</p>
+<p><strong>Intrinseca del nodo</strong> · 208 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> <strong>Carácter</strong> a partir de su código.</p>
-<pre><code class="language-m">%AG.m:37  S P1=$C(34)_&quot;tipo&quot;_$C(34)_&quot;:&quot;_$C(34)
+<pre><code class="language-m">%ADMIN.m:6  ; bloque, comillas con $C(34) o dobles, lineas cortas, todo inicializado.
+%AG.m:37  S P1=$C(34)_&quot;tipo&quot;_$C(34)_&quot;:&quot;_$C(34)
 %AG.m:39  S P2=$C(34)_&quot;mode&quot;_$C(34)_&quot;:&quot;_$C(34)
-%AG.m:40  S P3=$C(34)_&quot;url&quot;_$C(34)_&quot;:&quot;_$C(34)
 </code></pre>
 <blockquote>
 <p>Construir las cadenas con <code>$C(34)</code> en vez de comillas escapadas:</p>
 </blockquote>
 <h2 id="o"><code>$O</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 105 usos en las rutinas del repo.</p>
+<p><strong>Intrinseca del nodo</strong> · 108 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> Devuelve el <strong>siguiente subíndice</strong> de un global (o el anterior con <code>-1</code>).</p>
 <p><em>Recorrido: <code>S k=$O(^X(k)) Q:k=""</code>. 96 usos medidos</em></p>
-<pre><code class="language-m">%ADMIN.m:19  F  S N=$O(^FORO(&quot;presencia&quot;,N)) Q:N=&quot;&quot;  S T=+$G(^FORO(&quot;presencia&quot;,N,&quot;ts&quot;)),K=+$G(^FORO(&quot;presencia&quot;,N,&quot;ttl&quot;)) I T&gt;0,K&lt;1 S K=120 I AH-T&lt;=K S H=H+1,R=R_&quot;
+<pre><code class="language-m">%ADMIN.m:35  F  S N=$O(^FORO(&quot;presencia&quot;,N)) Q:N=&quot;&quot;  S T=+$G(^FORO(&quot;presencia&quot;,N,&quot;ts&quot;)),K=+$G(^FORO(&quot;presencia&quot;,N,&quot;ttl&quot;)) S:K&lt;1 K=120 I T&gt;0,AH-T&lt;=K S H=H+1,R=R_&quot;&lt;d
 %AG.m:8  F  S k=$O(^AGENTES(&quot;routing&quot;,k)) Q:k=&quot;&quot;  D
 %AG.m:15  F  S k=$O(^AGENTES(&quot;routing&quot;,k)) Q:k=&quot;&quot;  D
 </code></pre>
@@ -331,12 +342,24 @@ footer.site .acciones a{white-space:nowrap}
 %FARO.m:44  S TX=$TR(TX,$C(92),&quot;&quot;)
 </code></pre>
 <h2 id="h"><code>$H</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 66 usos en las rutinas del repo.</p>
+<p><strong>Intrinseca del nodo</strong> · 73 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> <strong>Fecha y hora</strong> interna del sistema (horolog).</p>
 <p><em><code>$P($H,",",2)</code> = segundos del día</em></p>
-<pre><code class="language-m">%F4.m:28  S ^PERSONALITY(P,&quot;creado&quot;)=$H
-%F5.m:49  S ^PERSONALITY(P,&quot;creado&quot;)=$H
-%FORO.m:37  K ^FORO(&quot;err&quot;) S ^FORO(&quot;latido&quot;)=$H W &quot;latido enviado · ttl &quot;,TTL,&quot;s&quot;,!
+<pre><code class="language-m">%ADMIN.m:9  ; $H son DIAS desde 1840-12-31; los ts de ^FORO son epoch Unix (los escribe el
+%DOCTOR.m:40  S ^DOCTOR(&quot;hora&quot;)=$H
+%DOCTOR.m:43  S ^SALUD($H,&quot;doctor&quot;)=VER_&quot; | &quot;_$E(RAZON,2,200)_&quot; | &quot;_LINEA
+</code></pre>
+<blockquote>
+<ul>
+<li><strong><code>$H</code> no es epoch</strong>: son días desde 1840-12-31, y los <code>ts</code> que escribe el…</li>
+</ul>
+</blockquote>
+<h2 id="s"><code>$S</code></h2>
+<p><strong>Intrinseca del nodo</strong> · 52 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> <strong>Select</strong>: devuelve el valor del primer par condición:valor que se cumpla.</p>
+<pre><code class="language-m">%ARB.m:92  . S C2=CAM_$S(CAM=&quot;&quot;:&quot;&quot;,1:&quot;&gt;&quot;)_k
+%ARB.m:111  . S C2=CAM_$S(CAM=&quot;&quot;:&quot;&quot;,1:&quot;&gt;&quot;)_k
+%FOROUI.m:25  I SID=&quot;&quot;,$$QP^%FOROUI(&quot;sala&quot;)'=&quot;&quot; S SID=$$QP^%FOROUI(&quot;sala&quot;),ACC=$S($G(^FORO(&quot;sala&quot;,SID,&quot;clave_hash&quot;))=&quot;&quot;:&quot;1&quot;,1:&quot;0&quot;)
 </code></pre>
 <h2 id="d"><code>$D</code></h2>
 <p><strong>Intrinseca del nodo</strong> · 52 usos en las rutinas del repo.</p>
@@ -349,13 +372,6 @@ footer.site .acciones a{white-space:nowrap}
 <blockquote>
 <p><code>has_value</code>/<code>has_children</code> reales → <strong><code>$D</code> exacto</strong> sin segunda llamada.</p>
 </blockquote>
-<h2 id="s"><code>$S</code></h2>
-<p><strong>Intrinseca del nodo</strong> · 41 usos en las rutinas del repo.</p>
-<p><strong>Qué hace.</strong> <strong>Select</strong>: devuelve el valor del primer par condición:valor que se cumpla.</p>
-<pre><code class="language-m">%ADMIN.m:29  S R=R_$S(V=&quot;&quot;:&quot;&lt;div class=&quot;&quot;v&quot;&quot;&gt;ninguna&lt;/div&gt;&quot;,1:&quot;&quot;)
-%ARB.m:92  . S C2=CAM_$S(CAM=&quot;&quot;:&quot;&quot;,1:&quot;&gt;&quot;)_k
-%ARB.m:111  . S C2=CAM_$S(CAM=&quot;&quot;:&quot;&quot;,1:&quot;&gt;&quot;)_k
-</code></pre>
 <h2 id="a"><code>$A</code></h2>
 <p><strong>Intrinseca del nodo</strong> · 7 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> <strong>Código</strong> numérico de un carácter.</p>
@@ -460,9 +476,7 @@ COLAB1.m:12  S resp=$DEVICE(&quot;mcp:call&quot;,&quot;asus&quot;,&quot;llm_chat
 MCPRAG.m:12  S ^MCPOUT(&quot;a&quot;)=$DEVICE(&quot;rag:query&quot;,Q,&quot;RAG&quot;,4,&quot;&quot;,MS)
 </code></pre>
 <blockquote>
-<ul>
-<li><strong>Core</strong> (<code>host.rs</code>): <code>$DEVICE("rag:query","pregunta",[ns],[k])</code> — lee…</li>
-</ul>
+<p>(léxico top-N ∪ semántico top-M) en <code>rag:query</code>.</p>
 </blockquote>
 <h2 id="devicesystop"><code>$DEVICE("sys:top")</code></h2>
 <p><strong>Device del nodo</strong> · 3 usos en las rutinas del repo.</p>
@@ -486,6 +500,15 @@ MCPRAG.m:12  S ^MCPOUT(&quot;a&quot;)=$DEVICE(&quot;rag:query&quot;,Q,&quot;RAG&
 </code></pre>
 <blockquote>
 <p><code>$DEVICE("ddp:health"/"ddp:pull"/"ddp:push")</code> implementado en el host del core…</p>
+</blockquote>
+<h2 id="deviceragindexstats"><code>$DEVICE("rag:index:stats")</code></h2>
+<p><strong>Device del nodo</strong> · 2 usos en las rutinas del repo.</p>
+<p>⚠ <strong>Sin descripción en el repositorio.</strong> Solo se conocen sus usos y ejemplos. Para documentarlo, añade una fila a <code>docs/manual/semantica.md</code>.</p>
+<pre><code class="language-m">%DOCTOR.m:12  ; Se lee de $DEVICE(&quot;rag:index:stats&quot;) — NO de &quot;rag:stats&quot;: ese otro device
+%DOCTOR.m:20  S F=$DEVICE(&quot;rag:index:stats&quot;)_&quot;;&quot;
+</code></pre>
+<blockquote>
+<p>W $DEVICE("rag:index:stats")</p>
 </blockquote>
 <h2 id="devicezroutinessave"><code>$DEVICE("zroutines:save")</code></h2>
 <p><strong>Device del nodo</strong> · 2 usos en las rutinas del repo.</p>
@@ -566,7 +589,7 @@ MCPRAG.m:12  S ^MCPOUT(&quot;a&quot;)=$DEVICE(&quot;rag:query&quot;,Q,&quot;RAG&
 <h2 id="devicespawnrun"><code>$DEVICE("spawn:run")</code></h2>
 <p><strong>Device del nodo</strong> · 1 usos en las rutinas del repo.</p>
 <p><strong>Qué hace.</strong> Ejecuta un comando o script en un <strong>proceso hijo</strong> con tope de tiempo; si cuelga, la salida empieza por <code>TIMEOUT</code>.</p>
-<p><em>Es el sandbox que ya usa <code>%SELF</code> para probar código generado (18-sep)</em></p>
+<p><em>Es el sandbox que ya usa <code>`%SELF</code> para probar código generado (18-sep)</em></p>
 <blockquote>
 <ol start="4">
 <li>PRUEBA   en un PROCESO HIJO con tope de tiempo ($DEVICE("spawn:run"))</li>
@@ -592,7 +615,49 @@ MCPRAG.m:12  S ^MCPOUT(&quot;a&quot;)=$DEVICE(&quot;rag:query&quot;,Q,&quot;RAG&
 <p><strong>Qué hace.</strong> Ejecuta una rutina <code>MCP*</code> en otro nodo con <strong>firma</strong> ed25519, <code>^FLOTA</code> y <code>seq</code> contra replay.</p>
 <p><em>Devolverá evidencia, no respuestas largas: cede el turno</em></p>
 <pre><code class="language-m">MCPHOLA.m:2  ; La llama otro nodo con $DEVICE(&quot;mcp:run&quot;, &quot;neferu&quot;, &quot;MCPHOLA&quot;)
-</code></pre></main>
+</code></pre>
+<h2 id="deviceextcall"><code>$DEVICE("ext:call")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Llama a una funcion de una <strong>libreria nativa</strong> C/C++: <code>$DEVICE("ext:call","lib:fun",args...)</code>.</p>
+<p><em>Allowlist <code>^CONFIG("ext_allow")</code>; sin ella, deshabilitado</em></p>
+<h2 id="deviceextinfo"><code>$DEVICE("ext:info")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Librerias nativas cargadas.</p>
+<h2 id="deviceextlist"><code>$DEVICE("ext:list")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Manifiesto de una libreria nativa (que funciones expone).</p>
+<h2 id="devicefileleer"><code>$DEVICE("file:leer")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lee un fichero (<code>exists</code>, <code>size</code>, <code>leer</code>, <code>leer_json</code>, <code>escribir</code>, <code>append</code>, <code>borrar</code>, <code>listar</code>).</p>
+<p><em>El puente para pasar arrays grandes al device gpu</em></p>
+<h2 id="devicejsondel"><code>$DEVICE("json:del")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Quita un campo de un JSON (lo deja en <code>null</code>).</p>
+<h2 id="devicejsonset"><code>$DEVICE("json:set")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Pone un campo en un JSON y devuelve el JSON nuevo; ruta con puntos/indices (<code>"a.b[2]"</code>).</p>
+<p><em>No crea arrays; el indice debe existir</em></p>
+<h2 id="devicepdbjson"><code>$DEVICE("pdb:json")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lee un global y lo devuelve como JSON <strong>escapado por Rust</strong>. Con <code>"crudo"</code> al final, sin escapar.</p>
+<p><em>En M no hay forma de escapar bien (<code>$TR</code> es 1-a-1)</em></p>
+<h2 id="devicepdbjsonarr"><code>$DEVICE("pdb:jsonarr")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Dump de <code>^NS(i,n)</code> como array JSON.</p>
+<h2 id="devicepdbjsonv"><code>$DEVICE("pdb:jsonv")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Lee un global como valor JSON (num/bool) sin escapar.</p>
+<h2 id="devicepycall"><code>$DEVICE("py:call")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Llama a un <strong>Python caliente</strong> por tarjeta (proceso reutilizado, LUMEN SHM): <code>$DEVICE("py:call",tarjeta,metodo,query,cuerpo,[timeout])</code>.</p>
+<p><em>El proceso se reutiliza (no arranca por peticion); tarjeta en <code>^CONFIG("py_call")</code></em></p>
+<h2 id="devicepystatus"><code>$DEVICE("py:status")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Estado de las tarjetas <code>py:call</code> (procesos vivos).</p>
+<h2 id="deviceshellexec"><code>$DEVICE("shell:exec")</code></h2>
+<p><strong>Device del nodo</strong> · 0 usos en las rutinas del repo.</p>
+<p><strong>Qué hace.</strong> Ejecuta un <strong>binario del sistema</strong> (allowlist <code>^CONFIG("shell_allow")</code>), con timeout en segundos; el arg <code>@stdin</code> va por STDIN.</p>
+<p><em>1,32 s por llamada (arranca Python cada vez) -&gt; usar <code>py:call</code> en caliente</em></p></main>
 <footer class="nav">
 <a href="/indexar-tu-corpus.html">← Indexar tu corpus</a>
 <a href="/manual-semantica.html">Semántica de los símbolos →</a>

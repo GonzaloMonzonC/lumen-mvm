@@ -49,4 +49,16 @@ Formato: `| símbolo | qué hace | nota medida |` (el generador lo lee tal cual)
 | `$DEVICE("mcp:ping")` | Comprueba que un par responde. | |
 | `$DEVICE("mcp:tools")` | Lista las herramientas que expone un par. | |
 | `$DEVICE("mcp:run")` | Ejecuta una rutina `MCP*` en otro nodo con **firma** ed25519, `^FLOTA` y `seq` contra replay. | Devolverá evidencia, no respuestas largas: cede el turno |
-| `$DEVICE("spawn:run")` | Ejecuta un comando o script en un **proceso hijo** con tope de tiempo; si cuelga, la salida empieza por `TIMEOUT`. | Es el sandbox que ya usa `%SELF` para probar código generado (18-sep) |
+| `$DEVICE("spawn:run")` | Ejecuta un comando o script en un **proceso hijo** con tope de tiempo; si cuelga, la salida empieza por `TIMEOUT`. | Es el sandbox que ya usa ``%SELF` para probar código generado (18-sep) |
+| `$DEVICE("py:call")` | Llama a un **Python caliente** por tarjeta (proceso reutilizado, LUMEN SHM): `$DEVICE("py:call",tarjeta,metodo,query,cuerpo,[timeout])`. | El proceso se reutiliza (no arranca por peticion); tarjeta en `^CONFIG("py_call")` |
+| `$DEVICE("py:status")` | Estado de las tarjetas `py:call` (procesos vivos). | |
+| `$DEVICE("ext:call")` | Llama a una funcion de una **libreria nativa** C/C++: `$DEVICE("ext:call","lib:fun",args...)`. | Allowlist `^CONFIG("ext_allow")`; sin ella, deshabilitado |
+| `$DEVICE("ext:list")` | Manifiesto de una libreria nativa (que funciones expone). | |
+| `$DEVICE("ext:info")` | Librerias nativas cargadas. | |
+| `$DEVICE("shell:exec")` | Ejecuta un **binario del sistema** (allowlist `^CONFIG("shell_allow")`), con timeout en segundos; el arg `@stdin` va por STDIN. | 1,32 s por llamada (arranca Python cada vez) -> usar `py:call` en caliente |
+| `$DEVICE("json:set")` | Pone un campo en un JSON y devuelve el JSON nuevo; ruta con puntos/indices (`"a.b[2]"`). | No crea arrays; el indice debe existir |
+| `$DEVICE("json:del")` | Quita un campo de un JSON (lo deja en `null`). | |
+| `$DEVICE("pdb:json")` | Lee un global y lo devuelve como JSON **escapado por Rust**. Con `"crudo"` al final, sin escapar. | En M no hay forma de escapar bien (`$TR` es 1-a-1) |
+| `$DEVICE("pdb:jsonv")` | Lee un global como valor JSON (num/bool) sin escapar. | |
+| `$DEVICE("pdb:jsonarr")` | Dump de `^NS(i,n)` como array JSON. | |
+| `$DEVICE("file:leer")` | Lee un fichero (`exists`, `size`, `leer`, `leer_json`, `escribir`, `append`, `borrar`, `listar`). | El puente para pasar arrays grandes al device gpu |

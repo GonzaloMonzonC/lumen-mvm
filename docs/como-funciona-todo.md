@@ -373,10 +373,16 @@ identidad, misma tabla de enrutado — **con dos diferencias prácticas**:
 El corpus se puede recorrer de dos maneras, y **la respuesta es la misma** (mismos
 trozos, mismo orden: comprobado por hash):
 
-| | qué hace | medido con 31.971 trozos |
-|---|---|---|
-| con índice (`state=ready`) | consulta el índice invertido | **5,5 ms** |
-| sin índice (`state=ausente`) | recorre los trozos uno a uno | **1.548 ms** |
+| | qué hace | medido con 31.971 trozos (dic-2026) | re-medido L13, 20.010 trozos (2-ene-2027) |
+|---|---|---|---|
+| con índice (`state=ready`) | consulta el índice invertido | **5,5 ms** | **2,4 ms** |
+| sin índice (`state=ausente`) | recorre los trozos uno a uno | **1.548 ms** | **145,5 ms** |
+
+Mediana de 3 pasadas, misma consulta y misma respuesta en ambos modos (mismo trozo,
+`s=1.42`). El corpus de la re-medición es menor (20.010 vs 31.971 trozos), así que el
+ratio no es directamente comparable: ahí **61×** (145,5 / 2,4 ms) frente a 283× en el
+corpus grande. Lo que sí es comparable: el motor actual es ~2× más rápido por trozo.
+Índice construido en **806,9 ms** en este corpus (el doc citaba 11,8 s para el grande).
 
 Un nodo recién cargado **no tiene índice**: se construye aparte
 (`$DEVICE("rag:index:build")`, 11,8 s para ese corpus) y se comprueba con

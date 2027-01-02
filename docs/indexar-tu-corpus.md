@@ -140,6 +140,11 @@ pregunta recorre los trozos uno a uno. Medido en un corpus de 31.971 trozos:
 misma, con paridad comprobada, así que la única forma de enterarse es el reloj o
 preguntar por el estado.
 
+Re-medido en L13 (NVMe) el 2-ene-2027, corpus de 20.010 trozos, mediana de 3 pasadas:
+**145,5 ms sin índice frente a 2,4 ms con él (61×)**; el índice se construyó en
+**806,9 ms**. El corpus es menor que el de arriba, así que el ratio no se compara
+directo: por trozo, el motor actual va ~2× más rápido.
+
 ```bash
 # construir (11,8 s para 31.971 trozos en el Asus)
 ./lumen-mvm -p nodo.db -e 'W $DEVICE("rag:index:build","RAG"),!'

@@ -644,7 +644,8 @@ trozos, mismo orden: comprobado por hash):</p>
 <tr>
 <th></th>
 <th>qué hace</th>
-<th>medido con 31.971 trozos</th>
+<th>medido con 31.971 trozos (dic-2026)</th>
+<th>re-medido L13, 20.010 trozos (2-ene-2027)</th>
 </tr>
 </thead>
 <tbody>
@@ -652,14 +653,21 @@ trozos, mismo orden: comprobado por hash):</p>
 <td>con índice (<code>state=ready</code>)</td>
 <td>consulta el índice invertido</td>
 <td><strong>5,5 ms</strong></td>
+<td><strong>2,4 ms</strong></td>
 </tr>
 <tr>
 <td>sin índice (<code>state=ausente</code>)</td>
 <td>recorre los trozos uno a uno</td>
 <td><strong>1.548 ms</strong></td>
+<td><strong>145,5 ms</strong></td>
 </tr>
 </tbody>
 </table></div>
+<p>Mediana de 3 pasadas, misma consulta y misma respuesta en ambos modos (mismo trozo,
+<code>s=1.42</code>). El corpus de la re-medición es menor (20.010 vs 31.971 trozos), así que el
+ratio no es directamente comparable: ahí <strong>61×</strong> (145,5 / 2,4 ms) frente a 283× en el
+corpus grande. Lo que sí es comparable: el motor actual es ~2× más rápido por trozo.
+Índice construido en <strong>806,9 ms</strong> en este corpus (el doc citaba 11,8 s para el grande).</p>
 <p>Un nodo recién cargado <strong>no tiene índice</strong>: se construye aparte
 (<code>$DEVICE("rag:index:build")</code>, 11,8 s para ese corpus) y se comprueba con
 <code>$DEVICE("rag:index:stats")</code>. Como el resultado no cambia, la única señal es el

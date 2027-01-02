@@ -764,6 +764,9 @@ struct CmdOutcome {
     output: String,
     error: Option<String>,
     slices: usize,
+    /// `true` si el comando paro por agotar las rebanadas (gas): no ha terminado,
+    /// lo que se ve es un estado a medias. Hay que decirselo al usuario.
+    gas_agotado: bool,
 }
 
 fn run_command(host: &mut MemoryHost, carry: &mut VmCarry, source: &str, gas: u64) -> CmdOutcome {
@@ -777,6 +780,7 @@ fn run_command(host: &mut MemoryHost, carry: &mut VmCarry, source: &str, gas: u6
                 output: String::new(),
                 error: Some(e),
                 slices: 0,
+                gas_agotado: false,
             }
         }
     };
@@ -803,6 +807,11 @@ fn run_command(host: &mut MemoryHost, carry: &mut VmCarry, source: &str, gas: u6
     // Subido de 120 s a 600 s (holgado para ~10 llamadas lentas) y, para tandas
     // largas, la vía correcta es partir la ronda (%LS5) o el runner del nodo.
     let deadline = Instant::now() + std::time::Duration::from_secs(600);
+    // 02-ene-2027: `gas_agotado` distingue «se acabaron las rebanadas» de un
+    // yield de device. Antes el bucle salia con `Yielded` y NO decia nada: una
+    // rutina de 200.270 sentencias se quedaba a medias en silencio (la carga
+    // del corpus del protocolo: 21.168 de 66.752 trozos).
+    let mut gas_agotado = false;
     while exec == Execution::Yielded && slices < MAX_SLICES {
         // 04-oct-2026 (VISION-Y-CONTROL): Ctrl+C EN VUELO. El spinner pone CTRL_C
         // si el humano pulsa Ctrl+C mientras «piensa». Aqui se corta: se cancela
@@ -820,12 +829,22 @@ fn run_command(host: &mut MemoryHost, carry: &mut VmCarry, source: &str, gas: u6
             exec = Execution::Halted;
             break;
         }
-        std::thread::sleep(std::time::Duration::from_millis(100));
+        // 02-ene-2027: el sleep de 100 ms es para ESPERAR A UN DEVICE (LLM, user).
+        // Se aplicaba a TODA rebanada, incluida la de gas (que no espera nada):
+        // 10.000 rebanadas de trabajo real de 5 ms se iban a 10 minutos de puro
+        // sueno (medido: 5.948 rebanadas en 600 s con --gas 50). Ahora solo se
+        // duerme si hay una espera declarada; el relevo de gas es inmediato.
+        if !vm.state.wait_reason.is_empty() {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
         exec = vm.run_slice(gas);
         slices += 1;
         if Instant::now() > deadline {
             break;
         }
+    }
+    if exec == Execution::Yielded {
+        gas_agotado = true;
     }
     std::mem::swap(&mut vm.state.vars, &mut carry.vars);
     carry.rng = Some(vm.state.rng_state);
@@ -834,6 +853,7 @@ fn run_command(host: &mut MemoryHost, carry: &mut VmCarry, source: &str, gas: u6
         output: std::mem::take(&mut vm.state.output),
         error: vm.state.error.as_ref().map(|e| e.zerror.clone()),
         slices,
+        gas_agotado,
     }
 }
 
@@ -2951,6 +2971,12 @@ fn repl(host: &mut MemoryHost, cfg: &Config, arranque: &str) {
         } else {
             String::new()
         };
+        if r.gas_agotado {
+            eprintln!(
+                "! gas agotado: el comando NO ha terminado ({} rebanadas). Es un estado a medias; sube --gas o parte la rutina en trozos.",
+                r.slices
+            );
+        }
         eprintln!("[{} · {:.1} ms{extra}]", status_str(&r.exec), ms(t));
     }
     eprintln!("[pico RSS final: {}]", fmt_mem(peak_rss_mb()));
@@ -3083,6 +3109,12 @@ fn main() {
         } else {
             String::new()
         };
+        if r.gas_agotado {
+            eprintln!(
+                "! gas agotado: el comando NO ha terminado ({} rebanadas). Es un estado a medias; sube --gas o parte la rutina en trozos.",
+                r.slices
+            );
+        }
         eprintln!("[{} · {:.1} ms{}]", status_str(&r.exec), ms(t), extra);
         if cfg.mem {
             eprintln!("[pico RSS: {}]", fmt_mem(peak_rss_mb()));
